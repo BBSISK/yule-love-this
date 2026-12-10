@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}This card has melted · Yule Love This{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="narrow center" style="padding:20vh 0 3rem">
+  <p style="font-size:4rem;margin:0">❄️</p>
+  <h1>This card has melted</h1>
+  <p class="muted">Cards on Yule Love This are private and are deleted automatically after {{ retention_days }} days, or sooner if the sender removes them.</p>
+  <p><a class="btn btn-lg" href="{{ url_for('pages.home') }}">Make a new one</a></p>
+</div>
+{% endblock %}
+{% block footer %}{% endblock %}

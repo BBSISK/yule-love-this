@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Send a Christmas card that pops out of WhatsApp.</h1>
+      <p class="lede">Pick a design, add your photos and a few words, and send a real 3D pop-up card to anyone in under a minute. No app for them to install.</p>
+      <div class="hero-cta">
+        <a class="btn btn-lg" href="{{ url_for('cards.create') }}">Make a card</a>
+        <a class="btn btn-lg btn-ghost" href="#how">How it works</a>
+      </div>
+      <p class="small muted">Free to use. Private by design. Your card disappears after {{ retention_days }} days.</p>
+    </div>
+    <div class="hero-card"><div id="demo-card"></div></div>
+  </section>
+
+  <section id="how" class="steps" aria-labelledby="how-title">
+    <h2 id="how-title" class="sr-only">How it works</h2>
+    <div class="step"><b>1</b><div><h3>Choose a design</h3><p class="muted">Five hand-drawn scenes, from a snowy village to a candy cottage, each one a proper 3D pop-up.</p></div></div>
+    <div class="step"><b>2</b><div><h3>Add your touch</h3><p class="muted">Photos, your message and a few festive emoji that float across the scene.</p></div></div>
+    <div class="step"><b>3</b><div><h3>Send it on WhatsApp</h3><p class="muted">One tap shares a link. They open it and the card unwraps and pops up in their hands.</p></div></div>
+  </section>
+
+  <section class="promises" aria-labelledby="privacy-title">
+    <h2 id="privacy-title" class="sr-only">Our promises</h2>
+    <div class="panel promise"><h3>🔒 Private by design</h3><p class="muted">Only people with your link can open a card. Links are long and unguessable, and search engines are told to stay away.</p></div>
+    <div class="panel promise"><h3>🗑️ Gone in {{ retention_days }} days</h3><p class="muted">Every card and photo is permanently deleted automatically. You can delete yours sooner whenever you like.</p></div>
+    <div class="panel promise"><h3>🇪🇺 Built for GDPR</h3><p class="muted">EU-hosted storage, no ad tracking, no cookies on the card your friend opens, and one-tap data export and account deletion.</p></div>
+  </section>
+</div>
+<script type="application/json" id="ylt-data">{{ {'demo': demo} | tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/templates.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scene.js') }}"></script>
+<script src="{{ url_for('static', filename='js/home.js') }}"></script>
+{% endblock %}

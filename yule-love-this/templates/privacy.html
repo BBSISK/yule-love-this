@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Privacy notice · Yule Love This{% endblock %}
+{% block content %}
+<div class="narrow legal" style="width:min(820px,100% - 2rem)">
+  <div class="draft-banner"><strong>Draft for review.</strong> This notice reflects how the app is built. Complete the controller details (set the CONTROLLER_* settings) and have it checked by a data-protection adviser before you launch.</div>
+  <h1 style="font-size:2.4rem">Privacy notice</h1>
+  <p class="muted small">In short: we collect as little as possible, keep it for as short a time as possible, and never use it for advertising.</p>
+
+  <h2>Who we are</h2>
+  <p>The data controller is <strong>{{ controller.name }}</strong>, {{ controller.address }}. Contact: <strong>{{ controller.email }}</strong>.</p>
+
+  <h2>What we collect and why</h2>
+  <table>
+    <tr><th>Data</th><th>Why</th><th>Legal basis</th><th>How long</th></tr>
+    <tr><td>Your email address, first name (from Google/Apple, if given) and the time you accepted these terms</td><td>To sign you in and show you your cards</td><td>Contract (providing the service) and legal obligation to evidence consent</td><td>Until you delete your account</td></tr>
+    <tr><td>The cards you make: design, headline, names you type, message, emoji and the photos you upload</td><td>To create the card and show it to the people you send it to</td><td>Contract</td><td>Deleted automatically {{ retention_days }} days after creation, or sooner if you delete it</td></tr>
+    <tr><td>A count of how many times a card was opened (no information about who opened it)</td><td>So you can see whether your card was opened</td><td>Legitimate interest</td><td>Deleted with the card</td></tr>
+    <tr><td>Sign-in links (a hash only)</td><td>Email sign-in</td><td>Contract</td><td>Expire after 15 minutes and are purged within a day</td></tr>
+    <tr><td>Technical logs (IP address, time, page) at our host</td><td>Security and keeping the service running</td><td>Legitimate interest</td><td>Short rolling period set by our host</td></tr>
+  </table>
+  <p>The people who receive a card do <strong>not</strong> need an account and we don't collect any personal data from them. We don't use advertising or analytics cookies and we don't track people across sites. We use one essential cookie to keep you signed in.</p>
+
+  <h2>Photos</h2>
+  <p>When you upload a photo we remove its hidden metadata (including location and camera details) and shrink it. Photos are stored privately and are only shown through your card's link. They are deleted with the card.</p>
+
+  <h2>Who we share data with (processors)</h2>
+  <ul>
+    <li><strong>Render</strong>: hosts the app and database (EU region).</li>
+    <li><strong>Cloudflare R2</strong>: stores photos (EU jurisdiction).</li>
+    <li><strong>Google or Apple</strong>: only if you choose to sign in with them.</li>
+    <li><strong>Our email provider</strong>: sends sign-in links.</li>
+  </ul>
+  <p>We don't sell your data. Where a provider processes data outside the EEA, it relies on approved safeguards such as the EU Standard Contractual Clauses.</p>
+
+  <h2>Your rights</h2>
+  <p>You can access, correct, delete, restrict or object to our use of your data, and ask for a portable copy. Most of this you can do yourself on the <a href="{{ url_for('pages.account') }}">account page</a>: download your data or delete your account and everything in it. For anything else, email {{ controller.email }}. You also have the right to complain to the Data Protection Commission (Ireland): <a href="https://www.dataprotection.ie" rel="noopener">dataprotection.ie</a>.</p>
+
+  <h2>Children</h2>
+  <p>You must be 16 or over to create an account. If you think a child has signed up, tell us and we'll delete the account.</p>
+
+  <h2>Security</h2>
+  <p>Everything is sent over HTTPS. Card links are long, random and unguessable, are marked as not for search engines, and stop working when the card is deleted. Photos are stored in private storage that's encrypted at rest.</p>
+
+  <h2>Changes</h2>
+  <p>If we change this notice in a way that matters, we'll tell you in the app.</p>
+</div>
+{% endblock %}
