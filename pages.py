@@ -6,6 +6,7 @@ from flask_login import current_user, login_required, logout_user
 
 import catalog
 from cards import _delete_photo_objects
+from reminders import decrypt_phone
 from models import Card, MagicLink, Photo, Video, db, utcnow
 
 bp = Blueprint("pages", __name__)
@@ -75,7 +76,9 @@ def export():
             "template": c.template, "headline": c.headline, "to": c.to_name, "from": c.from_name,
             "message": c.message, "letter": c.letter, "emoji": c.emoji, "photo_count": len(c.photos), "has_video": c.video is not None,
             "created_at": c.created_at.isoformat() + "Z", "deletes_at": c.expires_at.isoformat() + "Z",
-            "times_opened": c.open_count, "email_me_when_opened": c.notify_open,
+            "times_opened": c.open_count, "email_me_when_opened": c.notify_open, "send_reminder_requested": c.remind_sender,
+            "reminder_sent_at": c.reminder_sent_at.isoformat() + "Z" if c.reminder_sent_at else None,
+            "whatsapp_number_held_for_reminder": decrypt_phone(c.sender_phone_enc) if c.sender_phone_enc else None,
             "unlocks_at": c.opens_at.isoformat() + "Z" if c.opens_at else None,
             "replies": [{"emoji": r.emoji, "note": r.note, "at": r.created_at.isoformat() + "Z"} for r in c.reactions],
         } for c in cards],

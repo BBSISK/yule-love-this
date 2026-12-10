@@ -13,6 +13,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from mailer import send_email
+from reminders import encrypt_phone, normalise_phone, whatsapp_enabled
 from models import Card, Photo, Reaction, Video, db, utcnow
 from videos import BadVideo, process_video
 
@@ -103,7 +104,7 @@ def create():
             "emoji": catalog.EMOJI,
             "suggestions": catalog.SUGGESTIONS,
             "limits": {
-                "maxHoldDays": cfg["MAX_HOLD_DAYS"], "video": {"seconds": cfg["MAX_VIDEO_SECONDS"], "mb": cfg["MAX_VIDEO_MB"]},
+                "maxHoldDays": cfg["MAX_HOLD_DAYS"], "whatsapp": whatsapp_enabled(), "video": {"seconds": cfg["MAX_VIDEO_SECONDS"], "mb": cfg["MAX_VIDEO_MB"]},
                 "message": cfg["MAX_MESSAGE_CHARS"], "letter": cfg["MAX_LETTER_CHARS"], "name": cfg["MAX_NAME_CHARS"],
                 "headline": cfg["MAX_HEADLINE_CHARS"], "emoji": cfg["MAX_EMOJI"],
                 "photos": cfg["MAX_PHOTOS_PER_CARD"],
@@ -275,6 +276,13 @@ def create_card():
         if d > today:
             opens_at = _dublin_midnight_utc(d)
     notify_open = bool(data.get("notify_open"))
+    remind_sender = bool(data.get("remind_sender")) and opens_at is not None
+    phone_enc = None
+    if remind_sender and data.get("whatsapp") and whatsapp_enabled():
+        phone = normalise_phone(data.get("whatsapp"))
+        if not phone:
+            return jsonify(error="That WhatsApp number doesn't look right. Try +353 87 123 4567 or 087 123 4567."), 400
+        phone_enc = encrypt_phone(phone)
     if not from_name:
         return jsonify(error="Add your name so they know who it's from."), 400
     if not message:
@@ -307,6 +315,7 @@ def create_card():
     card = Card(
         token=Card.new_token(), user_id=current_user.id, template=template, headline=headline,
         to_name=to_name or None, from_name=from_name, message=message, letter=letter, opens_at=opens_at, notify_open=notify_open,
+        remind_sender=remind_sender, sender_phone_enc=phone_enc,
         emoji_json=json.dumps(emoji, ensure_ascii=False), expires_at=Card.default_expiry(),
     )
     db.session.add(card)
@@ -394,6 +403,19 @@ def card_video(token):
     if not card or _blocked(card) or not card.video:
         abort(404)
     return _video_response(card.video)
+
+
+@bp.post("/internal/cron/reminders")
+@csrf.exempt
+@limiter.exempt
+def cron_reminders():
+    """Called hourly by the Render cron job on the private network. Guarded by a shared secret."""
+    import hmac
+    from reminders import send_due_reminders
+    key = current_app.config.get("CRON_KEY")
+    if not key or not hmac.compare_digest(request.headers.get("X-Cron-Key", ""), key):
+        abort(404)
+    return jsonify(send_due_reminders())
 
 
 @bp.post("/c/<token>/opened")

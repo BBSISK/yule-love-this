@@ -19,6 +19,7 @@ services:
       - { key: PYTHON_VERSION, value: 3.12.7 }
       - { key: APP_ENV, value: production }
       - { key: SECRET_KEY, generateValue: true }
+      - { key: CRON_KEY, generateValue: true }     # lets the hourly job trigger reminders
       - { key: DATABASE_URL, fromDatabase: { name: yule-db, property: connectionString } }
       - { key: BASE_URL, sync: false }            # e.g. https://yourdomain.com (no trailing slash)
       - { key: R2_ACCOUNT_ID, sync: false }
@@ -32,6 +33,11 @@ services:
       - { key: SMTP_USER, sync: false }
       - { key: SMTP_PASSWORD, sync: false }
       - { key: MAIL_FROM, sync: false }
+      # Optional WhatsApp reminders (without these, reminders go by email):
+      - { key: TWILIO_ACCOUNT_SID, sync: false }
+      - { key: TWILIO_AUTH_TOKEN, sync: false }
+      - { key: TWILIO_WHATSAPP_FROM, sync: false }          # e.g. whatsapp:+353...
+      - { key: TWILIO_TEMPLATE_SENDER_REMINDER, sync: false } # the template's Content SID, HX...
       - { key: CONTROLLER_NAME, sync: false }
       - { key: CONTROLLER_ADDRESS, sync: false }
       - { key: CONTROLLER_EMAIL, sync: false }
@@ -41,21 +47,24 @@ services:
       # - { key: APPLE_KEY_ID, sync: false }
       # - { key: APPLE_PRIVATE_KEY, sync: false }
 
-  # Enforces the 30-day promise: runs every night at 03:17 UTC and deletes expired cards and photos.
+  # Runs hourly. (1) Enforces the 30-day promise by deleting expired cards and photos.
+  # (2) Asks the web app to send any sender reminders that are due (over Render's private network).
   # If it ever fails, the run shows as failed in Render so you notice.
   - type: cron
     name: yule-purge
     runtime: python
     region: frankfurt
     plan: starter
-    schedule: "17 3 * * *"
+    schedule: "17 * * * *"
     buildCommand: pip install -r requirements.txt
-    startCommand: flask --app wsgi purge
+    startCommand: 'flask --app wsgi purge && curl -fsS -X POST -H "X-Cron-Key: $CRON_KEY" "http://$WEB_HOSTPORT/internal/cron/reminders"'
     envVars:
       - { key: PYTHON_VERSION, value: 3.12.7 }
       - { key: APP_ENV, value: production }
       - { key: SECRET_KEY, generateValue: true }
       - { key: DATABASE_URL, fromDatabase: { name: yule-db, property: connectionString } }
+      - { key: CRON_KEY, fromService: { type: web, name: yule-love-this, envVarKey: CRON_KEY } }
+      - { key: WEB_HOSTPORT, fromService: { type: web, name: yule-love-this, property: hostport } }
       - { key: R2_ACCOUNT_ID, sync: false }
       - { key: R2_ACCESS_KEY_ID, sync: false }
       - { key: R2_SECRET_ACCESS_KEY, sync: false }

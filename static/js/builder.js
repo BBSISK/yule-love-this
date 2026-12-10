@@ -191,6 +191,9 @@
     const t = new Date(), mx = new Date(); mx.setDate(mx.getDate() + (data.limits.maxHoldDays || 21));
     opensOn.min = iso(t); opensOn.max = iso(mx);
   })();
+  const remindBox = $('#remind-box');
+  if (data.limits.whatsapp) $('#wa-num-wrap').hidden = false;
+  opensOn.addEventListener('input', () => { remindBox.hidden = !opensOn.value; });
   /* ---- create + send ---- */
   $('#card-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -204,7 +207,7 @@
       const res = await fetch('/api/cards', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
-        body: JSON.stringify({ template: state.template, headline: state.headline, to: state.to, from: state.from, message: state.message, letter: state.letter.trim(), opens_on: opensOn.value || null, notify_open: $('#notify').checked, video: state.video && state.video.id ? state.video.id : null, emoji: state.emoji, photos: state.photos.map((p) => p.id) }),
+        body: JSON.stringify({ template: state.template, headline: state.headline, to: state.to, from: state.from, message: state.message, letter: state.letter.trim(), opens_on: opensOn.value || null, notify_open: $('#notify').checked, remind_sender: !!opensOn.value && $('#remind').checked, whatsapp: $('#wa-num').value.trim() || null, video: state.video && state.video.id ? state.video.id : null, emoji: state.emoji, photos: state.photos.map((p) => p.id) }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'Something went wrong. Please try again.');

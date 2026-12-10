@@ -368,3 +368,87 @@ def test_init_db_adds_new_card_columns(app):
             conn.execute(text("ALTER TABLE cards DROP COLUMN opens_at"))
         out = app.test_cli_runner().invoke(args=["init-db"]).output
         assert "cards.notify_open" in out and "cards.opens_at" in out
+
+
+# ---- sender reminders ---------------------------------------------------------------------------
+def _enable_whatsapp(app):
+    app.config.update(TWILIO_ACCOUNT_SID="ACtest", TWILIO_AUTH_TOKEN="tok", TWILIO_WHATSAPP_FROM="whatsapp:+353000000000",
+                      TWILIO_TEMPLATE_SENDER_REMINDER="HXtest", CRON_KEY="cron-secret")
+
+
+def test_phone_numbers_are_normalised_and_stored_encrypted(app, client):
+    from reminders import normalise_phone
+    assert normalise_phone("087 123 4567") == "+353871234567"
+    assert normalise_phone("+353 (87) 123-4567") == "+353871234567"
+    assert normalise_phone("00353871234567") == "+353871234567"
+    assert normalise_phone("12345") is None and normalise_phone("abc") is None
+
+    _enable_whatsapp(app)
+    login(client)
+    assert make_card(client, opens_on=_future(3), remind_sender=True, whatsapp="nope").status_code == 400
+    r = make_card(client, opens_on=_future(3), remind_sender=True, whatsapp="087 123 4567")
+    assert r.status_code == 201
+    token = r.get_json()["url"].rsplit("/", 1)[1]
+    with app.app_context():
+        raw = db.session.execute(db.text("select sender_phone_enc from cards")).scalar()
+        assert raw and "871234567" not in raw and "353" not in raw   # encrypted at rest
+        assert Card.query.filter_by(token=token).one().remind_sender is True
+    # a reminder only makes sense with an unlock date
+    r = make_card(client, remind_sender=True, whatsapp="087 123 4567")
+    token2 = r.get_json()["url"].rsplit("/", 1)[1]
+    with app.app_context():
+        c = Card.query.filter_by(token=token2).one()
+        assert c.remind_sender is False and c.sender_phone_enc is None
+
+
+def test_reminder_goes_by_whatsapp_once_then_the_number_is_deleted(app, client, monkeypatch):
+    import reminders
+    _enable_whatsapp(app)
+    calls, emails = [], []
+    class R: status_code = 201; text = "ok"
+    monkeypatch.setattr(reminders.requests, "post", lambda url, **kw: calls.append((url, kw)) or R())
+    monkeypatch.setattr(reminders, "send_email", lambda *a: emails.append(a))
+    login(client)
+    token = make_card(client, opens_on=_future(3), remind_sender=True, whatsapp="087 123 4567", to="Mum").get_json()["url"].rsplit("/", 1)[1]
+    with app.app_context():
+        assert reminders.send_due_reminders() == {"sent": 0, "failed": 0}      # 3 days out: not due yet
+        c = Card.query.filter_by(token=token).one()
+        c.opens_at = utcnow() + timedelta(hours=11)                             # inside the 12-hour window
+        db.session.commit()
+        assert reminders.send_due_reminders() == {"sent": 1, "failed": 0}
+        assert reminders.send_due_reminders() == {"sent": 0, "failed": 0}      # only once
+        c = Card.query.filter_by(token=token).one()
+        assert c.reminder_sent_at and c.sender_phone_enc is None               # number deleted after use
+    url, kw = calls[0]
+    assert "ACtest" in url and kw["data"]["To"] == "whatsapp:+353871234567" and kw["data"]["ContentSid"] == "HXtest"
+    assert f"/c/{token}" in kw["data"]["ContentVariables"] and "Mum" in kw["data"]["ContentVariables"]
+    assert not emails
+
+
+def test_reminder_falls_back_to_email_when_whatsapp_fails_or_no_number(app, client, monkeypatch):
+    import reminders
+    _enable_whatsapp(app)
+    emails = []
+    class Bad: status_code = 400; text = "template not approved"
+    monkeypatch.setattr(reminders.requests, "post", lambda url, **kw: Bad())
+    monkeypatch.setattr(reminders, "send_email", lambda to, s, b: emails.append((to, s, b)))
+    login(client, "me@example.com")
+    t1 = make_card(client, opens_on=_future(3), remind_sender=True, whatsapp="087 123 4567").get_json()["url"].rsplit("/", 1)[1]
+    t2 = make_card(client, opens_on=_future(3), remind_sender=True).get_json()["url"].rsplit("/", 1)[1]
+    t3 = make_card(client, opens_on=_future(3)).get_json()["url"].rsplit("/", 1)[1]          # no reminder asked
+    with app.app_context():
+        for t in (t1, t2, t3):
+            Card.query.filter_by(token=t).one().opens_at = utcnow() + timedelta(hours=5)
+        db.session.commit()
+        assert reminders.send_due_reminders() == {"sent": 2, "failed": 0}
+    assert len(emails) == 2 and emails[0][0] == "me@example.com" and "wa.me" in emails[0][2]
+
+
+def test_cron_endpoint_needs_the_secret(app, client, monkeypatch):
+    _enable_whatsapp(app)
+    assert client.post("/internal/cron/reminders").status_code == 404
+    assert client.post("/internal/cron/reminders", headers={"X-Cron-Key": "wrong"}).status_code == 404
+    r = client.post("/internal/cron/reminders", headers={"X-Cron-Key": "cron-secret"})
+    assert r.status_code == 200 and r.get_json() == {"sent": 0, "failed": 0}
+    app.config["CRON_KEY"] = None
+    assert client.post("/internal/cron/reminders", headers={"X-Cron-Key": ""}).status_code == 404

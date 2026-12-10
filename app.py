@@ -125,7 +125,9 @@ def register_cli(app):
         # create_all never alters existing tables, so add columns introduced after first deploy.
         from sqlalchemy import inspect, text
         cols = {c["name"] for c in inspect(db.engine).get_columns("cards")}
-        for name, ddl in (("notify_open", "BOOLEAN NOT NULL DEFAULT FALSE"), ("opens_at", "TIMESTAMP")):
+        for name, ddl in (("notify_open", "BOOLEAN NOT NULL DEFAULT FALSE"), ("opens_at", "TIMESTAMP"),
+                          ("remind_sender", "BOOLEAN NOT NULL DEFAULT FALSE"), ("reminder_sent_at", "TIMESTAMP"),
+                          ("sender_phone_enc", "TEXT")):
             if name not in cols:
                 with db.engine.begin() as conn:
                     conn.execute(text(f"ALTER TABLE cards ADD COLUMN {name} {ddl}"))
@@ -135,6 +137,12 @@ def register_cli(app):
                 conn.execute(text("ALTER TABLE cards ADD COLUMN letter TEXT"))
             click.echo("Added cards.letter column.")
         click.echo("Database ready.")
+
+    @app.cli.command("send-reminders")
+    def send_reminders_cmd():
+        """Send any sender reminders that are due (the hourly cron job calls the web app instead)."""
+        from reminders import send_due_reminders
+        click.echo(f"reminders: {send_due_reminders()}")
 
     @app.cli.command("purge")
     def purge():

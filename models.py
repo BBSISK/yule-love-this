@@ -41,6 +41,9 @@ class Card(db.Model):
     letter = db.Column(db.Text)  # optional longer letter, opened on tap
     notify_open = db.Column(db.Boolean, default=False, nullable=False)  # sender opted in to emails
     opens_at = db.Column(db.DateTime)  # naive UTC; card stays wrapped until then
+    remind_sender = db.Column(db.Boolean, default=False, nullable=False)
+    reminder_sent_at = db.Column(db.DateTime)
+    sender_phone_enc = db.Column(db.Text)  # Fernet-encrypted E.164; cleared once the reminder is sent
     emoji_json = db.Column(db.Text, default="[]", nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
     expires_at = db.Column(db.DateTime, nullable=False, index=True)

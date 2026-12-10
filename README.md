@@ -63,3 +63,24 @@ Tests: `python -m pytest -q tests` (14 tests: sign-in, privacy, purge, metadata 
 
 ## Where things are
 `app.py` factory, security headers and the `purge` command · `auth.py` sign-in · `cards.py` builder, photos and card pages · `pages.py` landing, legal, account · `storage.py` R2 and local storage · `images.py` photo cleaning · `static/js/templates.js` card artwork · `static/js/scene.js` the 3D pop-up engine · `static/css/scene.css` the 3D scene.
+
+## Sender reminders (optional WhatsApp)
+
+If a card has an unlock date and the sender ticks "Remind me to send it", a reminder goes out about 12 hours before it unlocks.
+Without Twilio settings it is an email. With them, and a WhatsApp number from the sender, it is a WhatsApp template message
+(email is the fallback if WhatsApp fails). The number is stored encrypted and deleted as soon as the reminder is sent.
+
+Set on the **web service** in Render:
+
+| Variable | Notes |
+|---|---|
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | from the Twilio console (keep the token secret) |
+| `TWILIO_WHATSAPP_FROM` | your WhatsApp sender, e.g. `whatsapp:+353...` |
+| `TWILIO_TEMPLATE_SENDER_REMINDER` | Content SID (`HX...`) of the approved template below |
+
+Template (Utility, English), variables `{{1}}` = recipient's name, `{{2}}` = card link:
+
+> 🎁 Your Yule Love This card for {{1}} unlocks soon. Send them the link now so they get the countdown: {{2}} Just forward this message on WhatsApp 💌
+
+The hourly `yule-purge` cron job also calls the web app's private `/internal/cron/reminders` endpoint (guarded by `CRON_KEY`).
+Test locally with `flask --app wsgi send-reminders`.

@@ -57,6 +57,13 @@ class Config:
     MAX_MESSAGE_CHARS = 400
     MAX_LETTER_CHARS = 2000
     MAX_VIDEO_SECONDS = 30
+    # WhatsApp reminders through Twilio (optional; without these, reminders go by email)
+    TWILIO_ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID")
+    TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN")
+    TWILIO_WHATSAPP_FROM = os.environ.get("TWILIO_WHATSAPP_FROM")
+    TWILIO_TEMPLATE_SENDER_REMINDER = os.environ.get("TWILIO_TEMPLATE_SENDER_REMINDER")  # Content SID, HX...
+    PHONE_ENCRYPTION_KEY = os.environ.get("PHONE_ENCRYPTION_KEY")  # optional; derived from SECRET_KEY if unset
+    CRON_KEY = os.environ.get("CRON_KEY")
     MAX_HOLD_DAYS = 21          # a card can stay wrapped for at most this long
     MAX_REACTIONS_PER_CARD = 5
     MAX_REACTION_NOTE = 140
