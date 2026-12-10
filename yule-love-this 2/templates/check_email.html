@@ -1,9 +1,0 @@
-{% extends "base.html" %}
-{% block title %}Check your email · Yule Love This{% endblock %}
-{% block content %}
-<div class="narrow login-box center">
-  <h1 style="font-size:2.4rem">Check your email 📬</h1>
-  <p class="muted">If that address is valid, a sign-in link is on its way. It works once and lasts {{ 15 }} minutes. Check your spam folder if it doesn't turn up.</p>
-  <p><a href="{{ url_for('auth.login') }}">Use a different method</a></p>
-</div>
-{% endblock %}

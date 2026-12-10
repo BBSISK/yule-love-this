@@ -51,6 +51,23 @@ def create_app(overrides=None):
                                "email": app.config["CONTROLLER_EMAIL"]},
                 "base_url": app.config["BASE_URL"]}
 
+    @app.context_processor
+    def versioned_static():
+        """Add ?v=<file timestamp> to static URLs so a changed script or stylesheet is never served stale from a browser cache."""
+        import os
+        from flask import url_for as _url_for
+
+        def url_for(endpoint, **values):
+            if endpoint == "static" and values.get("filename"):
+                path = os.path.join(app.static_folder, values["filename"])
+                try:
+                    values["v"] = int(os.stat(path).st_mtime)
+                except OSError:
+                    pass
+            return _url_for(endpoint, **values)
+
+        return {"url_for": url_for}
+
     @app.after_request
     def security_headers(resp):
         resp.headers["Content-Security-Policy"] = (

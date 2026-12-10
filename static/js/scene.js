@@ -14,6 +14,80 @@
   const YLT = (window.YLT = window.YLT || {});
   const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+
+  /* ---------- a little music-box tune, made in the browser (no audio files, nothing downloaded) ----------
+   * "Jingle Bells" (James Lord Pierpont, 1857) is in the public domain. The notes are scheduled on the Web Audio clock
+   * and the context is created inside the tap that opens the card, which is what phones require before they allow sound. */
+  const music = (YLT.music = (function () {
+    const F = { C: 261.63, D: 293.66, E: 329.63, F: 349.23, G: 392.0, c: 130.81, f: 174.61, g: 196.0 };
+    const M = [ // [note, beats]
+      ['E',1],['E',1],['E',2], ['E',1],['E',1],['E',2], ['E',1],['G',1],['C',1.5],['D',.5], ['E',4],
+      ['F',1],['F',1],['F',1.5],['F',.5], ['F',1],['E',1],['E',1],['E',.5],['E',.5], ['E',1],['D',1],['D',1],['E',1], ['D',2],['G',2],
+      ['E',1],['E',1],['E',2], ['E',1],['E',1],['E',2], ['E',1],['G',1],['C',1.5],['D',.5], ['E',4],
+      ['F',1],['F',1],['F',1.5],['F',.5], ['F',1],['E',1],['E',1],['E',.5],['E',.5], ['G',1],['G',1],['F',1],['D',1], ['C',4],
+    ];
+    const BASS = ['c','c','c','c','f','c','c','g','c','c','c','c','f','c','g','c']; // one root per bar
+    const BEAT = 0.4; // seconds
+    let ctx = null, master = null, muted = false, playing = false, endTimer = 0;
+    try { muted = localStorage.getItem('ylt-muted') === '1'; } catch (e) { /* storage can be blocked: fine */ }
+
+    function unlock() {
+      try {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return true;
+      } catch (e) { return false; }
+    }
+    function bell(freq, t, dur, vol, out) {
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.5, dur * 1.9));
+      g.connect(out);
+      [[1, 1], [4, 0.22], [2.76, 0.1]].forEach(([mult, amp]) => {
+        const o = ctx.createOscillator(), og = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = freq * mult; og.gain.value = amp;
+        o.connect(og); og.connect(g);
+        o.start(t); o.stop(t + Math.max(0.55, dur * 1.9) + 0.05);
+      });
+    }
+    function play(delay) {
+      if (muted || !unlock()) return;
+      stop();
+      playing = true;
+      master = ctx.createGain();
+      master.gain.value = 0.2;
+      const comp = ctx.createDynamicsCompressor();
+      master.connect(comp); comp.connect(ctx.destination);
+      let t = ctx.currentTime + (delay || 0), beats = 0;
+      M.forEach(([n, b]) => {
+        bell(F[n], t, b * BEAT, 0.9, master);
+        if (Math.abs(beats % 4) < 0.001 || Math.abs(beats % 4 - 2) < 0.001) bell(F[BASS[Math.floor(beats / 4)] || 'c'] , t, 1.6 * BEAT, 0.5, master);
+        t += b * BEAT; beats += b;
+      });
+      clearTimeout(endTimer);
+      endTimer = setTimeout(() => { playing = false; }, ((delay || 0) + beats * BEAT + 2) * 1000);
+    }
+    function stop() {
+      clearTimeout(endTimer); playing = false;
+      if (master && ctx) {
+        const m = master; master = null;
+        try { m.gain.cancelScheduledValues(ctx.currentTime); m.gain.setTargetAtTime(0, ctx.currentTime, 0.04); } catch (e) { /* ignore */ }
+        setTimeout(() => { try { m.disconnect(); } catch (e) { /* ignore */ } }, 400);
+      }
+    }
+    function setMuted(v) {
+      muted = !!v;
+      try { localStorage.setItem('ylt-muted', muted ? '1' : '0'); } catch (e) { /* ignore */ }
+      if (muted) stop();
+    }
+    return { unlock, play, stop, setMuted, isMuted: () => muted, isPlaying: () => playing, supported: () => !!(window.AudioContext || window.webkitAudioContext) };
+  })());
+
   const el = (tag, cls, html) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -21,10 +95,15 @@
     return e;
   };
 
-  const BOW = `<svg viewBox="0 0 120 90" aria-hidden="true"><g class="ylt-bow-art">
-    <path d="M60 52 C20 -6 -6 28 60 52Z" class="ylt-bow-loop"/><path d="M60 52 C100 -6 126 28 60 52Z" class="ylt-bow-loop"/>
-    <path d="M60 52 L30 88 L46 84 L60 56Z M60 52 L90 88 L74 84 L60 56Z" class="ylt-bow-tail"/>
-    <circle cx="60" cy="50" r="9" class="ylt-bow-knot"/></g></svg>`;
+  const BOW = `<svg viewBox="0 0 140 104" aria-hidden="true"><defs>
+      <linearGradient id="ylt-bw-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs>
+    <g class="ylt-bow-art">
+    <path d="M70 56 L36 100 L56 93 L65 103 L74 66Z" class="ylt-bow-tail"/><path d="M70 56 L104 100 L84 93 L75 103 L66 66Z" class="ylt-bow-tail"/>
+    <path d="M70 56 L36 100 L56 93 L65 103 L74 66Z M70 56 L104 100 L84 93 L75 103 L66 66Z" fill="url(#ylt-bw-l)"/>
+    <path d="M70 56 C22 -16 -8 26 22 47 C38 58 58 60 70 56Z" class="ylt-bow-loop"/><path d="M70 56 C118 -16 148 26 118 47 C102 58 82 60 70 56Z" class="ylt-bow-loop"/>
+    <path d="M70 54 C40 12 22 30 30 44 C42 54 58 57 70 54Z M70 54 C100 12 118 30 110 44 C98 54 82 57 70 54Z" fill="#000" opacity=".16"/>
+    <path d="M70 56 C22 -16 -8 26 22 47 C38 58 58 60 70 56Z M70 56 C118 -16 148 26 118 47 C102 58 82 60 70 56Z" fill="url(#ylt-bw-l)"/>
+    <ellipse cx="70" cy="54" rx="12" ry="11" class="ylt-bow-knot"/><ellipse cx="70" cy="54" rx="12" ry="11" fill="url(#ylt-bw-l)"/></g></svg>`;
 
   function layoutProps(cfg, t) {
     const photos = cfg.photos || [];
@@ -35,7 +114,7 @@
     out.push({ ...P.right, x: 87, y: 54, key: 'right' });
     const heroScale = photos.length ? 1.12 : 1.2;
     out.push({ ...P.hero, w: P.hero.w * heroScale, h: P.hero.h * heroScale, x: 50, y: photos.length ? 31 : 62, key: 'hero' });
-    if (photos.length < 3) (P.front || []).forEach((f) => out.push({ ...f, y: 97, key: 'front' }));
+    if (photos.length < 3) (P.front || []).concat(photos.length < 2 ? (P.front2 || []) : []).forEach((f) => out.push({ ...f, y: 97, key: 'front' }));
     // the sender's photos: standing polaroids at the front
     const spots = {
       1: [{ x: 50, y: 92, w: 31, h: 35, tilt: -2 }],
@@ -96,7 +175,23 @@
     cover.append(coverRibbonV, coverRibbonH, coverBow, tag, hint);
     persp.append(cover);
 
+    const sound = el('button', 'ylt-sound');
+    sound.type = 'button';
+    const paintSound = () => {
+      const m = music.isMuted();
+      sound.textContent = m ? '🔇' : '🔊';
+      sound.setAttribute('aria-label', m ? 'Turn the music on' : 'Turn the music off');
+      sound.setAttribute('aria-pressed', m ? 'true' : 'false');
+    };
+    paintSound();
+    sound.addEventListener('click', (e) => {
+      e.stopPropagation();
+      music.setMuted(!music.isMuted());
+      paintSound();
+      if (!music.isMuted() && state === 'open') music.play(0.1);
+    });
     stage.append(persp, fx);
+    if (!opts.preview && music.supported()) stage.append(sound);
     host.append(stage);
 
     /* ----- content ----- */
@@ -119,7 +214,7 @@
       const s = stage.style;
       s.setProperty('--ink', p.ink); s.setProperty('--panel', p.panel); s.setProperty('--accent', p.accent);
       s.setProperty('--floor-a', p.floorA); s.setProperty('--floor-b', p.floorB);
-      s.setProperty('--wrap', p.wrap); s.setProperty('--ribbon', p.ribbon); s.setProperty('--page', p.page);
+      s.setProperty('--glow', p.glow || 'rgba(255,255,255,.3)'); s.setProperty('--wrap', p.wrap); s.setProperty('--ribbon', p.ribbon); s.setProperty('--page', p.page);
       stage.classList.toggle('ylt-planks', !!p.planks);
     }
 
@@ -227,6 +322,7 @@
     function open() {
       if (state !== 'closed') return;
       state = 'opening';
+      if (!opts.preview) { music.unlock(); music.play(1.2); }
       if (reduceMotion()) {
         stage.classList.add('is-lifting', 'is-open', 'is-settled');
         settleOpen(true);
@@ -241,6 +337,7 @@
 
     function reset() {
       timers.forEach(clearTimeout); timers = [];
+      music.stop();
       stopSnow();
       stage.classList.remove('is-lifting', 'is-open', 'is-settled');
       state = 'closed';
