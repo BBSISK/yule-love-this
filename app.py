@@ -122,6 +122,13 @@ def register_cli(app):
     def init_db():
         """Create tables if they don't exist (safe to run on every deploy)."""
         db.create_all()
+        # create_all never alters existing tables, so add columns introduced after first deploy.
+        from sqlalchemy import inspect, text
+        cols = {c["name"] for c in inspect(db.engine).get_columns("cards")}
+        if "letter" not in cols:
+            with db.engine.begin() as conn:
+                conn.execute(text("ALTER TABLE cards ADD COLUMN letter TEXT"))
+            click.echo("Added cards.letter column.")
         click.echo("Database ready.")
 
     @app.cli.command("purge")

@@ -37,6 +37,7 @@ class Card(db.Model):
     to_name = db.Column(db.String(80))
     from_name = db.Column(db.String(80), nullable=False)
     message = db.Column(db.Text, nullable=False)
+    letter = db.Column(db.Text)  # optional longer letter, opened on tap
     emoji_json = db.Column(db.Text, default="[]", nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
     expires_at = db.Column(db.DateTime, nullable=False, index=True)
@@ -75,6 +76,7 @@ class Card(db.Model):
             "to": self.to_name or "",
             "from": self.from_name,
             "message": self.message,
+            "hasLetter": bool(self.letter),
             "emoji": self.emoji,
             "photos": [f"/c/{self.token}/photo/{i}" for i, _ in enumerate(self.photos)],
         }

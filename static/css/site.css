@@ -179,3 +179,14 @@ input::placeholder, textarea::placeholder { color: #9b8bb8; }
 .overlay-close { position: sticky; top: 0; z-index: 2; margin-left: auto; display: flex; width: max-content; }
 .overlay-body { width: min(100%, 520px); margin: 0 auto; }
 @media (max-width: 420px) { .site-header .wrap { flex-wrap: wrap; } .nav { margin-left: -.4rem; } }
+
+/* Optional longer letter */
+.letter-box { margin-top: .8rem; }
+.letter-box summary { cursor: pointer; font-weight: 600; }
+.letter-box textarea { width: 100%; margin-top: .5rem; }
+.letter-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(12, 6, 30, .88); overflow: auto; padding: 1.2rem .8rem 2rem; display: flex; align-items: flex-start; justify-content: center; }
+.letter-paper { position: relative; width: min(100%, 520px); background: #fbf3df; color: #3b2a1a; border-radius: 6px; padding: 2.2rem 1.6rem 1.8rem; box-shadow: 0 14px 40px rgba(0,0,0,.5); font-family: Georgia, 'Times New Roman', serif; line-height: 1.6; background-image: linear-gradient(#fbf3df, #f4e7c8); }
+.letter-close { position: absolute; top: .5rem; right: .6rem; background: none; border: 0; font-size: 1.3rem; cursor: pointer; color: #7a5a3a; padding: .4rem; }
+.letter-salute { font-size: 1.25rem; font-style: italic; margin: 0 0 .8rem; }
+.letter-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.05rem; }
+.letter-sign { margin: 1.2rem 0 0; text-align: right; font-style: italic; }

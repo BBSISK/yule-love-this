@@ -73,7 +73,7 @@ def export():
         "cards": [{
             "link": f"{current_app.config['BASE_URL']}/c/{c.token}",
             "template": c.template, "headline": c.headline, "to": c.to_name, "from": c.from_name,
-            "message": c.message, "emoji": c.emoji, "photo_count": len(c.photos),
+            "message": c.message, "letter": c.letter, "emoji": c.emoji, "photo_count": len(c.photos),
             "created_at": c.created_at.isoformat() + "Z", "deletes_at": c.expires_at.isoformat() + "Z",
             "times_opened": c.open_count,
         } for c in cards],

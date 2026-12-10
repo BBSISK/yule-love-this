@@ -29,6 +29,12 @@
           <label for="message">Message</label>
           <textarea id="message" maxlength="400" rows="4" placeholder="Write something lovely…"></textarea>
           <div class="counter"><button type="button" class="chip" id="suggest">✨ Suggest wording</button> <span id="count">0</span>/400</div>
+          <details class="letter-box" id="letter-box">
+            <summary>💌 Add a longer letter <span class="muted">(optional)</span></summary>
+            <p class="hint">They'll see a “Read my letter” button after the card opens.</p>
+            <textarea id="letter" maxlength="2000" rows="8" placeholder="Dear …"></textarea>
+            <div class="counter"><span id="letter-count">0</span>/2000</div>
+          </details>
         </div>
       </section>
 

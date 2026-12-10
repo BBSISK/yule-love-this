@@ -16,12 +16,14 @@
   <div class="stage-wrap">
     <div id="card-host" data-opened-url="{{ url_for('cards.card_opened', token=card.token) }}"></div>
     <div class="after-open" id="after-open">
+      {% if card.letter %}<button class="btn" id="read-letter" type="button" aria-haspopup="dialog">💌 Read my letter</button>{% endif %}
       <button class="btn btn-ghost" id="replay" type="button">↻ Watch again</button>
       <a class="btn" href="{{ url_for('pages.home') }}">Make one back 🎄</a>
     </div>
     <p class="tiny-brand">Sent with <a href="{{ url_for('pages.home') }}">Yule Love This</a> · this card is deleted automatically</p>
   </div>
 </div>
+{% if card.letter %}<script type="application/json" id="ylt-letter">{{ {'to': card.to_name or '', 'from': card.from_name, 'text': card.letter} | tojson }}</script>{% endif %}
 <script type="application/json" id="ylt-data">{{ {'card': config} | tojson }}</script>
 {% endblock %}
 {% block footer %}{% endblock %}

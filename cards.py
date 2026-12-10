@@ -65,7 +65,7 @@ def create():
             "emoji": catalog.EMOJI,
             "suggestions": catalog.SUGGESTIONS,
             "limits": {
-                "message": cfg["MAX_MESSAGE_CHARS"], "name": cfg["MAX_NAME_CHARS"],
+                "message": cfg["MAX_MESSAGE_CHARS"], "letter": cfg["MAX_LETTER_CHARS"], "name": cfg["MAX_NAME_CHARS"],
                 "headline": cfg["MAX_HEADLINE_CHARS"], "emoji": cfg["MAX_EMOJI"],
                 "photos": cfg["MAX_PHOTOS_PER_CARD"],
             },
@@ -143,6 +143,7 @@ def create_card():
     from_name = clean(data.get("from"), cfg["MAX_NAME_CHARS"])
     to_name = clean(data.get("to"), cfg["MAX_NAME_CHARS"])
     message = clean(data.get("message"), cfg["MAX_MESSAGE_CHARS"], multiline=True)
+    letter = clean(data.get("letter"), cfg["MAX_LETTER_CHARS"], multiline=True) or None
     if not from_name:
         return jsonify(error="Add your name so they know who it's from."), 400
     if not message:
@@ -167,7 +168,7 @@ def create_card():
     import json
     card = Card(
         token=Card.new_token(), user_id=current_user.id, template=template, headline=headline,
-        to_name=to_name or None, from_name=from_name, message=message,
+        to_name=to_name or None, from_name=from_name, message=message, letter=letter,
         emoji_json=json.dumps(emoji, ensure_ascii=False), expires_at=Card.default_expiry(),
     )
     db.session.add(card)

@@ -75,6 +75,8 @@
   bind('#headline', 'headline', true); bind('#to', 'to'); bind('#from', 'from'); bind('#message', 'message', true);
   function counter() { $('#count').textContent = state.message.length; }
   counter();
+  state.letter = '';
+  $('#letter').addEventListener('input', (e) => { state.letter = e.target.value; $('#letter-count').textContent = state.letter.length; });
   $('#suggest').addEventListener('click', () => {
     suggestIdx = (suggestIdx + 1) % data.suggestions.length;
     state.message = data.suggestions[suggestIdx]; touched.message = true;
@@ -154,7 +156,7 @@
       const res = await fetch('/api/cards', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
-        body: JSON.stringify({ template: state.template, headline: state.headline, to: state.to, from: state.from, message: state.message, emoji: state.emoji, photos: state.photos.map((p) => p.id) }),
+        body: JSON.stringify({ template: state.template, headline: state.headline, to: state.to, from: state.from, message: state.message, letter: state.letter.trim(), emoji: state.emoji, photos: state.photos.map((p) => p.id) }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'Something went wrong. Please try again.');

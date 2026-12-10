@@ -55,6 +55,7 @@ class Config:
 
     # Card content limits
     MAX_MESSAGE_CHARS = 400
+    MAX_LETTER_CHARS = 2000
     MAX_NAME_CHARS = 40
     MAX_HEADLINE_CHARS = 40
     MAX_EMOJI = 6

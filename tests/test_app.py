@@ -195,3 +195,30 @@ def test_security_headers(client):
     assert "unsafe-inline" not in r.headers["Content-Security-Policy"].split("script-src")[1].split(";")[0]
     assert r.headers["X-Frame-Options"] == "DENY"
     assert b"Disallow: /c/" in client.get("/robots.txt").data
+
+
+def test_letter_is_optional_escaped_and_capped(app, client):
+    login(client)
+    r = make_card(client)
+    token = r.get_json()["url"].rsplit("/", 1)[1]
+    assert b"read-letter" not in client.get(f"/c/{token}").data
+
+    r = make_card(client, letter="<b>Dear Mum</b>\nLove you\n" + "x" * 5000)
+    assert r.status_code == 201
+    token = r.get_json()["url"].rsplit("/", 1)[1]
+    with app.app_context():
+        c = Card.query.filter_by(token=token).one()
+        assert c.letter and len(c.letter) <= 2000
+    page = client.get(f"/c/{token}").data
+    assert b"read-letter" in page and b"<b>Dear Mum" not in page
+    assert client.get("/account/export").get_json()["cards"][-1]["letter"]
+
+
+def test_init_db_adds_letter_column(app):
+    from sqlalchemy import text
+    with app.app_context():
+        from models import db
+        with db.engine.begin() as conn:
+            conn.execute(text("ALTER TABLE cards DROP COLUMN letter"))
+        r = app.test_cli_runner().invoke(args=["init-db"])
+        assert "Added cards.letter" in r.output
