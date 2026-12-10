@@ -244,3 +244,13 @@
   .ylt-stage *, .ylt-stage { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; }
   .ylt-floater { display: none; }
 }
+
+/* music on/off */
+.ylt-sound {
+  position: absolute; right: 2.2cqw; top: 2.2cqw; z-index: 6; width: 9cqw; height: 9cqw; min-width: 34px; min-height: 34px;
+  display: none; place-items: center; border: 0; border-radius: 50%; cursor: pointer; padding: 0;
+  font-size: 4.6cqw; line-height: 1; color: #fff; background: rgba(0,0,0,.42);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); box-shadow: 0 .5cqw 1.4cqw rgba(0,0,0,.35);
+}
+.is-open .ylt-sound { display: grid; }
+.ylt-sound:focus-visible { outline: .6cqw solid #fff; outline-offset: .4cqw; }

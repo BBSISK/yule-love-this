@@ -14,6 +14,80 @@
   const YLT = (window.YLT = window.YLT || {});
   const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+
+  /* ---------- a little music-box tune, made in the browser (no audio files, nothing downloaded) ----------
+   * "Jingle Bells" (James Lord Pierpont, 1857) is in the public domain. The notes are scheduled on the Web Audio clock
+   * and the context is created inside the tap that opens the card, which is what phones require before they allow sound. */
+  const music = (YLT.music = (function () {
+    const F = { C: 261.63, D: 293.66, E: 329.63, F: 349.23, G: 392.0, c: 130.81, f: 174.61, g: 196.0 };
+    const M = [ // [note, beats]
+      ['E',1],['E',1],['E',2], ['E',1],['E',1],['E',2], ['E',1],['G',1],['C',1.5],['D',.5], ['E',4],
+      ['F',1],['F',1],['F',1.5],['F',.5], ['F',1],['E',1],['E',1],['E',.5],['E',.5], ['E',1],['D',1],['D',1],['E',1], ['D',2],['G',2],
+      ['E',1],['E',1],['E',2], ['E',1],['E',1],['E',2], ['E',1],['G',1],['C',1.5],['D',.5], ['E',4],
+      ['F',1],['F',1],['F',1.5],['F',.5], ['F',1],['E',1],['E',1],['E',.5],['E',.5], ['G',1],['G',1],['F',1],['D',1], ['C',4],
+    ];
+    const BASS = ['c','c','c','c','f','c','c','g','c','c','c','c','f','c','g','c']; // one root per bar
+    const BEAT = 0.4; // seconds
+    let ctx = null, master = null, muted = false, playing = false, endTimer = 0;
+    try { muted = localStorage.getItem('ylt-muted') === '1'; } catch (e) { /* storage can be blocked: fine */ }
+
+    function unlock() {
+      try {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return true;
+      } catch (e) { return false; }
+    }
+    function bell(freq, t, dur, vol, out) {
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.5, dur * 1.9));
+      g.connect(out);
+      [[1, 1], [4, 0.22], [2.76, 0.1]].forEach(([mult, amp]) => {
+        const o = ctx.createOscillator(), og = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = freq * mult; og.gain.value = amp;
+        o.connect(og); og.connect(g);
+        o.start(t); o.stop(t + Math.max(0.55, dur * 1.9) + 0.05);
+      });
+    }
+    function play(delay) {
+      if (muted || !unlock()) return;
+      stop();
+      playing = true;
+      master = ctx.createGain();
+      master.gain.value = 0.2;
+      const comp = ctx.createDynamicsCompressor();
+      master.connect(comp); comp.connect(ctx.destination);
+      let t = ctx.currentTime + (delay || 0), beats = 0;
+      M.forEach(([n, b]) => {
+        bell(F[n], t, b * BEAT, 0.9, master);
+        if (Math.abs(beats % 4) < 0.001 || Math.abs(beats % 4 - 2) < 0.001) bell(F[BASS[Math.floor(beats / 4)] || 'c'] , t, 1.6 * BEAT, 0.5, master);
+        t += b * BEAT; beats += b;
+      });
+      clearTimeout(endTimer);
+      endTimer = setTimeout(() => { playing = false; }, ((delay || 0) + beats * BEAT + 2) * 1000);
+    }
+    function stop() {
+      clearTimeout(endTimer); playing = false;
+      if (master && ctx) {
+        const m = master; master = null;
+        try { m.gain.cancelScheduledValues(ctx.currentTime); m.gain.setTargetAtTime(0, ctx.currentTime, 0.04); } catch (e) { /* ignore */ }
+        setTimeout(() => { try { m.disconnect(); } catch (e) { /* ignore */ } }, 400);
+      }
+    }
+    function setMuted(v) {
+      muted = !!v;
+      try { localStorage.setItem('ylt-muted', muted ? '1' : '0'); } catch (e) { /* ignore */ }
+      if (muted) stop();
+    }
+    return { unlock, play, stop, setMuted, isMuted: () => muted, isPlaying: () => playing, supported: () => !!(window.AudioContext || window.webkitAudioContext) };
+  })());
+
   const el = (tag, cls, html) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -101,7 +175,23 @@
     cover.append(coverRibbonV, coverRibbonH, coverBow, tag, hint);
     persp.append(cover);
 
+    const sound = el('button', 'ylt-sound');
+    sound.type = 'button';
+    const paintSound = () => {
+      const m = music.isMuted();
+      sound.textContent = m ? '🔇' : '🔊';
+      sound.setAttribute('aria-label', m ? 'Turn the music on' : 'Turn the music off');
+      sound.setAttribute('aria-pressed', m ? 'true' : 'false');
+    };
+    paintSound();
+    sound.addEventListener('click', (e) => {
+      e.stopPropagation();
+      music.setMuted(!music.isMuted());
+      paintSound();
+      if (!music.isMuted() && state === 'open') music.play(0.1);
+    });
     stage.append(persp, fx);
+    if (!opts.preview && music.supported()) stage.append(sound);
     host.append(stage);
 
     /* ----- content ----- */
@@ -232,6 +322,7 @@
     function open() {
       if (state !== 'closed') return;
       state = 'opening';
+      if (!opts.preview) { music.unlock(); music.play(1.2); }
       if (reduceMotion()) {
         stage.classList.add('is-lifting', 'is-open', 'is-settled');
         settleOpen(true);
@@ -246,6 +337,7 @@
 
     function reset() {
       timers.forEach(clearTimeout); timers = [];
+      music.stop();
       stopSnow();
       stage.classList.remove('is-lifting', 'is-open', 'is-settled');
       state = 'closed';
