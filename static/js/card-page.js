@@ -12,6 +12,25 @@
       }
     },
   });
+  const videoBtn = document.getElementById('watch-video');
+  const videoData = document.getElementById('ylt-video');
+  if (videoBtn && videoData) {
+    const V = JSON.parse(videoData.textContent);
+    let dlg = null;
+    const closeV = () => { if (!dlg) return; const v = dlg.querySelector('video'); try { v.pause(); } catch (e) {} dlg.remove(); dlg = null; document.removeEventListener('keydown', onKeyV); videoBtn.focus(); };
+    const onKeyV = (e) => { if (e.key === 'Escape') closeV(); };
+    videoBtn.addEventListener('click', function () {
+      dlg = document.createElement('div'); dlg.className = 'letter-overlay video-overlay';
+      dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'Video from ' + V.from);
+      const box = document.createElement('div'); box.className = 'video-frame';
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'letter-close video-close'; x.textContent = '✕'; x.setAttribute('aria-label', 'Close video'); x.addEventListener('click', closeV);
+      const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto'; v.src = V.src;
+      box.append(x, v); dlg.append(box);
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) closeV(); });
+      document.body.append(dlg); document.addEventListener('keydown', onKeyV);
+      const p = v.play(); if (p && p.catch) p.catch(function () { /* the controls are there if autoplay is blocked */ });
+    });
+  }
   const letterBtn = document.getElementById('read-letter');
   const letterData = document.getElementById('ylt-letter');
   if (letterBtn && letterData) {

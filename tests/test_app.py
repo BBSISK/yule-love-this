@@ -222,3 +222,49 @@ def test_init_db_adds_letter_column(app):
             conn.execute(text("ALTER TABLE cards DROP COLUMN letter"))
         r = app.test_cli_runner().invoke(args=["init-db"])
         assert "Added cards.letter" in r.output
+
+
+# ---- video ------------------------------------------------------------------------------------
+def _upload_video(client, path):
+    with open(path, "rb") as f:
+        return client.post("/api/videos", data={"file": (f, "clip.mp4")}, content_type="multipart/form-data")
+
+
+def test_video_upload_strips_metadata_limits_length_and_streams_ranges(app, client):
+    login(client)
+    assert _upload_video(client, "/tmp/vt/long.mp4").status_code == 400        # over 30s
+    bad = client.post("/api/videos", data={"file": (io.BytesIO(b"not a video at all"), "x.mp4")},
+                      content_type="multipart/form-data")
+    assert bad.status_code == 400
+
+    r = _upload_video(client, "/tmp/vt/short.mp4")
+    assert r.status_code == 200, r.get_json()
+    vid = r.get_json()["id"]
+    r = make_card(client, video=vid)
+    assert r.status_code == 201
+    token = r.get_json()["url"].rsplit("/", 1)[1]
+
+    page = client.get(f"/c/{token}").data
+    assert b"watch-video" in page
+
+    full = client.get(f"/c/{token}/video")
+    assert full.status_code == 200 and full.mimetype == "video/mp4"
+    body = full.data
+    assert body[4:8] == b"ftyp"
+    assert b"53.3498" not in body and b"6.2603" not in body          # location tag removed
+    part = client.get(f"/c/{token}/video", headers={"Range": "bytes=0-99"})
+    assert part.status_code == 206 and len(part.data) == 100
+    assert part.headers["Content-Range"] == f"bytes 0-99/{len(body)}"
+    assert client.get(f"/c/{token}/video", headers={"Range": "bytes=999999999-"}).status_code == 416
+
+    # a video can't be attached twice or by someone else
+    assert make_card(client, video=vid).status_code == 400
+    # deleting the card removes the video object too
+    with app.app_context():
+        from models import Video
+        key = Video.query.one().storage_key
+        card = Card.query.filter_by(token=token).one()
+        import cards as cardsmod
+        assert cardsmod.delete_card(card)
+        assert Video.query.count() == 0
+        assert app.extensions["ylt_storage"].get(key) is None

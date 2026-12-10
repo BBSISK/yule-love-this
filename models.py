@@ -25,6 +25,7 @@ class User(UserMixin, db.Model):
     consent_at = db.Column(db.DateTime)
     cards = db.relationship("Card", backref="user", cascade="all, delete-orphan", lazy="dynamic")
     photos = db.relationship("Photo", backref="user", cascade="all, delete-orphan", lazy="dynamic")
+    videos = db.relationship("Video", backref="user", cascade="all, delete-orphan", lazy="dynamic")
 
 
 class Card(db.Model):
@@ -44,6 +45,7 @@ class Card(db.Model):
     open_count = db.Column(db.Integer, default=0, nullable=False)
     first_opened_at = db.Column(db.DateTime)
     photos = db.relationship("Photo", backref="card", order_by="Photo.position", lazy="select")
+    video = db.relationship("Video", backref="card", uselist=False, lazy="select")
 
     @staticmethod
     def new_token():
@@ -77,6 +79,7 @@ class Card(db.Model):
             "from": self.from_name,
             "message": self.message,
             "hasLetter": bool(self.letter),
+            "hasVideo": self.video is not None,
             "emoji": self.emoji,
             "photos": [f"/c/{self.token}/photo/{i}" for i, _ in enumerate(self.photos)],
         }
@@ -89,6 +92,18 @@ class Photo(db.Model):
     card_id = db.Column(db.Integer, db.ForeignKey("cards.id"), index=True)  # null until attached to a card
     storage_key = db.Column(db.String(200), nullable=False, unique=True)
     position = db.Column(db.Integer, default=0, nullable=False)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+
+class Video(db.Model):
+    """One optional short video per card. Same lifecycle as photos."""
+    __tablename__ = "videos"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    card_id = db.Column(db.Integer, db.ForeignKey("cards.id"), index=True)  # null until attached
+    storage_key = db.Column(db.String(200), nullable=False, unique=True)
+    size = db.Column(db.Integer, nullable=False)
+    duration = db.Column(db.Float)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
 
 

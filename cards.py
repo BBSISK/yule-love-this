@@ -9,7 +9,8 @@ from flask_login import current_user, login_required
 import catalog
 from extensions import csrf, limiter
 from images import BadImage, process_photo
-from models import Card, Photo, db, utcnow
+from models import Card, Photo, Video, db, utcnow
+from videos import BadVideo, process_video
 
 bp = Blueprint("cards", __name__)
 
@@ -42,7 +43,7 @@ def _delete_photo_objects(photos):
 
 
 def delete_card(card):
-    ok = _delete_photo_objects(list(card.photos))
+    ok = _delete_photo_objects(list(card.photos) + ([card.video] if card.video else []))
     if ok:
         db.session.delete(card)
     db.session.commit()
@@ -65,6 +66,7 @@ def create():
             "emoji": catalog.EMOJI,
             "suggestions": catalog.SUGGESTIONS,
             "limits": {
+                "video": {"seconds": cfg["MAX_VIDEO_SECONDS"], "mb": cfg["MAX_VIDEO_MB"]},
                 "message": cfg["MAX_MESSAGE_CHARS"], "letter": cfg["MAX_LETTER_CHARS"], "name": cfg["MAX_NAME_CHARS"],
                 "headline": cfg["MAX_HEADLINE_CHARS"], "emoji": cfg["MAX_EMOJI"],
                 "photos": cfg["MAX_PHOTOS_PER_CARD"],
@@ -119,6 +121,85 @@ def remove_photo(photo_id):
     return jsonify(ok=True)
 
 
+# ---- Video ------------------------------------------------------------------------------------
+@bp.post("/api/videos")
+@login_required
+@limiter.limit("10 per hour; 3 per minute")
+def upload_video():
+    cfg = current_app.config
+    max_bytes = cfg["MAX_VIDEO_MB"] * 1024 * 1024
+    request.max_content_length = max_bytes + 512 * 1024  # this route only; others keep the small limit
+    old = Video.query.filter_by(user_id=current_user.id, card_id=None).all()
+    f = request.files.get("file")
+    if not f:
+        return jsonify(error="No video received."), 400
+    raw = f.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        return jsonify(error=f"That video is too big. Please keep it under {cfg['MAX_VIDEO_MB']} MB."), 413
+    try:
+        data, duration = process_video(raw, cfg["MAX_VIDEO_SECONDS"])
+    except BadVideo as e:
+        return jsonify(error=str(e)), 400
+    if len(data) > max_bytes:
+        return jsonify(error=f"That video is too big. Please keep it under {cfg['MAX_VIDEO_MB']} MB."), 413
+    _delete_photo_objects(old)  # only one waiting video per person; a new upload replaces it
+    key = f"cards/{secrets.token_hex(16)}.mp4"
+    storage().put(key, data, content_type="video/mp4")
+    video = Video(user_id=current_user.id, storage_key=key, size=len(data), duration=duration)
+    db.session.add(video)
+    db.session.commit()
+    return jsonify(id=video.id, url=url_for("cards.own_video", video_id=video.id), seconds=round(duration, 1))
+
+
+@bp.get("/videos/<int:video_id>")
+@login_required
+def own_video(video_id):
+    video = db.session.get(Video, video_id)
+    if not video or video.user_id != current_user.id:
+        abort(404)
+    return _video_response(video)
+
+
+@bp.delete("/api/videos/<int:video_id>")
+@login_required
+def remove_video(video_id):
+    video = db.session.get(Video, video_id)
+    if not video or video.user_id != current_user.id or video.card_id is not None:
+        abort(404)
+    if _delete_photo_objects([video]):
+        db.session.commit()
+    return jsonify(ok=True)
+
+
+def _video_response(video):
+    """Serve with HTTP Range support: Safari/iOS refuse to play video without it."""
+    size = video.size
+    rng = request.headers.get("Range", "")
+    m = re.fullmatch(r"bytes=(\d*)-(\d*)", rng.strip()) if rng else None
+    start, end, status = 0, size - 1, 200
+    if m and (m.group(1) or m.group(2)):
+        if m.group(1):
+            start = int(m.group(1))
+            end = int(m.group(2)) if m.group(2) else size - 1
+        else:  # suffix range: last N bytes
+            start = max(0, size - int(m.group(2)))
+        end = min(end, size - 1)
+        if start > end or start >= size:
+            return Response(status=416, headers={"Content-Range": f"bytes */{size}"})
+        status = 206
+    data = storage().get_range(video.storage_key, start, end)
+    if data is None:
+        abort(404)
+    resp = Response(data, status=status, mimetype="video/mp4")
+    resp.headers["Accept-Ranges"] = "bytes"
+    resp.headers["Content-Length"] = str(len(data))
+    if status == 206:
+        resp.headers["Content-Range"] = f"bytes {start}-{end}/{size}"
+    resp.headers["Cache-Control"] = "private, max-age=3600"
+    resp.headers["X-Robots-Tag"] = "noindex"
+    return resp
+
+
 def _photo_response(photo, private=False):
     data = storage().get(photo.storage_key)
     if data is None:
@@ -165,6 +246,13 @@ def create_card():
             return jsonify(error="One of the photos is no longer available. Please add it again."), 400
         photos.append(photo)
 
+    video = None
+    if data.get("video") not in (None, ""):
+        vid = data.get("video")
+        video = db.session.get(Video, vid) if isinstance(vid, int) else None
+        if not video or video.user_id != current_user.id or video.card_id is not None:
+            return jsonify(error="Your video is no longer available. Please add it again."), 400
+
     import json
     card = Card(
         token=Card.new_token(), user_id=current_user.id, template=template, headline=headline,
@@ -176,6 +264,8 @@ def create_card():
     for i, photo in enumerate(photos):
         photo.card_id = card.id
         photo.position = i
+    if video:
+        video.card_id = card.id
     db.session.commit()
     return jsonify(card_payload(card)), 201
 
@@ -238,6 +328,15 @@ def card_photo(token, index):
     if not card or index < 0 or index >= len(card.photos):
         abort(404)
     return _photo_response(card.photos[index])
+
+
+@bp.get("/c/<token>/video")
+@limiter.limit("120 per minute")
+def card_video(token):
+    card = _live_card(token)
+    if not card or not card.video:
+        abort(404)
+    return _video_response(card.video)
 
 
 @bp.post("/c/<token>/opened")

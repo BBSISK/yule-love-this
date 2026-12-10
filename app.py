@@ -7,7 +7,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config
 from extensions import csrf, limiter, login_manager
-from models import Card, MagicLink, Photo, User, db, utcnow
+from models import Card, MagicLink, Photo, User, Video, db, utcnow
 from storage import make_storage
 
 
@@ -72,7 +72,7 @@ def create_app(overrides=None):
     def security_headers(resp):
         resp.headers["Content-Security-Policy"] = (
             "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
-            "script-src 'self'; connect-src 'self'; font-src 'self'; object-src 'none'; "
+            "script-src 'self'; connect-src 'self'; media-src 'self'; font-src 'self'; object-src 'none'; "
             "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
         )
         resp.headers["X-Content-Type-Options"] = "nosniff"
@@ -143,7 +143,7 @@ def register_cli(app):
 
         for card in Card.query.filter(Card.expires_at <= now).all():
             ok = True
-            for p in list(card.photos):
+            for p in list(card.photos) + ([card.video] if card.video else []):
                 try:
                     storage.delete(p.storage_key)
                     db.session.delete(p)
@@ -159,6 +159,13 @@ def register_cli(app):
             db.session.commit()
 
         cutoff = now - timedelta(hours=app.config["ORPHAN_UPLOAD_HOURS"])
+        for v in Video.query.filter(Video.card_id.is_(None), Video.created_at < cutoff).all():
+            try:
+                storage.delete(v.storage_key)
+                db.session.delete(v)
+            except Exception:
+                app.logger.exception("purge: could not delete orphan video %s", v.storage_key)
+                failures += 1
         for p in Photo.query.filter(Photo.card_id.is_(None), Photo.created_at < cutoff).all():
             try:
                 storage.delete(p.storage_key)

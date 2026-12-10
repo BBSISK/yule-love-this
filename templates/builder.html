@@ -45,6 +45,15 @@
         </div>
         <input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
         <p class="hint">Location and camera details are stripped from every photo automatically.</p>
+        <div class="video-box" id="video-box">
+          <button type="button" class="chip" id="add-video">🎥 Add a short video <span class="muted">(optional, up to 30 seconds)</span></button>
+          <input type="file" id="video-file" accept="video/mp4,video/quicktime,video/*" hidden>
+          <div class="video-ready" id="video-ready" hidden>
+            <video id="video-prev" muted playsinline controls preload="metadata"></video>
+            <button type="button" class="chip" id="remove-video">Remove video</button>
+          </div>
+          <p class="hint">Your video plays when they tap “Watch my video”. Location details are removed. It's deleted with the card.</p>
+        </div>
       </section>
 
       <section class="panel" aria-labelledby="s4">

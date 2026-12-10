@@ -6,7 +6,7 @@ from flask_login import current_user, login_required, logout_user
 
 import catalog
 from cards import _delete_photo_objects
-from models import Card, MagicLink, Photo, db, utcnow
+from models import Card, MagicLink, Photo, Video, db, utcnow
 
 bp = Blueprint("pages", __name__)
 
@@ -73,7 +73,7 @@ def export():
         "cards": [{
             "link": f"{current_app.config['BASE_URL']}/c/{c.token}",
             "template": c.template, "headline": c.headline, "to": c.to_name, "from": c.from_name,
-            "message": c.message, "letter": c.letter, "emoji": c.emoji, "photo_count": len(c.photos),
+            "message": c.message, "letter": c.letter, "emoji": c.emoji, "photo_count": len(c.photos), "has_video": c.video is not None,
             "created_at": c.created_at.isoformat() + "Z", "deletes_at": c.expires_at.isoformat() + "Z",
             "times_opened": c.open_count,
         } for c in cards],
@@ -91,7 +91,7 @@ def delete_account():
         flash("Type DELETE to confirm.", "error")
         return redirect(url_for("pages.account"))
     user = current_user._get_current_object()
-    photos = Photo.query.filter_by(user_id=user.id).all()
+    photos = Photo.query.filter_by(user_id=user.id).all() + Video.query.filter_by(user_id=user.id).all()
     if not _delete_photo_objects(photos):
         db.session.rollback()
         flash("We couldn't remove all your photos just now, so nothing was deleted. Please try again shortly.", "error")

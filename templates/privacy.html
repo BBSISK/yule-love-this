@@ -13,7 +13,7 @@
   <table>
     <tr><th>Data</th><th>Why</th><th>Legal basis</th><th>How long</th></tr>
     <tr><td>Your email address, first name (from Google/Apple, if given) and the time you accepted these terms</td><td>To sign you in and show you your cards</td><td>Contract (providing the service) and legal obligation to evidence consent</td><td>Until you delete your account</td></tr>
-    <tr><td>The cards you make: design, headline, names you type, message, emoji and the photos you upload</td><td>To create the card and show it to the people you send it to</td><td>Contract</td><td>Deleted automatically {{ retention_days }} days after creation, or sooner if you delete it</td></tr>
+    <tr><td>The cards you make: design, headline, names you type, message, emoji and the photos, video and letter you add</td><td>To create the card and show it to the people you send it to</td><td>Contract</td><td>Deleted automatically {{ retention_days }} days after creation, or sooner if you delete it</td></tr>
     <tr><td>A count of how many times a card was opened (no information about who opened it)</td><td>So you can see whether your card was opened</td><td>Legitimate interest</td><td>Deleted with the card</td></tr>
     <tr><td>Sign-in links (a hash only)</td><td>Email sign-in</td><td>Contract</td><td>Expire after 15 minutes and are purged within a day</td></tr>
     <tr><td>Technical logs (IP address, time, page) at our host</td><td>Security and keeping the service running</td><td>Legitimate interest</td><td>Short rolling period set by our host</td></tr>
@@ -22,11 +22,12 @@
 
   <h2>Photos</h2>
   <p>When you upload a photo we remove its hidden metadata (including location and camera details) and shrink it. Photos are stored privately and are only shown through your card's link. They are deleted with the card.</p>
+  <p>Videos (up to 30 seconds) are treated the same way: we remove hidden metadata such as location, store the video privately, and only play it through your card's link. It is deleted with the card.</p>
 
   <h2>Who we share data with (processors)</h2>
   <ul>
     <li><strong>Render</strong>: hosts the app and database (EU region).</li>
-    <li><strong>Cloudflare R2</strong>: stores photos (EU jurisdiction).</li>
+    <li><strong>Cloudflare R2</strong>: stores photos and videos (EU jurisdiction).</li>
     <li><strong>Google or Apple</strong>: only if you choose to sign in with them.</li>
     <li><strong>Our email provider</strong>: sends sign-in links.</li>
   </ul>

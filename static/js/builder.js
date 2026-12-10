@@ -125,6 +125,46 @@
   }
   renderPhotos();
 
+  /* ---- video (optional, tap-to-play for the recipient) ---- */
+  const vFile = $('#video-file'), vAdd = $('#add-video'), vReady = $('#video-ready'), vPrev = $('#video-prev');
+  state.video = null; // { id, busy }
+  const maxSec = (L.video && L.video.seconds) || 30, maxMb = (L.video && L.video.mb) || 25;
+  vAdd.addEventListener('click', () => vFile.click());
+  function videoLength(file) {
+    return new Promise((resolve) => {
+      const v = document.createElement('video'); const u = URL.createObjectURL(file);
+      v.preload = 'metadata';
+      v.onloadedmetadata = () => { const d = v.duration; URL.revokeObjectURL(u); resolve(isFinite(d) ? d : null); };
+      v.onerror = () => { URL.revokeObjectURL(u); resolve(null); };
+      v.src = u;
+    });
+  }
+  vFile.addEventListener('change', async () => {
+    const f = vFile.files[0]; vFile.value = '';
+    if (!f) return;
+    if (f.size > maxMb * 1024 * 1024) { status('That video is over ' + maxMb + ' MB. Please trim it or pick a shorter one.', true); return; }
+    const len = await videoLength(f);
+    if (len != null && len > maxSec + 0.5) { status('Videos can be up to ' + maxSec + ' seconds, and that one is about ' + Math.round(len) + '. Trim it in your Photos app and try again.', true); return; }
+    state.video = { id: null, busy: true };
+    vAdd.disabled = true; vAdd.textContent = '⏳ Uploading your video…';
+    try {
+      const fd = new FormData(); fd.append('file', f);
+      const res = await fetch('/api/videos', { method: 'POST', body: fd, headers: { 'X-CSRFToken': YLT.csrf() }, credentials: 'same-origin' });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || 'That video didn\'t upload. Please try another.');
+      state.video = { id: body.id, busy: false };
+      vPrev.src = body.url; vReady.hidden = false; vAdd.hidden = true; status('');
+    } catch (err) {
+      state.video = null; status(err.message, true);
+    }
+    vAdd.disabled = false; vAdd.innerHTML = '🎥 Add a short video <span class="muted">(optional, up to ' + maxSec + ' seconds)</span>';
+  });
+  $('#remove-video').addEventListener('click', () => {
+    const v = state.video; state.video = null;
+    vPrev.removeAttribute('src'); vPrev.load(); vReady.hidden = true; vAdd.hidden = false;
+    if (v && v.id) fetch('/api/videos/' + v.id, { method: 'DELETE', headers: { 'X-CSRFToken': YLT.csrf() }, credentials: 'same-origin' }).catch(() => {});
+  });
+
   /* ---- 4. emoji ---- */
   const grid = $('#emoji-grid');
   data.emoji.forEach((e) => {
@@ -150,13 +190,14 @@
     if (data.atCardLimit) { status('You have the maximum number of active cards. Delete one from My cards first.', true); return; }
     if (!state.from.trim()) { status('Add your name so they know who it\'s from.', true); $('#from').focus(); return; }
     if (!state.message.trim()) { status('Write a little message first.', true); $('#message').focus(); return; }
+    if (state.video && state.video.busy) { status('Hang on, your video is still uploading…', true); return; }
     if (state.photos.some((p) => p.busy)) { status('Hang on, your photos are still uploading…', true); return; }
     const btn = $('#create'); btn.disabled = true; status('Wrapping it up…');
     try {
       const res = await fetch('/api/cards', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
-        body: JSON.stringify({ template: state.template, headline: state.headline, to: state.to, from: state.from, message: state.message, letter: state.letter.trim(), emoji: state.emoji, photos: state.photos.map((p) => p.id) }),
+        body: JSON.stringify({ template: state.template, headline: state.headline, to: state.to, from: state.from, message: state.message, letter: state.letter.trim(), video: state.video && state.video.id ? state.video.id : null, emoji: state.emoji, photos: state.photos.map((p) => p.id) }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'Something went wrong. Please try again.');

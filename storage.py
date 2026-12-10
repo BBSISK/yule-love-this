@@ -6,7 +6,7 @@ controlled by the unguessable card token and disappears the moment a card is del
 import os
 import re
 
-_KEY_RE = re.compile(r"^cards/[0-9a-f]{32}\.jpg$")
+_KEY_RE = re.compile(r"^cards/[0-9a-f]{32}\.(jpg|mp4)$")
 
 
 class StorageError(Exception):
@@ -33,6 +33,15 @@ class LocalStorage:
         try:
             with open(self._path(key), "rb") as f:
                 return f.read()
+        except FileNotFoundError:
+            return None
+
+    def get_range(self, key, start, end):
+        """Bytes start..end inclusive."""
+        try:
+            with open(self._path(key), "rb") as f:
+                f.seek(start)
+                return f.read(end - start + 1)
         except FileNotFoundError:
             return None
 
@@ -71,6 +80,15 @@ class R2Storage:
             raise StorageError("bad key")
         try:
             obj = self.client.get_object(Bucket=self.bucket, Key=key)
+            return obj["Body"].read()
+        except self.client.exceptions.NoSuchKey:
+            return None
+
+    def get_range(self, key, start, end):
+        if not _KEY_RE.match(key):
+            raise StorageError("bad key")
+        try:
+            obj = self.client.get_object(Bucket=self.bucket, Key=key, Range=f"bytes={start}-{end}")
             return obj["Body"].read()
         except self.client.exceptions.NoSuchKey:
             return None
