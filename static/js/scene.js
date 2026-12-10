@@ -1,0 +1,292 @@
+/* Yule Love This: the 3D pop-up card engine.
+ *
+ * One engine renders the card for the builder's live preview AND for the person who receives it.
+ * The 3D is plain CSS (perspective + preserve-3d): a wall that stands up, a floor that folds out toward you,
+ * and cut-outs that rise from the floor on hinges. No libraries, no external requests.
+ *
+ *   const card = YLT.renderCard(hostElement, config, { preview: false, onOpen: fn });
+ *   card.open();  card.replay();  card.update(newConfig);  card.destroy();
+ *
+ * config = { template, headline, to, from, message, emoji: [], photos: [urls] }
+ * User text is only ever inserted with textContent (never innerHTML).
+ */
+(function () {
+  const YLT = (window.YLT = window.YLT || {});
+  const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const el = (tag, cls, html) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html != null) e.innerHTML = html;
+    return e;
+  };
+
+  const BOW = `<svg viewBox="0 0 120 90" aria-hidden="true"><g class="ylt-bow-art">
+    <path d="M60 52 C20 -6 -6 28 60 52Z" class="ylt-bow-loop"/><path d="M60 52 C100 -6 126 28 60 52Z" class="ylt-bow-loop"/>
+    <path d="M60 52 L30 88 L46 84 L60 56Z M60 52 L90 88 L74 84 L60 56Z" class="ylt-bow-tail"/>
+    <circle cx="60" cy="50" r="9" class="ylt-bow-knot"/></g></svg>`;
+
+  function layoutProps(cfg, t) {
+    const photos = cfg.photos || [];
+    const out = [];
+    const P = t.props;
+    // cut-outs that belong to the design
+    out.push({ ...P.left, x: 13, y: 50, key: 'left' });
+    out.push({ ...P.right, x: 87, y: 54, key: 'right' });
+    const heroScale = photos.length ? 1.12 : 1.2;
+    out.push({ ...P.hero, w: P.hero.w * heroScale, h: P.hero.h * heroScale, x: 50, y: photos.length ? 31 : 62, key: 'hero' });
+    if (photos.length < 3) (P.front || []).forEach((f) => out.push({ ...f, y: 97, key: 'front' }));
+    // the sender's photos: standing polaroids at the front
+    const spots = {
+      1: [{ x: 50, y: 92, w: 31, h: 35, tilt: -2 }],
+      2: [{ x: 28, y: 92, w: 27, h: 31, tilt: -4 }, { x: 72, y: 90, w: 27, h: 31, tilt: 3 }],
+      3: [{ x: 18, y: 93, w: 24, h: 28, tilt: -5 }, { x: 50, y: 88, w: 26, h: 30, tilt: 1 }, { x: 82, y: 93, w: 24, h: 28, tilt: 5 }],
+    }[Math.min(photos.length, 3)] || [];
+    photos.slice(0, 3).forEach((src, i) => out.push({ ...spots[i], src, key: 'photo' + i }));
+    return out;
+  }
+
+  function renderCard(host, initialCfg, opts) {
+    opts = Object.assign({ preview: false, onOpen: null }, opts || {});
+    let cfg = Object.assign({ template: 'snowy-village', headline: '', to: '', from: '', message: '', emoji: [], photos: [] }, initialCfg);
+    let state = 'closed'; // closed -> opening -> open
+    let timers = [];
+    let snow = null;
+    const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
+
+    host.textContent = '';
+    const stage = el('div', 'ylt-stage');
+    const persp = el('div', 'ylt-persp');
+    const sway = el('div', 'ylt-sway');
+    const idle = el('div', 'ylt-idle');
+    const book = el('div', 'ylt-book');
+    const wall = el('div', 'ylt-wall');
+    const wallArt = el('div', 'ylt-wall-art');
+    const note = el('div', 'ylt-note');
+    const hEl = el('h2', 'ylt-headline');
+    const toEl = el('p', 'ylt-to');
+    const msgEl = el('p', 'ylt-message');
+    const fromEl = el('p', 'ylt-from');
+    note.append(hEl, toEl, msgEl, fromEl);
+    wall.append(wallArt, note);
+    const floor = el('div', 'ylt-floor');
+    const floorSurface = el('div', 'ylt-floor-surface');
+    floor.append(floorSurface);
+    book.append(wall, floor);
+    idle.append(book);
+    sway.append(idle);
+    persp.append(sway);
+
+    const fx = el('div', 'ylt-fx');
+    const canvas = el('canvas', 'ylt-snow');
+    const floaters = el('div', 'ylt-floaters');
+    fx.append(canvas, floaters);
+
+    const cover = el('button', 'ylt-cover');
+    cover.type = 'button';
+    cover.setAttribute('aria-label', 'Open your Christmas card');
+    const coverRibbonV = el('span', 'ylt-ribbon-v');
+    const coverRibbonH = el('span', 'ylt-ribbon-h');
+    const coverBow = el('span', 'ylt-bow', BOW);
+    const tag = el('span', 'ylt-tag');
+    const tagTo = el('span', 'ylt-tag-to');
+    const tagFrom = el('span', 'ylt-tag-from');
+    tag.append(tagTo, tagFrom);
+    const hint = el('span', 'ylt-hint', 'Tap to open');
+    cover.append(coverRibbonV, coverRibbonH, coverBow, tag, hint);
+    persp.append(cover);
+
+    stage.append(persp, fx);
+    host.append(stage);
+
+    /* ----- content ----- */
+    function tpl() { return YLT.templates[cfg.template] || YLT.templates['snowy-village']; }
+
+    function patchText() {
+      hEl.textContent = cfg.headline || 'Merry Christmas!';
+      toEl.textContent = cfg.to ? `Dear ${cfg.to},` : '';
+      toEl.hidden = !cfg.to;
+      msgEl.textContent = cfg.message || '';
+      fromEl.textContent = cfg.from ? `With love from ${cfg.from}` : '';
+      const len = (cfg.message || '').length;
+      note.dataset.size = len > 280 ? 'xl' : len > 190 ? 'l' : len > 110 ? 'm' : 's';
+      tagTo.textContent = cfg.to ? `For ${cfg.to}` : 'For you';
+      tagFrom.textContent = cfg.from ? `from ${cfg.from}` : '';
+    }
+
+    function applyPalette() {
+      const p = tpl().palette;
+      const s = stage.style;
+      s.setProperty('--ink', p.ink); s.setProperty('--panel', p.panel); s.setProperty('--accent', p.accent);
+      s.setProperty('--floor-a', p.floorA); s.setProperty('--floor-b', p.floorB);
+      s.setProperty('--wrap', p.wrap); s.setProperty('--ribbon', p.ribbon); s.setProperty('--page', p.page);
+      stage.classList.toggle('ylt-planks', !!p.planks);
+    }
+
+    function buildScene() {
+      applyPalette();
+      wallArt.innerHTML = tpl().wall();
+      patchText();
+      floor.textContent = '';
+      floor.append(floorSurface);
+      const props = layoutProps(cfg, tpl());
+      // far to near, so they rise back-to-front
+      props.sort((a, b) => a.y - b.y).forEach((p, i) => {
+        const vars = `--x:${p.x};--y:${p.y};--w:${p.w.toFixed(2)};--h:${p.h.toFixed(2)};--d:${1250 + i * 150}ms;--tilt:${p.tilt || 0}deg`;
+        const shadow = el('div', 'ylt-shadow'); shadow.style.cssText = vars;
+        const prop = el('div', 'ylt-prop' + (p.src ? ' ylt-prop-photo' : '')); prop.style.cssText = vars;
+        const face = el('div', 'ylt-prop-face');
+        if (p.src) {
+          const pol = el('div', 'ylt-polaroid');
+          const img = new Image();
+          img.alt = 'A photo from the sender';
+          img.decoding = 'async';
+          img.src = p.src;
+          pol.append(img, el('span', 'ylt-tape'));
+          face.append(pol);
+        } else {
+          face.innerHTML = p.art();
+        }
+        prop.append(face);
+        floor.append(shadow, prop);
+      });
+    }
+
+    function buildFloaters() {
+      floaters.textContent = '';
+      (cfg.emoji || []).forEach((e, i) => {
+        for (let k = 0; k < 3; k++) {
+          const s = el('span', 'ylt-floater');
+          s.textContent = e;
+          const seed = (i * 37 + k * 61 + 13) % 100;
+          s.style.cssText = `--fx:${6 + ((seed * 7 + k * 29) % 84)}%;--fd:${(((i * 3 + k * 5) % 9) * 1.1).toFixed(1)}s;--fs:${(7 + ((seed + k * 3) % 5)).toFixed(0)}s;--fz:${(4.2 + (seed % 4) * 0.9).toFixed(1)}`;
+          floaters.append(s);
+        }
+      });
+    }
+
+    /* ----- snow ----- */
+    function startSnow() {
+      if (snow || reduceMotion()) return;
+      const ctx = canvas.getContext('2d');
+      let w = 0, h = 0, raf = 0, last = 0;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const flakes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: 0.8 + Math.random() * 2.4, s: 0.03 + Math.random() * 0.07, p: Math.random() * 6.28 }));
+      function size() {
+        const r = stage.getBoundingClientRect();
+        w = r.width; h = r.height;
+        canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function frame(t) {
+        if (!stage.isConnected) return;
+        const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = 'rgba(255,255,255,.9)';
+        for (const f of flakes) {
+          f.y += f.s * dt; f.p += dt;
+          if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); }
+          ctx.globalAlpha = 0.35 + f.r / 4;
+          ctx.beginPath();
+          ctx.arc((f.x + Math.sin(f.p) * 0.012) * w, f.y * h, f.r, 0, 6.283);
+          ctx.fill();
+        }
+        raf = requestAnimationFrame(frame);
+      }
+      size();
+      const ro = new ResizeObserver(size); ro.observe(stage);
+      raf = requestAnimationFrame(frame);
+      snow = { stop() { cancelAnimationFrame(raf); ro.disconnect(); ctx.clearRect(0, 0, w, h); } };
+    }
+    function stopSnow() { if (snow) { snow.stop(); snow = null; } }
+
+    /* ----- sparkle burst when the card opens ----- */
+    function burst() {
+      if (reduceMotion()) return;
+      for (let i = 0; i < 16; i++) {
+        const s = el('span', 'ylt-spark', i % 3 === 0 ? '✨' : i % 3 === 1 ? '⭐' : '❄️');
+        const a = (i / 16) * 6.283 + Math.random() * 0.4, d = 30 + Math.random() * 34;
+        s.style.cssText = `--dx:${(Math.cos(a) * d).toFixed(1)}cqw;--dy:${(Math.sin(a) * d * 0.8).toFixed(1)}cqw;--sd:${(Math.random() * 120) | 0}ms`;
+        fx.append(s);
+        later(() => s.remove(), 1700);
+      }
+    }
+
+    /* ----- state ----- */
+    function settleOpen(instant) {
+      if (instant) {
+        stage.classList.add('no-anim');
+        stage.classList.add('is-lifting', 'is-open', 'is-settled');
+        void stage.offsetWidth; // flush so the end state applies with no transition
+        stage.classList.remove('no-anim');
+      }
+      state = 'open';
+      startSnow();
+    }
+
+    function open() {
+      if (state !== 'closed') return;
+      state = 'opening';
+      if (reduceMotion()) {
+        stage.classList.add('is-lifting', 'is-open', 'is-settled');
+        settleOpen(true);
+        if (opts.onOpen) opts.onOpen();
+        return;
+      }
+      stage.classList.add('is-lifting');
+      burst();
+      later(() => stage.classList.add('is-open'), 380);
+      later(() => { stage.classList.add('is-settled'); settleOpen(false); if (opts.onOpen) opts.onOpen(); }, 3400);
+    }
+
+    function reset() {
+      timers.forEach(clearTimeout); timers = [];
+      stopSnow();
+      stage.classList.remove('is-lifting', 'is-open', 'is-settled');
+      state = 'closed';
+    }
+
+    function replay() {
+      reset();
+      stage.classList.add('is-replaying');
+      void stage.offsetWidth;
+      later(() => { stage.classList.remove('is-replaying'); open(); }, 450);
+    }
+
+    function update(next) {
+      const rebuild = next.template !== cfg.template || JSON.stringify(next.photos || []) !== JSON.stringify(cfg.photos || []);
+      const emojiChanged = JSON.stringify(next.emoji || []) !== JSON.stringify(cfg.emoji || []);
+      cfg = Object.assign({}, cfg, next);
+      if (rebuild) {
+        buildScene();
+        if (state === 'open') { stage.classList.add('no-anim'); void stage.offsetWidth; void floor.offsetWidth; stage.classList.remove('no-anim'); }
+      } else {
+        patchText();
+      }
+      if (emojiChanged) buildFloaters();
+    }
+
+    function destroy() { reset(); host.textContent = ''; }
+
+    /* ----- pointer tilt: move your mouse or finger and the whole card leans with you ----- */
+    stage.addEventListener('pointermove', (e) => {
+      if (state !== 'open' || reduceMotion()) return;
+      const r = stage.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+      sway.style.setProperty('--ry', (px * 14).toFixed(2) + 'deg');
+      sway.style.setProperty('--rx', (-py * 6).toFixed(2) + 'deg');
+    });
+    stage.addEventListener('pointerleave', () => {
+      sway.style.setProperty('--ry', '0deg'); sway.style.setProperty('--rx', '0deg');
+    });
+    cover.addEventListener('click', open);
+
+    buildScene();
+    buildFloaters();
+    if (opts.preview) { settleOpen(true); }
+
+    return { open, replay, update, destroy, get state() { return state; }, el: stage };
+  }
+
+  YLT.renderCard = renderCard;
+})();

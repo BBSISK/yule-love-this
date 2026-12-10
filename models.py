@@ -1,0 +1,100 @@
+from datetime import datetime, timedelta, timezone
+import json
+import secrets
+
+from flask import current_app
+from flask_login import UserMixin
+from flask_sqlalchemy import SQLAlchemy
+
+db = SQLAlchemy()
+
+
+def utcnow():
+    # Naive UTC datetimes everywhere (portable across SQLite/Postgres)
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+class User(UserMixin, db.Model):
+    __tablename__ = "users"
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(254), unique=True, nullable=False, index=True)
+    name = db.Column(db.String(80))
+    provider = db.Column(db.String(20))  # google | apple | email | dev (last used)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+    # GDPR: record that the person accepted the terms/privacy notice and confirmed they are 16+
+    consent_at = db.Column(db.DateTime)
+    cards = db.relationship("Card", backref="user", cascade="all, delete-orphan", lazy="dynamic")
+    photos = db.relationship("Photo", backref="user", cascade="all, delete-orphan", lazy="dynamic")
+
+
+class Card(db.Model):
+    __tablename__ = "cards"
+    id = db.Column(db.Integer, primary_key=True)
+    token = db.Column(db.String(32), unique=True, nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    template = db.Column(db.String(40), nullable=False)
+    headline = db.Column(db.String(80), nullable=False)
+    to_name = db.Column(db.String(80))
+    from_name = db.Column(db.String(80), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    emoji_json = db.Column(db.Text, default="[]", nullable=False)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=False, index=True)
+    open_count = db.Column(db.Integer, default=0, nullable=False)
+    first_opened_at = db.Column(db.DateTime)
+    photos = db.relationship("Photo", backref="card", order_by="Photo.position", lazy="select")
+
+    @staticmethod
+    def new_token():
+        return secrets.token_urlsafe(16)  # 128 bits, unguessable
+
+    @staticmethod
+    def default_expiry():
+        return utcnow() + timedelta(days=current_app.config["CARD_RETENTION_DAYS"])
+
+    @property
+    def emoji(self):
+        try:
+            return json.loads(self.emoji_json or "[]")
+        except ValueError:
+            return []
+
+    @property
+    def days_left(self):
+        return max(0, (self.expires_at - utcnow()).days)
+
+    @property
+    def is_expired(self):
+        return self.expires_at <= utcnow()
+
+    def public_config(self):
+        """Exactly what the recipient's browser needs to render the card. Nothing about the sender's account."""
+        return {
+            "template": self.template,
+            "headline": self.headline,
+            "to": self.to_name or "",
+            "from": self.from_name,
+            "message": self.message,
+            "emoji": self.emoji,
+            "photos": [f"/c/{self.token}/photo/{i}" for i, _ in enumerate(self.photos)],
+        }
+
+
+class Photo(db.Model):
+    __tablename__ = "photos"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    card_id = db.Column(db.Integer, db.ForeignKey("cards.id"), index=True)  # null until attached to a card
+    storage_key = db.Column(db.String(200), nullable=False, unique=True)
+    position = db.Column(db.Integer, default=0, nullable=False)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+
+class MagicLink(db.Model):
+    """Single-use email sign-in links. Only a hash of the token is stored."""
+    __tablename__ = "magic_links"
+    id = db.Column(db.Integer, primary_key=True)
+    token_hash = db.Column(db.String(64), unique=True, nullable=False)
+    email = db.Column(db.String(254), nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=False, index=True)
+    used_at = db.Column(db.DateTime)
