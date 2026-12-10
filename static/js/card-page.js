@@ -31,6 +31,34 @@
       const p = v.play(); if (p && p.catch) p.catch(function () { /* the controls are there if autoplay is blocked */ });
     });
   }
+  const picBtn = document.getElementById('save-pic');
+  if (picBtn) {
+    const letterJson = document.getElementById('ylt-letter');
+    picBtn.addEventListener('click', async function () {
+      const label = picBtn.textContent; picBtn.disabled = true; picBtn.textContent = '⏳ Making your picture…';
+      let blob;
+      try { blob = await YLT.keepsake.make(data, letterJson ? JSON.parse(letterJson.textContent) : null); }
+      catch (e) { picBtn.textContent = label; picBtn.disabled = false; alert('Sorry, we couldn\'t make the picture on this device.'); return; }
+      picBtn.textContent = label; picBtn.disabled = false;
+      const url = URL.createObjectURL(blob);
+      const file = new File([blob], 'christmas-card.png', { type: 'image/png' });
+      const dlg = document.createElement('div'); dlg.className = 'letter-overlay';
+      dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'Your card as a picture');
+      const box = document.createElement('div'); box.className = 'pic-box';
+      const img = document.createElement('img'); img.src = url; img.alt = 'Your Christmas card as a picture';
+      const hint = document.createElement('p'); hint.className = 'pic-hint'; hint.textContent = 'Press and hold the picture to save it, or use the button.';
+      const save = document.createElement('a'); save.className = 'btn'; save.textContent = '⬇️ Save picture'; save.href = url; save.download = 'christmas-card.png';
+      save.addEventListener('click', function (e) {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) { e.preventDefault(); navigator.share({ files: [file] }).catch(function () {}); }
+      });
+      const close = document.createElement('button'); close.type = 'button'; close.className = 'btn btn-ghost'; close.textContent = 'Close';
+      const done = () => { dlg.remove(); document.removeEventListener('keydown', onKey); URL.revokeObjectURL(url); picBtn.focus(); };
+      const onKey = (e) => { if (e.key === 'Escape') done(); };
+      close.addEventListener('click', done); dlg.addEventListener('click', (e) => { if (e.target === dlg) done(); });
+      const row = document.createElement('div'); row.className = 'pic-actions'; row.append(save, close);
+      box.append(img, hint, row); dlg.append(box); document.body.append(dlg); document.addEventListener('keydown', onKey); save.focus();
+    });
+  }
   const letterBtn = document.getElementById('read-letter');
   const letterData = document.getElementById('ylt-letter');
   if (letterBtn && letterData) {

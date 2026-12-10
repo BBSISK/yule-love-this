@@ -210,7 +210,7 @@ def test_letter_is_optional_escaped_and_capped(app, client):
         c = Card.query.filter_by(token=token).one()
         assert c.letter and len(c.letter) <= 2000
     page = client.get(f"/c/{token}").data
-    assert b"read-letter" in page and b"<b>Dear Mum" not in page
+    assert b"read-letter" in page and b"<b>Dear Mum" not in page and b"save-pic" in page
     assert client.get("/account/export").get_json()["cards"][-1]["letter"]
 
 

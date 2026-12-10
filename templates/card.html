@@ -18,6 +18,7 @@
     <div class="after-open" id="after-open">
       {% if card.video %}<button class="btn" id="watch-video" type="button" aria-haspopup="dialog">🎥 Watch my video</button>{% endif %}
       {% if card.letter %}<button class="btn" id="read-letter" type="button" aria-haspopup="dialog">💌 Read my letter</button>{% endif %}
+      <button class="btn btn-ghost" id="save-pic" type="button">🖼️ Save as picture</button>
       <button class="btn btn-ghost" id="replay" type="button">↻ Watch again</button>
       <a class="btn" href="{{ url_for('pages.home') }}">Make one back 🎄</a>
     </div>
@@ -32,5 +33,6 @@
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/templates.js') }}"></script>
 <script src="{{ url_for('static', filename='js/scene.js') }}"></script>
+<script src="{{ url_for('static', filename='js/keepsake.js') }}"></script>
 <script src="{{ url_for('static', filename='js/card-page.js') }}"></script>
 {% endblock %}

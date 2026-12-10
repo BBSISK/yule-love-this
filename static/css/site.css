@@ -199,3 +199,9 @@ input::placeholder, textarea::placeholder { color: #9b8bb8; }
 .video-frame { position: relative; width: min(100%, 560px); }
 .video-frame video { width: 100%; max-height: 82vh; border-radius: 10px; background: #000; display: block; }
 .video-close { top: -2.4rem; right: 0; color: #fff; }
+
+/* Keepsake picture */
+.pic-box { width: min(100%, 520px); margin: 0 auto; text-align: center; }
+.pic-box img { width: 100%; height: auto; border-radius: 10px; display: block; box-shadow: 0 10px 30px rgba(0,0,0,.5); -webkit-touch-callout: default; }
+.pic-hint { color: #fff; opacity: .8; font-size: .9rem; margin: .7rem 0; }
+.pic-actions { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
