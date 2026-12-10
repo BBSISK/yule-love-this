@@ -5,7 +5,7 @@
   let counted = false;
   const card = YLT.renderCard(host, data, {
     onOpen: function () {
-      after.classList.add('show');
+      after.classList.add('show'); if (react) react.hidden = false;
       if (!counted) {
         counted = true;
         try { navigator.sendBeacon(host.dataset.openedUrl); } catch (e) { /* the counter is a nicety */ }
@@ -29,6 +29,25 @@
       dlg.addEventListener('click', (e) => { if (e.target === dlg) closeV(); });
       document.body.append(dlg); document.addEventListener('keydown', onKeyV);
       const p = v.play(); if (p && p.catch) p.catch(function () { /* the controls are there if autoplay is blocked */ });
+    });
+  }
+  const react = document.getElementById('react');
+  if (react) {
+    let chosen = null; const send = document.getElementById('react-send'), err = document.getElementById('react-err');
+    react.querySelectorAll('.react-btn').forEach((b) => b.addEventListener('click', () => {
+      chosen = b.dataset.emoji; send.disabled = false;
+      react.querySelectorAll('.react-btn').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    }));
+    send.addEventListener('click', async () => {
+      if (!chosen) return;
+      send.disabled = true; err.textContent = '';
+      try {
+        const res = await fetch(after.dataset.reactUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ emoji: chosen, note: document.getElementById('react-note').value }) });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || 'Sorry, that didn\'t send. Please try again.');
+        react.querySelectorAll('button, input').forEach((x) => { x.disabled = true; });
+        document.getElementById('react-done').hidden = false;
+      } catch (e) { err.textContent = e.message; send.disabled = false; }
     });
   }
   const picBtn = document.getElementById('save-pic');

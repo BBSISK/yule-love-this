@@ -57,6 +57,9 @@ class Config:
     MAX_MESSAGE_CHARS = 400
     MAX_LETTER_CHARS = 2000
     MAX_VIDEO_SECONDS = 30
+    MAX_HOLD_DAYS = 21          # a card can stay wrapped for at most this long
+    MAX_REACTIONS_PER_CARD = 5
+    MAX_REACTION_NOTE = 140
     MAX_VIDEO_MB = 25
     MAX_NAME_CHARS = 40
     MAX_HEADLINE_CHARS = 40

@@ -125,6 +125,11 @@ def register_cli(app):
         # create_all never alters existing tables, so add columns introduced after first deploy.
         from sqlalchemy import inspect, text
         cols = {c["name"] for c in inspect(db.engine).get_columns("cards")}
+        for name, ddl in (("notify_open", "BOOLEAN NOT NULL DEFAULT FALSE"), ("opens_at", "TIMESTAMP")):
+            if name not in cols:
+                with db.engine.begin() as conn:
+                    conn.execute(text(f"ALTER TABLE cards ADD COLUMN {name} {ddl}"))
+                click.echo(f"Added cards.{name} column.")
         if "letter" not in cols:
             with db.engine.begin() as conn:
                 conn.execute(text("ALTER TABLE cards ADD COLUMN letter TEXT"))

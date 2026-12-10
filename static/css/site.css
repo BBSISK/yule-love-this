@@ -205,3 +205,24 @@ input::placeholder, textarea::placeholder { color: #9b8bb8; }
 .pic-box img { width: 100%; height: auto; border-radius: 10px; display: block; box-shadow: 0 10px 30px rgba(0,0,0,.5); -webkit-touch-callout: default; }
 .pic-hint { color: #fff; opacity: .8; font-size: .9rem; margin: .7rem 0; }
 .pic-actions { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+
+/* Reply / reactions */
+.react { margin: 1rem 0 .2rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+.react[hidden] { display: none; }
+.react-title { margin: 0; font-weight: 600; }
+.react-emoji { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: center; }
+.react-btn { font-size: 1.7rem; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: .25rem .55rem; cursor: pointer; }
+.react-btn[aria-pressed="true"] { border-color: var(--accent, #ffd36b); transform: scale(1.08); }
+.react input { width: min(100%, 360px); }
+.react-err { color: #ff9aa2; margin: 0; min-height: 1em; font-size: .9rem; }
+/* Wrapped card */
+.locked-gift { font-size: 6rem; animation: lockbob 2.4s ease-in-out infinite; }
+.countdown { font-size: 1.6rem; font-weight: 700; margin: 1rem 0; }
+@keyframes lockbob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-10px) rotate(3deg); } }
+@media (prefers-reduced-motion: reduce) { .locked-gift { animation: none; } }
+/* Builder options */
+.opt { display: flex; flex-direction: column; gap: .3rem; margin: .9rem 0; }
+.opt label { font-weight: 600; }
+.opt .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 600; cursor: pointer; }
+.opt .check input { margin-top: .25rem; width: 1.1rem; height: 1.1rem; }
+.reply-list { margin: .5rem 0 0; padding: 0; list-style: none; font-size: .95rem; }

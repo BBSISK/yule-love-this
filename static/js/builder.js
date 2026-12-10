@@ -184,7 +184,14 @@
   grid.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', state.emoji.includes(x.textContent) ? 'true' : 'false'));
   preview.update(cfg());
 
-  /* ---- 5. create + send ---- */
+  /* ---- 5. options + create + send ---- */
+  const opensOn = $('#opens-on');
+  (function () {
+    const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const t = new Date(), mx = new Date(); mx.setDate(mx.getDate() + (data.limits.maxHoldDays || 21));
+    opensOn.min = iso(t); opensOn.max = iso(mx);
+  })();
+  /* ---- create + send ---- */
   $('#card-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (data.atCardLimit) { status('You have the maximum number of active cards. Delete one from My cards first.', true); return; }
@@ -197,7 +204,7 @@
       const res = await fetch('/api/cards', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
-        body: JSON.stringify({ template: state.template, headline: state.headline, to: state.to, from: state.from, message: state.message, letter: state.letter.trim(), video: state.video && state.video.id ? state.video.id : null, emoji: state.emoji, photos: state.photos.map((p) => p.id) }),
+        body: JSON.stringify({ template: state.template, headline: state.headline, to: state.to, from: state.from, message: state.message, letter: state.letter.trim(), opens_on: opensOn.value || null, notify_open: $('#notify').checked, video: state.video && state.video.id ? state.video.id : null, emoji: state.emoji, photos: state.photos.map((p) => p.id) }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'Something went wrong. Please try again.');

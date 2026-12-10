@@ -6,7 +6,7 @@
 <meta property="og:title" content="🎁 {{ card.from_name }} sent you a pop-up Christmas card">
 <meta property="og:description" content="Tap to open your card.">
 <meta property="og:url" content="{{ og_url }}">
-<meta property="og:image" content="{{ base_url }}{{ url_for('static', filename='img/og.png') }}">
+<meta property="og:image" content="{{ base_url }}{{ url_for('static', filename='img/og-' ~ card.template ~ '.jpg') }}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 {% endblock %}
@@ -15,13 +15,25 @@
 <div class="recipient">
   <div class="stage-wrap">
     <div id="card-host" data-opened-url="{{ url_for('cards.card_opened', token=card.token) }}"></div>
-    <div class="after-open" id="after-open">
+    <div class="after-open" id="after-open" data-react-url="{{ url_for('cards.card_react', token=card.token) }}">
       {% if card.video %}<button class="btn" id="watch-video" type="button" aria-haspopup="dialog">🎥 Watch my video</button>{% endif %}
       {% if card.letter %}<button class="btn" id="read-letter" type="button" aria-haspopup="dialog">💌 Read my letter</button>{% endif %}
       <button class="btn btn-ghost" id="save-pic" type="button">🖼️ Save as picture</button>
       <button class="btn btn-ghost" id="replay" type="button">↻ Watch again</button>
       <a class="btn" href="{{ url_for('pages.home') }}">Make one back 🎄</a>
     </div>
+    {% if owner_preview %}<p class="tiny-brand">👀 Sender preview: your recipient sees a countdown until this card unlocks.</p>{% endif %}
+    <div class="react" id="react" hidden>
+      <p class="react-title">Say thanks to {{ card.from_name }}</p>
+      <div class="react-emoji" role="group" aria-label="Pick a reaction">
+        {% for e in config.reactions %}<button type="button" class="react-btn" data-emoji="{{ e }}" aria-pressed="false">{{ e }}</button>{% endfor %}
+      </div>
+      <input type="text" id="react-note" maxlength="140" placeholder="Add a few words (optional)" aria-label="A few words (optional)">
+      <button class="btn" type="button" id="react-send" disabled>Send</button>
+      <p class="react-done" id="react-done" hidden>Sent! 💌</p>
+      <p class="react-err" id="react-err" role="alert"></p>
+    </div>
+    {% if card.notify_open %}<p class="tiny-brand">{{ card.from_name }} asked to be told when you open this card or reply. Nothing else about you is shared.</p>{% endif %}
     <p class="tiny-brand">Sent with <a href="{{ url_for('pages.home') }}">Yule Love This</a> · this card is deleted automatically</p>
   </div>
 </div>

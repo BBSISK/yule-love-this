@@ -15,10 +15,16 @@
         <p class="muted small" style="margin:.2rem 0 0">
           {{ c.created_at.strftime('%d %b %Y') }} ·
           <span class="badge">{{ c.days_left }} day{{ '' if c.days_left == 1 else 's' }} left</span>
+          {% if p.opens_label %}<span class="badge">🎁 Unlocks {{ p.opens_label }}</span>{% endif %}
           {% if c.open_count %}<span class="badge ok">Opened{% if c.open_count > 1 %} {{ c.open_count }}×{% endif %}</span>{% else %}<span class="badge">Not opened yet</span>{% endif %}
         </p>
       </div>
       <p class="small muted" style="margin:0">“{{ c.message[:110] }}{% if c.message|length > 110 %}…{% endif %}”</p>
+      {% if c.reactions %}
+      <ul class="reply-list" aria-label="Replies">
+        {% for r in c.reactions %}<li>{{ r.emoji }}{% if r.note %} “{{ r.note }}”{% endif %}</li>{% endfor %}
+      </ul>
+      {% endif %}
       <div class="actions">
         <a class="btn btn-wa" target="_blank" rel="noopener" data-wa="{{ p.share_text }}" href="#">Send on WhatsApp</a>
         <button class="btn btn-ghost" type="button" data-copy="{{ p.url }}">Copy link</button>

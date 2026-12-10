@@ -64,6 +64,15 @@
       <section class="panel" aria-labelledby="s5">
         <h2 class="step-title" id="s5"><span>5</span> Send it</h2>
         <div id="send-area">
+          <div class="opt">
+            <label for="opens-on">🎁 Keep it a surprise until… <span class="muted">(optional)</span></label>
+            <input type="date" id="opens-on">
+            <p class="hint">Before that day, they'll see a wrapped gift and a countdown. Up to {{ builder_config.limits.maxHoldDays }} days ahead.</p>
+          </div>
+          <div class="opt">
+            <label class="check"><input type="checkbox" id="notify"> <span>📬 Email me when they open it or reply</span></label>
+            <p class="hint">Off unless you tick it. We'll email you once when it's opened, and when they reply. They're told you asked.</p>
+          </div>
           <p class="muted small">Your card gets a private link. Anyone you send it to can open it, and it's deleted automatically after {{ retention_days }} days.</p>
           <button class="btn btn-lg btn-block" type="submit" id="create">Create my card</button>
           <p class="status" id="status" role="status" aria-live="polite"></p>

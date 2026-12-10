@@ -75,7 +75,9 @@ def export():
             "template": c.template, "headline": c.headline, "to": c.to_name, "from": c.from_name,
             "message": c.message, "letter": c.letter, "emoji": c.emoji, "photo_count": len(c.photos), "has_video": c.video is not None,
             "created_at": c.created_at.isoformat() + "Z", "deletes_at": c.expires_at.isoformat() + "Z",
-            "times_opened": c.open_count,
+            "times_opened": c.open_count, "email_me_when_opened": c.notify_open,
+            "unlocks_at": c.opens_at.isoformat() + "Z" if c.opens_at else None,
+            "replies": [{"emoji": r.emoji, "note": r.note, "at": r.created_at.isoformat() + "Z"} for r in c.reactions],
         } for c in cards],
     }
     resp = Response(json.dumps(payload, indent=2, ensure_ascii=False), mimetype="application/json")

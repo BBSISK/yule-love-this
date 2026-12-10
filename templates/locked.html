@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ card.from_name }} has a card waiting for you 🎁{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🎁 {{ card.from_name }} made you a pop-up Christmas card">
+<meta property="og:description" content="It unlocks on {{ opens_label }}. Tap to see the countdown.">
+<meta property="og:url" content="{{ og_url }}">
+<meta property="og:image" content="{{ base_url }}{{ url_for('static', filename='img/og-' ~ card.template ~ '.jpg') }}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="narrow center locked" id="locked" data-opens="{{ opens_iso }}" style="padding:12vh 0 3rem">
+  <div class="locked-gift" aria-hidden="true">🎁</div>
+  <h1>{{ card.from_name }} has a card for you</h1>
+  <p class="muted">It's wrapped up until <strong>{{ opens_label }}</strong>. No peeking!</p>
+  <p class="countdown" id="countdown" role="timer" aria-live="off"></p>
+  <p class="tiny-brand">Sent with <a href="{{ url_for('pages.home') }}">Yule Love This</a></p>
+</div>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/locked.js') }}"></script>{% endblock %}

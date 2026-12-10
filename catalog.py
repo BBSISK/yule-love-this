@@ -46,3 +46,6 @@ SUGGESTIONS = [
     "Nollaig Shona! Sending love, mince pies and a very merry pop-up hug.",
     "May your Christmas be merry, your wine be mulled and your Wi-Fi hold out.",
 ]
+
+
+REACTIONS = ["❤️", "😂", "🥹", "🎄", "👏", "🙏"]

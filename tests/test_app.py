@@ -268,3 +268,103 @@ def test_video_upload_strips_metadata_limits_length_and_streams_ranges(app, clie
         assert cardsmod.delete_card(card)
         assert Video.query.count() == 0
         assert app.extensions["ylt_storage"].get(key) is None
+
+
+# ---- hold-until, reactions, opt-in emails -------------------------------------------------------
+def _future(days):
+    from datetime import date
+    return (date.today() + timedelta(days=days)).isoformat()
+
+
+def test_wrapped_card_reveals_nothing_until_its_date(app, client, monkeypatch):
+    import cards as cardsmod
+    sent = []
+    monkeypatch.setattr(cardsmod, "send_email", lambda to, s, b: sent.append((to, s, b)))
+    login(client)
+    pid = client.post("/api/photos", data={"file": (io.BytesIO(jpeg_bytes()), "p.jpg")},
+                      content_type="multipart/form-data").get_json()["id"]
+    assert make_card(client, opens_on=_future(400)).status_code == 400
+    assert make_card(client, opens_on="not-a-date").status_code == 400
+    r = make_card(client, photos=[pid], opens_on=_future(5), message="SECRET TEXT", notify_open=True)
+    assert r.status_code == 201 and "unlocks on" in r.get_json()["share_text"]
+    token = r.get_json()["url"].rsplit("/", 1)[1]
+
+    stranger = app.test_client()
+    page = stranger.get(f"/c/{token}")
+    assert page.status_code == 200 and b"SECRET TEXT" not in page.data and b"countdown" in page.data
+    assert stranger.get(f"/c/{token}/photo/0").status_code == 404
+    assert stranger.post(f"/c/{token}/opened").status_code == 204
+    assert stranger.post(f"/c/{token}/react", json={"emoji": "❤️"}).status_code == 404
+    with app.app_context():
+        c = Card.query.filter_by(token=token).one()
+        assert c.open_count == 0 and not sent
+        c.opens_at = utcnow() - timedelta(minutes=1)      # the day arrives
+        db.session.commit()
+    assert b"SECRET TEXT" in stranger.get(f"/c/{token}").data
+    assert stranger.get(f"/c/{token}/photo/0").status_code == 200
+
+
+def test_owner_sees_wrapped_card_without_counting_as_an_open(app, client, monkeypatch):
+    import cards as cardsmod
+    sent = []
+    monkeypatch.setattr(cardsmod, "send_email", lambda to, s, b: sent.append(b))
+    login(client)
+    r = make_card(client, opens_on=_future(3), message="OWNER SEES", notify_open=True)
+    token = r.get_json()["url"].rsplit("/", 1)[1]
+    assert b"OWNER SEES" in client.get(f"/c/{token}").data
+    client.post(f"/c/{token}/opened")
+    with app.app_context():
+        assert Card.query.filter_by(token=token).one().open_count == 0
+    assert not sent
+
+
+def test_seen_email_is_opt_in_and_sent_once(app, client, monkeypatch):
+    import cards as cardsmod
+    sent = []
+    monkeypatch.setattr(cardsmod, "send_email", lambda to, s, b: sent.append((to, s)))
+    login(client, "sender@example.com")
+    quiet = make_card(client).get_json()["url"].rsplit("/", 1)[1]
+    loud = make_card(client, notify_open=True).get_json()["url"].rsplit("/", 1)[1]
+    stranger = app.test_client()
+    stranger.post(f"/c/{quiet}/opened")
+    assert not sent                                   # default: no email
+    stranger.post(f"/c/{loud}/opened"); stranger.post(f"/c/{loud}/opened")
+    assert len(sent) == 1 and sent[0][0] == "sender@example.com"   # once, to the sender
+    assert b"asked to be told" in stranger.get(f"/c/{loud}").data
+    assert b"asked to be told" not in stranger.get(f"/c/{quiet}").data
+
+
+def test_reactions_are_validated_capped_escaped_and_emailed_only_if_opted_in(app, client, monkeypatch):
+    import cards as cardsmod
+    sent = []
+    monkeypatch.setattr(cardsmod, "send_email", lambda to, s, b: sent.append(b))
+    login(client)
+    token = make_card(client, notify_open=True).get_json()["url"].rsplit("/", 1)[1]
+    stranger = app.test_client()
+    assert stranger.post(f"/c/{token}/react", json={"emoji": "💩"}).status_code == 400
+    assert stranger.post(f"/c/{token}/react", json={"emoji": "❤️", "note": "<b>Thanks</b> " + "x" * 500}).status_code == 200
+    assert "Thanks" in sent[-1]
+    with app.app_context():
+        c = Card.query.filter_by(token=token).one()
+        assert len(c.reactions) == 1 and len(c.reactions[0].note) <= 140
+    for _ in range(4):
+        stranger.post(f"/c/{token}/react", json={"emoji": "🎄"})
+    assert stranger.post(f"/c/{token}/react", json={"emoji": "🎄"}).status_code == 429
+    html = client.get("/my").data
+    assert b"&lt;b&gt;Thanks" in html and b"<b>Thanks" not in html   # shown escaped to the sender
+    assert len(client.get("/account/export").get_json()["cards"][-1]["replies"]) == 5
+
+    quiet = make_card(client).get_json()["url"].rsplit("/", 1)[1]
+    n = len(sent)
+    stranger.post(f"/c/{quiet}/react", json={"emoji": "❤️"})
+    assert len(sent) == n                                         # no opt-in, no email
+
+
+def test_init_db_adds_new_card_columns(app):
+    from sqlalchemy import text
+    with app.app_context():
+        with db.engine.begin() as conn:
+            conn.execute(text("ALTER TABLE cards DROP COLUMN notify_open"))
+            conn.execute(text("ALTER TABLE cards DROP COLUMN opens_at"))
+        out = app.test_cli_runner().invoke(args=["init-db"]).output
+        assert "cards.notify_open" in out and "cards.opens_at" in out

@@ -39,6 +39,8 @@ class Card(db.Model):
     from_name = db.Column(db.String(80), nullable=False)
     message = db.Column(db.Text, nullable=False)
     letter = db.Column(db.Text)  # optional longer letter, opened on tap
+    notify_open = db.Column(db.Boolean, default=False, nullable=False)  # sender opted in to emails
+    opens_at = db.Column(db.DateTime)  # naive UTC; card stays wrapped until then
     emoji_json = db.Column(db.Text, default="[]", nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
     expires_at = db.Column(db.DateTime, nullable=False, index=True)
@@ -46,6 +48,8 @@ class Card(db.Model):
     first_opened_at = db.Column(db.DateTime)
     photos = db.relationship("Photo", backref="card", order_by="Photo.position", lazy="select")
     video = db.relationship("Video", backref="card", uselist=False, lazy="select")
+    reactions = db.relationship("Reaction", backref="card", cascade="all, delete-orphan",
+                                order_by="Reaction.created_at", lazy="select")
 
     @staticmethod
     def new_token():
@@ -61,6 +65,10 @@ class Card(db.Model):
             return json.loads(self.emoji_json or "[]")
         except ValueError:
             return []
+
+    @property
+    def is_locked(self):
+        return bool(self.opens_at and utcnow() < self.opens_at)
 
     @property
     def days_left(self):
@@ -104,6 +112,16 @@ class Video(db.Model):
     storage_key = db.Column(db.String(200), nullable=False, unique=True)
     size = db.Column(db.Integer, nullable=False)
     duration = db.Column(db.Float)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+
+class Reaction(db.Model):
+    """A recipient's reply: one emoji and an optional short note. No identity or IP is stored."""
+    __tablename__ = "reactions"
+    id = db.Column(db.Integer, primary_key=True)
+    card_id = db.Column(db.Integer, db.ForeignKey("cards.id"), nullable=False, index=True)
+    emoji = db.Column(db.String(16), nullable=False)
+    note = db.Column(db.String(200))
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
 
 

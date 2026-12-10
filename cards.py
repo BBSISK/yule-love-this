@@ -9,7 +9,11 @@ from flask_login import current_user, login_required
 import catalog
 from extensions import csrf, limiter
 from images import BadImage, process_photo
-from models import Card, Photo, Video, db, utcnow
+from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+from mailer import send_email
+from models import Card, Photo, Reaction, Video, db, utcnow
 from videos import BadVideo, process_video
 
 bp = Blueprint("cards", __name__)
@@ -24,6 +28,39 @@ def clean(text, max_len, multiline=False):
     else:
         text = re.sub(r"\n{3,}", "\n\n", text).strip()
     return text.strip()[:max_len]
+
+
+DUBLIN = ZoneInfo("Europe/Dublin")
+
+
+def _dublin_midnight_utc(d):
+    """The start of calendar day d in Ireland, as naive UTC."""
+    return datetime(d.year, d.month, d.day, tzinfo=DUBLIN).astimezone(timezone.utc).replace(tzinfo=None)
+
+
+def _nice_date(dt_utc):
+    d = dt_utc.replace(tzinfo=timezone.utc).astimezone(DUBLIN)
+    return f"{d.strftime('%A')} {d.day} {d.strftime('%B')}"
+
+
+def _is_owner(card):
+    return current_user.is_authenticated and card.user_id == current_user.id
+
+
+def _blocked(card):
+    """Wrapped cards reveal nothing (no text, photos, letter or video) until their date, except to the sender."""
+    return card.is_locked and not _is_owner(card)
+
+
+def _notify_sender(card, subject, body):
+    """Opt-in emails only. Never lets a mail problem break the recipient's page."""
+    if not card.notify_open:
+        return
+    try:
+        send_email(card.user.email, subject, body + f"\n\nSee all your cards: {current_app.config['BASE_URL']}/my\n"
+                   "You're getting this because you ticked \"Email me\" when you made the card.")
+    except Exception:
+        current_app.logger.exception("notify email failed for card %s", card.id)
 
 
 def storage():
@@ -66,7 +103,7 @@ def create():
             "emoji": catalog.EMOJI,
             "suggestions": catalog.SUGGESTIONS,
             "limits": {
-                "video": {"seconds": cfg["MAX_VIDEO_SECONDS"], "mb": cfg["MAX_VIDEO_MB"]},
+                "maxHoldDays": cfg["MAX_HOLD_DAYS"], "video": {"seconds": cfg["MAX_VIDEO_SECONDS"], "mb": cfg["MAX_VIDEO_MB"]},
                 "message": cfg["MAX_MESSAGE_CHARS"], "letter": cfg["MAX_LETTER_CHARS"], "name": cfg["MAX_NAME_CHARS"],
                 "headline": cfg["MAX_HEADLINE_CHARS"], "emoji": cfg["MAX_EMOJI"],
                 "photos": cfg["MAX_PHOTOS_PER_CARD"],
@@ -225,6 +262,19 @@ def create_card():
     to_name = clean(data.get("to"), cfg["MAX_NAME_CHARS"])
     message = clean(data.get("message"), cfg["MAX_MESSAGE_CHARS"], multiline=True)
     letter = clean(data.get("letter"), cfg["MAX_LETTER_CHARS"], multiline=True) or None
+    opens_at = None
+    opens_on = data.get("opens_on")
+    if opens_on:
+        try:
+            d = date.fromisoformat(str(opens_on)[:10])
+        except ValueError:
+            return jsonify(error="That unlock date doesn't look right."), 400
+        today = datetime.now(DUBLIN).date()
+        if d > today + timedelta(days=cfg["MAX_HOLD_DAYS"]):
+            return jsonify(error=f"A card can stay wrapped for up to {cfg['MAX_HOLD_DAYS']} days."), 400
+        if d > today:
+            opens_at = _dublin_midnight_utc(d)
+    notify_open = bool(data.get("notify_open"))
     if not from_name:
         return jsonify(error="Add your name so they know who it's from."), 400
     if not message:
@@ -256,7 +306,7 @@ def create_card():
     import json
     card = Card(
         token=Card.new_token(), user_id=current_user.id, template=template, headline=headline,
-        to_name=to_name or None, from_name=from_name, message=message, letter=letter,
+        to_name=to_name or None, from_name=from_name, message=message, letter=letter, opens_at=opens_at, notify_open=notify_open,
         emoji_json=json.dumps(emoji, ensure_ascii=False), expires_at=Card.default_expiry(),
     )
     db.session.add(card)
@@ -272,8 +322,10 @@ def create_card():
 
 def card_payload(card):
     url = f"{current_app.config['BASE_URL']}/c/{card.token}"
-    share_text = f"🎄 {card.from_name} made you a pop-up Christmas card! Open it here 👉 {url}"
-    return {"id": card.id, "url": url, "share_text": share_text, "days_left": card.days_left}
+    when = f" It unlocks on {_nice_date(card.opens_at)}." if card.opens_at and card.is_locked else ""
+    share_text = f"🎄 {card.from_name} made you a pop-up Christmas card!{when} Open it here 👉 {url}"
+    return {"id": card.id, "url": url, "share_text": share_text, "days_left": card.days_left,
+            "opens_label": _nice_date(card.opens_at) if card.opens_at and card.is_locked else None}
 
 
 # ---- My cards ---------------------------------------------------------------------------------
@@ -317,7 +369,12 @@ def view_card(token):
     card = _live_card(token)
     if not card:
         return render_template("gone.html"), 410
-    return render_template("card.html", card=card, config=card.public_config(),
+    if _blocked(card):
+        return render_template("locked.html", card=card, opens_iso=card.opens_at.isoformat() + "Z",
+                               opens_label=_nice_date(card.opens_at),
+                               og_url=f"{current_app.config['BASE_URL']}/c/{card.token}")
+    return render_template("card.html", card=card, config=dict(card.public_config(), reactions=catalog.REACTIONS),
+                           owner_preview=_is_owner(card) and card.is_locked,
                            og_url=f"{current_app.config['BASE_URL']}/c/{card.token}")
 
 
@@ -325,7 +382,7 @@ def view_card(token):
 @limiter.limit("240 per minute")
 def card_photo(token, index):
     card = _live_card(token)
-    if not card or index < 0 or index >= len(card.photos):
+    if not card or _blocked(card) or index < 0 or index >= len(card.photos):
         abort(404)
     return _photo_response(card.photos[index])
 
@@ -334,7 +391,7 @@ def card_photo(token, index):
 @limiter.limit("120 per minute")
 def card_video(token):
     card = _live_card(token)
-    if not card or not card.video:
+    if not card or _blocked(card) or not card.video:
         abort(404)
     return _video_response(card.video)
 
@@ -344,9 +401,39 @@ def card_video(token):
 @limiter.limit("20 per minute")
 def card_opened(token):
     card = _live_card(token)
-    if card:
+    if card and not _blocked(card) and not _is_owner(card) and not card.is_locked:
+        first = not card.first_opened_at
         card.open_count += 1
-        if not card.first_opened_at:
+        if first:
             card.first_opened_at = utcnow()
         db.session.commit()
+        if first:
+            who = card.to_name or "Your recipient"
+            _notify_sender(card, f"🎄 {who} opened your Christmas card",
+                           f"Good news: {who} just opened the card you made.\nWe'll only tell you this once.")
     return ("", 204)
+
+
+@bp.post("/c/<token>/react")
+@csrf.exempt  # recipients have no session; capped and rate limited below
+@limiter.limit("10 per hour; 3 per minute")
+def card_react(token):
+    cfg = current_app.config
+    card = _live_card(token)
+    if not card or _blocked(card) or card.is_locked:
+        abort(404)
+    data = request.get_json(silent=True) or {}
+    emoji = data.get("emoji")
+    if emoji not in catalog.REACTIONS:
+        return jsonify(error="Pick one of the emoji."), 400
+    note = clean(data.get("note"), cfg["MAX_REACTION_NOTE"]) or None
+    if _is_owner(card):
+        return jsonify(ok=True)  # the sender testing their own card shouldn't email or save anything
+    if len(card.reactions) >= cfg["MAX_REACTIONS_PER_CARD"]:
+        return jsonify(error="You've already sent a few replies. Thank you!"), 429
+    db.session.add(Reaction(card_id=card.id, emoji=emoji, note=note))
+    db.session.commit()
+    who = card.to_name or "Your recipient"
+    _notify_sender(card, f"{emoji} {who} replied to your Christmas card",
+                   f"{who} sent you {emoji}" + (f'\nThey wrote: "{note}"' if note else ""))
+    return jsonify(ok=True)
