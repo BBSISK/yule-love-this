@@ -1,0 +1,62 @@
+# Render Blueprint: one web service, one nightly purge job, one Postgres database. All in the Frankfurt (EU) region.
+databases:
+  - name: yule-db
+    region: frankfurt
+    plan: basic-256mb
+    databaseName: yule
+    user: yule
+
+services:
+  - type: web
+    name: yule-love-this
+    runtime: python
+    region: frankfurt
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask --app wsgi init-db && gunicorn wsgi:app --workers 2 --threads 4 --timeout 60 --bind 0.0.0.0:$PORT
+    healthCheckPath: /health
+    envVars:
+      - { key: PYTHON_VERSION, value: 3.12.7 }
+      - { key: APP_ENV, value: production }
+      - { key: SECRET_KEY, generateValue: true }
+      - { key: DATABASE_URL, fromDatabase: { name: yule-db, property: connectionString } }
+      - { key: BASE_URL, sync: false }            # e.g. https://yourdomain.com (no trailing slash)
+      - { key: R2_ACCOUNT_ID, sync: false }
+      - { key: R2_ACCESS_KEY_ID, sync: false }
+      - { key: R2_SECRET_ACCESS_KEY, sync: false }
+      - { key: R2_BUCKET, sync: false }
+      - { key: GOOGLE_CLIENT_ID, sync: false }
+      - { key: GOOGLE_CLIENT_SECRET, sync: false }
+      - { key: SMTP_HOST, sync: false }
+      - { key: SMTP_PORT, value: "587" }
+      - { key: SMTP_USER, sync: false }
+      - { key: SMTP_PASSWORD, sync: false }
+      - { key: MAIL_FROM, sync: false }
+      - { key: CONTROLLER_NAME, sync: false }
+      - { key: CONTROLLER_ADDRESS, sync: false }
+      - { key: CONTROLLER_EMAIL, sync: false }
+      # Add later, when Sign in with Apple is set up:
+      # - { key: APPLE_CLIENT_ID, sync: false }
+      # - { key: APPLE_TEAM_ID, sync: false }
+      # - { key: APPLE_KEY_ID, sync: false }
+      # - { key: APPLE_PRIVATE_KEY, sync: false }
+
+  # Enforces the 30-day promise: runs every night at 03:17 UTC and deletes expired cards and photos.
+  # If it ever fails, the run shows as failed in Render so you notice.
+  - type: cron
+    name: yule-purge
+    runtime: python
+    region: frankfurt
+    plan: starter
+    schedule: "17 3 * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask --app wsgi purge
+    envVars:
+      - { key: PYTHON_VERSION, value: 3.12.7 }
+      - { key: APP_ENV, value: production }
+      - { key: SECRET_KEY, generateValue: true }
+      - { key: DATABASE_URL, fromDatabase: { name: yule-db, property: connectionString } }
+      - { key: R2_ACCOUNT_ID, sync: false }
+      - { key: R2_ACCESS_KEY_ID, sync: false }
+      - { key: R2_SECRET_ACCESS_KEY, sync: false }
+      - { key: R2_BUCKET, sync: false }

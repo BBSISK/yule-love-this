@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ card.from_name }} sent you a Christmas card 🎄{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🎁 {{ card.from_name }} sent you a pop-up Christmas card">
+<meta property="og:description" content="Tap to open your card.">
+<meta property="og:url" content="{{ og_url }}">
+<meta property="og:image" content="{{ base_url }}{{ url_for('static', filename='img/og.png') }}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="recipient">
+  <div class="stage-wrap">
+    <div id="card-host" data-opened-url="{{ url_for('cards.card_opened', token=card.token) }}"></div>
+    <div class="after-open" id="after-open">
+      <button class="btn btn-ghost" id="replay" type="button">↻ Watch again</button>
+      <a class="btn" href="{{ url_for('pages.home') }}">Make one back 🎄</a>
+    </div>
+    <p class="tiny-brand">Sent with <a href="{{ url_for('pages.home') }}">Yule Love This</a> · this card is deleted automatically</p>
+  </div>
+</div>
+<script type="application/json" id="ylt-data">{{ {'card': config} | tojson }}</script>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/templates.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scene.js') }}"></script>
+<script src="{{ url_for('static', filename='js/card-page.js') }}"></script>
+{% endblock %}

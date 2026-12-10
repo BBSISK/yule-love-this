@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#120a2a">
+  <title>{% block title %}Yule Love This · Pop-up Christmas cards for WhatsApp{% endblock %}</title>
+  <meta name="description" content="{% block description %}Make a 3D pop-up Christmas card with your photos and message, and send it on WhatsApp in a minute. Private, and deleted automatically after {{ retention_days }} days.{% endblock %}">
+  {% block meta %}{% endblock %}
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/scene.css') }}">
+</head>
+<body>
+{% block header %}
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="{{ url_for('pages.home') }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffd36b" d="M12 1l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 14.5 6.6 17.5l1.2-6L3.3 7.3l6.1-.7z"/></svg>
+      Yule Love This
+    </a>
+    <nav class="nav" aria-label="Main">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('cards.create') }}">Make a card</a>
+        <a href="{{ url_for('cards.my_cards') }}">My cards</a>
+        <a href="{{ url_for('pages.account') }}">Account</a>
+        <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Sign out</button></form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Sign in</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+{% endblock %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}<div class="flashes" role="status">{% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+<main>{% block content %}{% endblock %}</main>
+{% block footer %}
+<footer class="site-footer">
+  <div class="wrap">
+    <span>Cards are deleted automatically after {{ retention_days }} days.</span>
+    <span><a href="{{ url_for('pages.privacy') }}">Privacy</a> · <a href="{{ url_for('pages.terms') }}">Terms</a></span>
+  </div>
+</footer>
+{% endblock %}
+<script src="{{ url_for('static', filename='js/site.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
