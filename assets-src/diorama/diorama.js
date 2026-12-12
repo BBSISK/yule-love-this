@@ -370,7 +370,7 @@ function create(container, opts) {
       const frame = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.6, 0.05), soft(0xfffaf0, .7)); frame.position.y = 0.95; frame.rotation.x = -0.14; frame.castShadow = true;
       const pm = new THREE.MeshBasicMaterial({ color: 0x888888 });
       const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15), pm); pic.position.set(0, 0.18, 0.03); frame.add(pic);
-      loader.load(u, (t) => { t.colorSpace = THREE.SRGBColorSpace; pm.map = t; pm.color.set(0xffffff); pm.needsUpdate = true; });
+      loader.load(u, (t) => { t.colorSpace = THREE.SRGBColorSpace; const ia = t.image.width / t.image.height; pic.scale.set(ia >= 1 ? 1 : ia, ia >= 1 ? 1 / ia : 1, 1); g.userData.pw = 1.15 * (ia >= 1 ? 1 : ia); g.userData.ph = 1.15 * (ia >= 1 ? 1 / ia : 1); pm.map = t; pm.color.set(0xffffff); pm.needsUpdate = true; });
       const tape = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.02), new THREE.MeshBasicMaterial({ color: 0xf1e3a8, transparent: true, opacity: .75 })); tape.position.set(0, 0.76, 0.04); tape.rotation.z = 0.06; frame.add(tape);
       const foot = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.05, 0.4), soft(0xe9e1cf)); foot.position.set(0, 0.14, -0.12); g.add(foot);
       g.userData.tap = 'photo'; g.add(frame); photoGroup.add(g);
@@ -492,11 +492,12 @@ function create(container, opts) {
         const e = focus.v * focus.v * (3 - 2 * focus.v);
         camera.updateMatrixWorld(); par.updateWorldMatrix(true, false);
         const D = 9, visH = 2 * D * Math.tan(camera.fov * Math.PI / 360), visW = visH * camera.aspect;
-        const S = Math.min(0.84 * visW / 1.35, 0.8 * visH / 1.75);
+        const S = Math.min(0.94 * visW / (g.userData.pw || 1.15), 0.9 * visH / (g.userData.ph || 1.15));
         const wp = new THREE.Vector3(); camera.getWorldDirection(wp); wp.multiplyScalar(D).add(camera.position);
         const lp = par.worldToLocal(wp);
         const pq = new THREE.Quaternion(); par.getWorldQuaternion(pq);
         const lq = pq.invert().multiply(camera.quaternion);
+        lp.sub(new THREE.Vector3(0, 1.12 * S, 0).applyQuaternion(lq));   // the frame's middle (not its foot) lands on screen centre
         g.position.lerpVectors(focus.pos, lp, e); g.quaternion.slerpQuaternions(focus.quat, lq, e); g.scale.setScalar(lerp(focus.scale, S, e));
       }
     }

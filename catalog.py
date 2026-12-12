@@ -2,6 +2,11 @@
 only the ids and the starter wording are shared here."""
 
 TEMPLATES = {
+    "cabin-3d": {
+        "name": "3D Cabin",
+        "headline": "Merry Christmas!",
+        "message": "Wishing you a warm, glowing, snow-globe Christmas, with a cosy cabin, twinkling lights and everyone you love close by.",
+    },
     "snowy-village": {
         "name": "Snowy Village",
         "headline": "Merry Christmas!",
@@ -26,11 +31,6 @@ TEMPLATES = {
         "name": "Candy Cottage",
         "headline": "Ho Ho Hello!",
         "message": "Hope your Christmas is as sweet as a gingerbread house and twice as fun.",
-    },
-    "cabin-3d": {
-        "name": "3D Cabin",
-        "headline": "Merry Christmas!",
-        "message": "Wishing you a warm, glowing, snow-globe Christmas, with a cosy cabin, twinkling lights and everyone you love close by.",
     },
 }
 

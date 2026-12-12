@@ -467,6 +467,12 @@
 
   /* ---------- the designs ---------- */
   YLT.templates = {
+    'cabin-3d': {
+      name: '3D Cabin', emoji: '🏔️', gl: true,
+      wall: wallCabin,
+      palette: { ink: '#f4f7ff', panel: 'rgba(6,10,40,.52)', accent: '#ffd36b', floorA: '#c9d8f2', floorB: '#ffffff', wrap: '#7a1f2b', ribbon: '#f4d27a', page: '#0a1040', glow: 'rgba(255,200,120,.3)' },
+      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [{ art: gifts, w: 18, h: 14, x: 90 }], front2: [{ art: () => pine(), w: 8, h: 12, x: 9 }] },
+    },
     'snowy-village': {
       name: 'Snowy Village', emoji: '🏘️',
       wall: wallVillage,
@@ -496,12 +502,6 @@
       wall: wallGinger,
       palette: { ink: '#5a2a1a', panel: 'rgba(255,255,255,.78)', accent: '#c2185b', floorA: '#ffeef4', floorB: '#ffffff', wrap: '#e84a8a', ribbon: '#ffffff', page: '#fde7ee', glow: 'rgba(255,170,200,.35)' },
       props: { hero: { art: gingerHouse, w: 29, h: 29 }, left: { art: candyCane, w: 11, h: 28 }, right: { art: () => lollipop('#4cc9f0'), w: 13, h: 24 }, front: [{ art: () => lollipop('#ffd34d'), w: 9, h: 16, x: 90 }], front2: [{ art: candyCane, w: 6, h: 15, x: 9 }] },
-    },
-    'cabin-3d': {
-      name: '3D Cabin', emoji: '🏔️', gl: true,
-      wall: wallCabin,
-      palette: { ink: '#f4f7ff', panel: 'rgba(6,10,40,.52)', accent: '#ffd36b', floorA: '#c9d8f2', floorB: '#ffffff', wrap: '#7a1f2b', ribbon: '#f4d27a', page: '#0a1040', glow: 'rgba(255,200,120,.3)' },
-      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [{ art: gifts, w: 18, h: 14, x: 90 }], front2: [{ art: () => pine(), w: 8, h: 12, x: 9 }] },
     },
   };
   YLT.templateIds = Object.keys(YLT.templates);
