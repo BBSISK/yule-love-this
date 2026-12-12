@@ -353,13 +353,12 @@ function create(container, opts) {
   /* sender photos: standing polaroids */
   const photoGroup = new THREE.Group(); base.add(photoGroup);
   const loader = new THREE.TextureLoader();
-  const photoSpots = { 1: [[-2.3, 3.7, 0.15]], 2: [[-2.3, 3.7, 0.15], [3.3, 3.5, -0.2]] };
+  const photoSpots = { 1: [[-2.5, 3.6, 0.14]], 2: [[-2.7, 3.6, 0.14], [-0.2, 3.9, -0.03]], 3: [[-2.9, 3.5, 0.16], [-1.0, 3.9, 0.04], [0.9, 3.9, -0.06]] };
   let photoUrls = [];
   function setPhotos(urls, animate) {
     const same = JSON.stringify(urls) === JSON.stringify(photoUrls);
     if (same) return; photoUrls = urls.slice(0, 3);
-    setWindowPhoto(photoUrls[0] || null);
-    const stand = photoUrls.slice(1);
+    const stand = photoUrls;
     for (let i = photoGroup.children.length - 1; i >= 0; i--) { const c = photoGroup.children[i]; photoGroup.remove(c); c.traverse((o) => { if (o.material && o.material.map) o.material.map.dispose(); }); }
     for (let i = pops.length - 1; i >= 0; i--) if (pops[i].photo) pops.splice(i, 1);
     const spots = photoSpots[stand.length] || [];
@@ -395,27 +394,31 @@ function create(container, opts) {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
     ndc.set((ox / w) * 2 - 1, -(oy / h) * 2 + 1); ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(root.children, true).find((i) => i.object.visible !== false && i.object.type !== 'Points');
-    if (!hit) return;
+    if (!hit) return false;
     let o = hit.object, kind = null; while (o && !kind) { kind = o.userData && o.userData.tap; o = o.parent; }
-    if (!kind) return;
+    if (!kind) return false;
     const now = performance.now() / 1000; tapped = true;
     if (kind === 'door') { doorTarget = doorTarget ? 0 : 1; doorCloseAt = now + 4.5; }
     else if (kind === 'snowman') waveEnd = now + 2.4;
     else if (kind === 'tree') boost = 1;
     if (hot[kind]) hot[kind].fade = 0;
-    pulse(5200);
+    pulse(5200); return true;
   }
   function pulse(ms) {
     if (running) return;
     running = true; t0 = performance.now() - 99000; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
     setTimeout(() => { if (still) { running = false; cancelAnimationFrame(raf); draw(99); } }, ms);
   }
+  function toLocal(cx, cy) { const r = canvas.getBoundingClientRect(); return [(cx - r.left) / (r.width || 1) * canvas.clientWidth, (cy - r.top) / (r.height || 1) * canvas.clientHeight]; }
+  function pointer(type, e) {
+    if (type === 'down') { dragging = true; lastX = downX = e.clientX; downY = e.clientY; downT = performance.now(); moved = 0; }
+    else if (type === 'move') { if (!dragging) return; moved = Math.max(moved, Math.hypot(e.clientX - downX, e.clientY - downY)); drag = clamp(drag + (e.clientX - lastX) * 0.006, -0.7, 0.7); lastX = e.clientX; }
+    else { if (dragging && type === 'up' && moved < 10 && performance.now() - downT < 700) { const [ox, oy] = toLocal(e.clientX, e.clientY); [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12]].some(([dx, dy]) => tapAt(ox + dx, oy + dy)); } dragging = false; }
+  }
   function onDown(e) { dragging = true; lastX = e.clientX; downX = e.clientX; downY = e.clientY; downT = performance.now(); moved = 0; canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); }
   function onMove(e) { if (!dragging) return; moved = Math.max(moved, Math.hypot(e.clientX - downX, e.clientY - downY)); drag = clamp(drag + (e.clientX - lastX) * 0.006, -0.7, 0.7); lastX = e.clientX; }
   function onUp(e) { if (dragging && e && e.type === 'pointerup' && moved < 8 && performance.now() - downT < 600) tapAt(e.offsetX, e.offsetY); dragging = false; }
   canvas.style.touchAction = 'pan-y';
-  canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerup', onUp); canvas.addEventListener('pointercancel', onUp);
 
   function resize() {
     const w = Math.max(2, container.clientWidth), h = Math.max(2, container.clientHeight);
@@ -493,7 +496,7 @@ function create(container, opts) {
     running = true; t0 = performance.now() + (delayMs || 0); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
   return {
-    start, resize, setName, setPhotos: (u) => setPhotos(u, started && !still),
+    start, resize, setName, pointer, setPhotos: (u) => setPhotos(u, started && !still),
     reset() { running = false; started = false; cancelAnimationFrame(raf); drag = 0; lastT = 0; draw(0); },
     pause() { running = false; cancelAnimationFrame(raf); },
     resume() { if (started && !still && !running) { running = true; t0 = performance.now() - Math.max(0, lastT) * 1000; raf = requestAnimationFrame(loop); } },

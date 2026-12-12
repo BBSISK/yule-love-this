@@ -252,6 +252,7 @@
       disposeGL();
       const isGL = !!tpl().gl;
       stage.classList.toggle('ylt-gl', isGL);
+      stage.style.touchAction = isGL ? 'pan-y' : '';
       wallArt.innerHTML = tpl().wall();
       if (isGL) mountGL();
       patchText();
@@ -412,6 +413,11 @@
     stage.addEventListener('pointerleave', () => {
       sway.style.setProperty('--ry', '0deg'); sway.style.setProperty('--rx', '0deg');
     });
+    /* the 3D diorama lives inside CSS-3D layers, so the browser reports those layers (not its canvas) as the target: route the pointer from the stage */
+    stage.addEventListener('pointerdown', (e) => { if (gl && state === 'open') gl.pointer('down', e); });
+    stage.addEventListener('pointermove', (e) => { if (gl && state === 'open') gl.pointer('move', e); });
+    stage.addEventListener('pointerup', (e) => { if (gl && state === 'open') gl.pointer('up', e); });
+    stage.addEventListener('pointercancel', (e) => { if (gl) gl.pointer('cancel', e); });
     cover.addEventListener('click', open);
 
     buildScene();
