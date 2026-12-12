@@ -544,3 +544,14 @@ def test_sender_previewing_a_locked_card_can_try_the_reply_box_without_saving_an
     assert b"Preview only" in client.get(f"/c/{token}").data
     other = app.test_client()                                           # a real recipient still can't reach a locked card
     assert other.post(f"/c/{token}/react", json={"emoji": "❤️"}).status_code == 404
+
+
+def test_3d_cabin_design_is_offered_and_its_script_is_served(app, client):
+    login(client)
+    r = make_card(client, template="cabin-3d")
+    assert r.status_code == 201, r.get_data(as_text=True)
+    page = client.get(r.get_json()["url"].replace("http://testserver", ""))
+    assert page.status_code == 200 and b"cabin-3d" in page.data
+    js = client.get("/static/js/diorama.js")
+    assert js.status_code == 200 and b"YLT3D" in js.data
+    assert client.get("/static/img/og-cabin-3d.jpg").status_code == 200

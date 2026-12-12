@@ -446,6 +446,25 @@
        <pattern id="${stripe}" width="44" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="22" height="44" fill="#fff"/><rect x="22" width="22" height="44" fill="#e84a8a"/></pattern>`);
   };
 
+  /* a flat night-time cabin picture: the keepsake image, and the fallback when a device can't do WebGL */
+  const wallCabin = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="cbsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#080c2a"/><stop offset=".6" stop-color="#1f2b6a"/><stop offset="1" stop-color="#5a4f99"/></linearGradient>
+    <radialGradient id="cbglow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
+    <rect width="920" height="560" fill="url(#cbsky)"/>
+    ${Array.from({ length: 46 }, (_, i) => `<circle cx="${(i * 197) % 920}" cy="${(i * 83) % 300}" r="${1 + (i % 3) * 0.6}" fill="#fff" opacity=".${5 + (i % 5)}"/>`).join('')}
+    <circle cx="760" cy="110" r="34" fill="#fff6d8"/>
+    <ellipse cx="460" cy="520" rx="520" ry="150" fill="#eef3ff"/>
+    ${[[110, 400, 1.1], [220, 430, .8], [720, 410, 1], [830, 440, .85], [620, 440, .7], [320, 450, .6]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-8" y="0" width="16" height="30" fill="#5b3a26"/><path d="M0 -150 L-55 -10 L55 -10Z" fill="#1c5a46"/><path d="M0 -150 L-30 -85 L30 -85Z" fill="#f6f9ff"/><path d="M0 -100 L-70 30 L70 30Z" fill="#256e52" opacity=".95"/><path d="M0 -100 L-36 -40 L36 -40Z" fill="#f6f9ff"/></g>`).join('')}
+    <rect x="330" y="320" width="260" height="140" fill="#8a5535"/>
+    <path d="M310 322 L460 235 L610 322Z" fill="#4a2c24"/><path d="M300 326 L460 232 L620 326 L600 326 L460 248 L320 326Z" fill="#f2f6ff"/>
+    <rect x="530" y="250" width="34" height="60" fill="#767c8c"/>
+    <rect x="365" y="360" width="58" height="48" rx="3" fill="#ffc15e"/><rect x="497" y="360" width="58" height="48" rx="3" fill="#ffc15e"/>
+    <circle cx="394" cy="384" r="70" fill="url(#cbglow)" opacity=".5"/><circle cx="526" cy="384" r="70" fill="url(#cbglow)" opacity=".5"/>
+    <rect x="440" y="380" width="42" height="80" rx="3" fill="#7a1f2b"/>
+    <g transform="translate(250 440)"><rect x="-6" y="0" width="12" height="20" fill="#5b3a26"/><path d="M0 -110 L-50 5 L50 5Z" fill="#1f7a52"/><circle cx="-10" cy="-30" r="5" fill="#ff4d5a"/><circle cx="14" cy="-55" r="5" fill="#ffc94d"/><circle cx="-4" cy="-80" r="5" fill="#4dd7ff"/><path d="M0 -122 l5 10 h-10z" fill="#ffe27a"/></g>
+    <g transform="translate(690 470)"><circle cy="-25" r="40" fill="#fff"/><circle cy="-80" r="29" fill="#fff"/><circle cy="-120" r="20" fill="#fff"/><rect x="-22" y="-150" width="44" height="22" fill="#16161c"/><rect x="-32" y="-130" width="64" height="6" fill="#16161c"/><path d="M0 -118 l26 4 l-26 4z" fill="#ff7a1a"/><rect x="-24" y="-102" width="48" height="9" fill="#d43a46"/></g>
+  </svg>`;
+
   /* ---------- the designs ---------- */
   YLT.templates = {
     'snowy-village': {
@@ -477,6 +496,12 @@
       wall: wallGinger,
       palette: { ink: '#5a2a1a', panel: 'rgba(255,255,255,.78)', accent: '#c2185b', floorA: '#ffeef4', floorB: '#ffffff', wrap: '#e84a8a', ribbon: '#ffffff', page: '#fde7ee', glow: 'rgba(255,170,200,.35)' },
       props: { hero: { art: gingerHouse, w: 29, h: 29 }, left: { art: candyCane, w: 11, h: 28 }, right: { art: () => lollipop('#4cc9f0'), w: 13, h: 24 }, front: [{ art: () => lollipop('#ffd34d'), w: 9, h: 16, x: 90 }], front2: [{ art: candyCane, w: 6, h: 15, x: 9 }] },
+    },
+    'cabin-3d': {
+      name: '3D Cabin', emoji: '🏔️', gl: true,
+      wall: wallCabin,
+      palette: { ink: '#f4f7ff', panel: 'rgba(6,10,40,.52)', accent: '#ffd36b', floorA: '#c9d8f2', floorB: '#ffffff', wrap: '#7a1f2b', ribbon: '#f4d27a', page: '#0a1040', glow: 'rgba(255,200,120,.3)' },
+      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [{ art: gifts, w: 18, h: 14, x: 90 }], front2: [{ art: () => pine(), w: 8, h: 12, x: 9 }] },
     },
   };
   YLT.templateIds = Object.keys(YLT.templates);

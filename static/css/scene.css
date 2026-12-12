@@ -254,3 +254,10 @@
 }
 .is-open .ylt-sound { display: grid; }
 .ylt-sound:focus-visible { outline: .6cqw solid #fff; outline-offset: .4cqw; }
+
+/* ---- real-3D designs (WebGL diorama) ---- */
+.ylt-gl .ylt-floor { display: none; }
+.ylt-gl .ylt-wall { border-radius: 1.6cqw; }
+.ylt-wall-art canvas.ylt-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+.ylt-wall-art canvas.ylt-3d:active { cursor: grabbing; }
+.ylt-stage.ylt-gl { --wall-h: 96; }

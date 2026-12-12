@@ -218,9 +218,42 @@
       stage.classList.toggle('ylt-planks', !!p.planks);
     }
 
+    /* ----- optional real-3D scene (WebGL), used by designs flagged gl:true ----- */
+    let gl = null, glToken = 0;
+    function disposeGL() { glToken++; if (gl) { gl.dispose(); gl = null; } }
+    let glLoader = window.__yltGL;
+    function loadGL() {
+      if (window.YLT3D) return Promise.resolve();
+      if (!glLoader) {
+        glLoader = window.__yltGL = new Promise((ok, no) => {
+          const s = document.createElement('script');
+          s.src = (YLT.glSrc || '/static/js/diorama.js'); s.onload = ok; s.onerror = no; document.head.append(s);
+        });
+      }
+      return glLoader;
+    }
+    function glStart(instant) {
+      if (!gl) return;
+      if (instant) gl.start(reduceMotion() ? 0 : -6000); else gl.start(0);
+    }
+    function mountGL() {
+      const token = ++glToken;
+      loadGL().then(() => {
+        if (token !== glToken || !stage.isConnected || !window.YLT3D || !YLT3D.supported()) throw 0;
+        wallArt.innerHTML = '';
+        gl = YLT3D.create(wallArt, { reduce: reduceMotion(), photos: (cfg.photos || []).slice(0, 3) });
+        if (state === 'open') glStart(true);
+        else if (state === 'opening') glStart(false);
+      }).catch(() => { /* no WebGL or script blocked: the flat picture already in place stays */ });
+    }
+
     function buildScene() {
       applyPalette();
+      disposeGL();
+      const isGL = !!tpl().gl;
+      stage.classList.toggle('ylt-gl', isGL);
       wallArt.innerHTML = tpl().wall();
+      if (isGL) mountGL();
       patchText();
       floor.textContent = '';
       floor.append(floorSurface);
@@ -312,6 +345,7 @@
       if (instant) {
         stage.classList.add('no-anim');
         stage.classList.add('is-lifting', 'is-open', 'is-settled');
+        glStart(true);
         void stage.offsetWidth; // flush so the end state applies with no transition
         stage.classList.remove('no-anim');
       }
@@ -325,13 +359,13 @@
       if (!opts.preview) { music.unlock(); music.play(1.2); }
       if (reduceMotion()) {
         stage.classList.add('is-lifting', 'is-open', 'is-settled');
-        settleOpen(true);
+        settleOpen(true); glStart(true);
         if (opts.onOpen) opts.onOpen();
         return;
       }
       stage.classList.add('is-lifting');
       burst();
-      later(() => stage.classList.add('is-open'), 380);
+      later(() => { stage.classList.add('is-open'); glStart(false); }, 380);
       later(() => { stage.classList.add('is-settled'); settleOpen(false); if (opts.onOpen) opts.onOpen(); }, 3400);
     }
 
@@ -339,6 +373,7 @@
       timers.forEach(clearTimeout); timers = [];
       music.stop();
       stopSnow();
+      if (gl) gl.reset();
       stage.classList.remove('is-lifting', 'is-open', 'is-settled');
       state = 'closed';
     }
@@ -363,7 +398,7 @@
       if (emojiChanged) buildFloaters();
     }
 
-    function destroy() { reset(); host.textContent = ''; }
+    function destroy() { reset(); disposeGL(); host.textContent = ''; }
 
     /* ----- pointer tilt: move your mouse or finger and the whole card leans with you ----- */
     stage.addEventListener('pointermove', (e) => {

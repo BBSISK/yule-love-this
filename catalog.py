@@ -27,6 +27,11 @@ TEMPLATES = {
         "headline": "Ho Ho Hello!",
         "message": "Hope your Christmas is as sweet as a gingerbread house and twice as fun.",
     },
+    "cabin-3d": {
+        "name": "3D Cabin",
+        "headline": "Merry Christmas!",
+        "message": "Wishing you a warm, glowing, snow-globe Christmas, with a cosy cabin, twinkling lights and everyone you love close by.",
+    },
 }
 
 HEADLINES = ["Merry Christmas!", "Nollaig Shona Duit!", "Happy Christmas!", "Happy Holidays!", "Ho Ho Hello!", "Season's Greetings!"]
