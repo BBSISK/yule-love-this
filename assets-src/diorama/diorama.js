@@ -114,6 +114,7 @@ function create(container, opts) {
   /* ----- the diorama root: everything that "pops up" hangs off here ----- */
   const root = new THREE.Group(); scene.add(root);
   const pops = []; // { o, t0, d, s }
+  const focus = { g: null, v: 0, target: 0, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), scale: 1 };
   function popIn(o, t0, d = 0.7, s = 1.9) { o.scale.setScalar(0.0001); pops.push({ o, t0, d, s }); return o; }
 
   /* plinth + snow slab */
@@ -359,6 +360,7 @@ function create(container, opts) {
     const same = JSON.stringify(urls) === JSON.stringify(photoUrls);
     if (same) return; photoUrls = urls.slice(0, 3);
     const stand = photoUrls;
+    if (focus.g) { focus.g = null; focus.target = 0; focus.v = 0; if (opts.onFocus) opts.onFocus(false); }
     for (let i = photoGroup.children.length - 1; i >= 0; i--) { const c = photoGroup.children[i]; photoGroup.remove(c); c.traverse((o) => { if (o.material && o.material.map) o.material.map.dispose(); }); }
     for (let i = pops.length - 1; i >= 0; i--) if (pops[i].photo) pops.splice(i, 1);
     const spots = photoSpots[stand.length] || [];
@@ -371,7 +373,7 @@ function create(container, opts) {
       loader.load(u, (t) => { t.colorSpace = THREE.SRGBColorSpace; pm.map = t; pm.color.set(0xffffff); pm.needsUpdate = true; });
       const tape = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.02), new THREE.MeshBasicMaterial({ color: 0xf1e3a8, transparent: true, opacity: .75 })); tape.position.set(0, 0.76, 0.04); tape.rotation.z = 0.06; frame.add(tape);
       const foot = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.05, 0.4), soft(0xe9e1cf)); foot.position.set(0, 0.14, -0.12); g.add(foot);
-      g.add(frame); photoGroup.add(g);
+      g.userData.tap = 'photo'; g.add(frame); photoGroup.add(g);
       const rec = { o: g, t0: animate ? 2.5 + i * 0.18 : 0, d: animate ? 0.7 : 0.001, s: 2, photo: true };
       g.scale.setScalar(animate ? 0.0001 : 1); pops.push(rec);
     });
@@ -391,16 +393,21 @@ function create(container, opts) {
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   let doorV = 0, doorTarget = 0, doorCloseAt = 0, waveEnd = -9, boost = 0, lastTime = 0, tapped = false;
   function tapAt(ox, oy) {
+    if (focus.g && focus.target === 1) { focus.target = 0; if (opts.onFocus) opts.onFocus(false); pulse(1800); return true; }
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
     ndc.set((ox / w) * 2 - 1, -(oy / h) * 2 + 1); ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObjects(root.children, true).find((i) => i.object.visible !== false && i.object.type !== 'Points');
     if (!hit) return false;
-    let o = hit.object, kind = null; while (o && !kind) { kind = o.userData && o.userData.tap; o = o.parent; }
+    let o = hit.object, kind = null, holder = null; while (o && !kind) { kind = o.userData && o.userData.tap; if (kind) holder = o; o = o.parent; }
     if (!kind) return false;
     const now = performance.now() / 1000; tapped = true;
     if (kind === 'door') { doorTarget = doorTarget ? 0 : 1; doorCloseAt = now + 4.5; }
     else if (kind === 'snowman') waveEnd = now + 2.4;
     else if (kind === 'tree') boost = 1;
+    else if (kind === 'photo' && holder) {
+      focus.g = holder; focus.target = 1; focus.v = 0; focus.pos.copy(holder.position); focus.quat.copy(holder.quaternion); focus.scale = holder.scale.x || 1;
+      if (opts.onFocus) opts.onFocus(true);
+    }
     if (hot[kind]) hot[kind].fade = 0;
     pulse(5200); return true;
   }
@@ -434,7 +441,7 @@ function create(container, opts) {
     // pop-up entrance
     const baseT = clamp(t / 1.1);
     base.position.y = lerp(-2.4, 0, back(baseT, 1.4)); base.rotation.x = lerp(-0.9, 0, back(baseT, 1.2)); base.scale.setScalar(lerp(0.82, 1, outCubic(baseT)));
-    pops.forEach((p) => { const k = p.d <= 0.002 ? 1 : (t - p.t0) / p.d; p.o.scale.setScalar(k <= 0 ? 0.0001 : Math.max(0.0001, back(k, p.s))); });
+    pops.forEach((p) => { if (p.o === focus.g) return; const k = p.d <= 0.002 ? 1 : (t - p.t0) / p.d; p.o.scale.setScalar(k <= 0 ? 0.0001 : Math.max(0.0001, back(k, p.s))); });
     const lit = clamp((t - 1.7) / 0.9), lit2 = clamp((t - 2.2) / 0.9);
     winMat.emissiveIntensity = 1.9 * lit; windows.forEach((g) => { g.material.opacity = 0.75 * lit * (0.92 + 0.08 * Math.sin(time * 5.3)); });
     pl.material.opacity = 0.8 * lit; warm.intensity = 14 * lit * (0.94 + 0.06 * Math.sin(time * 7.1) * Math.sin(time * 3.3));
@@ -477,6 +484,22 @@ function create(container, opts) {
     const R = Math.max(17.2, 7.6 / (0.325 * camera.aspect));
     camera.position.set(Math.sin(ang) * R, 7.0, Math.cos(ang) * R);
     camera.lookAt(0, opts.lookY == null ? (camera.aspect < 1.2 ? 5.6 : 3.9) : opts.lookY, 0);
+    if (focus.g) {
+      focus.v += (focus.target - focus.v) * Math.min(1, dt * 6.5);
+      const g = focus.g, par = g.parent;
+      if (focus.target === 0 && focus.v < 0.004) { g.position.copy(focus.pos); g.quaternion.copy(focus.quat); g.scale.setScalar(focus.scale); focus.g = null; focus.v = 0; }
+      else {
+        const e = focus.v * focus.v * (3 - 2 * focus.v);
+        camera.updateMatrixWorld(); par.updateWorldMatrix(true, false);
+        const D = 9, visH = 2 * D * Math.tan(camera.fov * Math.PI / 360), visW = visH * camera.aspect;
+        const S = Math.min(0.84 * visW / 1.35, 0.8 * visH / 1.75);
+        const wp = new THREE.Vector3(); camera.getWorldDirection(wp); wp.multiplyScalar(D).add(camera.position);
+        const lp = par.worldToLocal(wp);
+        const pq = new THREE.Quaternion(); par.getWorldQuaternion(pq);
+        const lq = pq.invert().multiply(camera.quaternion);
+        g.position.lerpVectors(focus.pos, lp, e); g.quaternion.slerpQuaternions(focus.quat, lq, e); g.scale.setScalar(lerp(focus.scale, S, e));
+      }
+    }
   }
   function draw(t) { frameAt(t, performance.now() / 1000); renderer.render(scene, camera); }
   function loop(now) {

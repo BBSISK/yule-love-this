@@ -261,3 +261,4 @@
 .ylt-wall-art canvas.ylt-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
 .ylt-wall-art canvas.ylt-3d:active { cursor: grabbing; }
 .ylt-stage.ylt-gl { --wall-h: 96; }
+.ylt-photo-focus .ylt-note { opacity: 0 !important; transition-delay: 0s !important; pointer-events: none; }
