@@ -416,7 +416,7 @@ def view_card(token):
                                opens_label=_nice_date(card.opens_at),
                                og_url=f"{current_app.config['BASE_URL']}/c/{card.token}")
     return render_template("card.html", card=card, config=dict(card.public_config(), reactions=catalog.REACTIONS),
-                           owner_preview=_is_owner(card) and card.is_locked,
+                           owner_preview=_is_owner(card) and card.is_locked, is_owner=_is_owner(card),
                            og_url=f"{current_app.config['BASE_URL']}/c/{card.token}")
 
 
@@ -475,7 +475,7 @@ def card_opened(token):
 def card_react(token):
     cfg = current_app.config
     card = _live_card(token)
-    if not card or _blocked(card) or card.is_locked:
+    if not card or _blocked(card):     # locked cards 404 for everyone but the sender, who is only previewing
         abort(404)
     data = request.get_json(silent=True) or {}
     emoji = data.get("emoji")

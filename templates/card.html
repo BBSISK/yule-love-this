@@ -30,7 +30,7 @@
       </div>
       <input type="text" id="react-note" maxlength="140" placeholder="Add a few words (optional)" aria-label="A few words (optional)">
       <button class="btn" type="button" id="react-send" disabled>Send</button>
-      <p class="react-done" id="react-done" hidden>Sent! 💌</p>
+      <p class="react-done" id="react-done" hidden>{% if is_owner %}Preview only: replies from you aren't saved or emailed.{% else %}Sent! 💌{% endif %}</p>
       <p class="react-err" id="react-err" role="alert"></p>
     </div>
     {% if card.notify_open %}<p class="tiny-brand">{{ card.from_name }} asked to be told when you open this card or reply. Nothing else about you is shared.</p>{% endif %}

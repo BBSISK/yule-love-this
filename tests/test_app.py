@@ -531,3 +531,16 @@ def test_init_db_adds_video_kind_column(app):
             conn.execute(text("ALTER TABLE videos DROP COLUMN kind"))
         r = app.test_cli_runner().invoke(args=["init-db"])
         assert "Added videos.kind" in r.output
+
+
+def test_sender_previewing_a_locked_card_can_try_the_reply_box_without_saving_anything(app, client):
+    login(client)
+    token = make_card(client, opens_on=_future(3), notify_open=True).get_json()["url"].rsplit("/", 1)[1]
+    r = client.post(f"/c/{token}/react", json={"emoji": "❤️", "note": "love you"})
+    assert r.status_code == 200 and r.get_json() == {"ok": True}      # was a 404 ("didn't send") for the sender
+    with app.app_context():
+        from models import Reaction
+        assert Reaction.query.count() == 0                              # nothing saved
+    assert b"Preview only" in client.get(f"/c/{token}").data
+    other = app.test_client()                                           # a real recipient still can't reach a locked card
+    assert other.post(f"/c/{token}/react", json={"emoji": "❤️"}).status_code == 404
