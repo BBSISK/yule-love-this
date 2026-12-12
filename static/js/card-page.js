@@ -20,6 +20,7 @@
     const closeV = () => { if (!dlg) return; const v = dlg.querySelector('video, audio'); try { v.pause(); } catch (e) {} dlg.remove(); dlg = null; document.removeEventListener('keydown', onKeyV); videoBtn.focus(); };
     const onKeyV = (e) => { if (e.key === 'Escape') closeV(); };
     videoBtn.addEventListener('click', function () {
+      if (window.YLT && YLT.music) YLT.music.stop(); // hush the music box so it doesn't compete with the recording
       dlg = document.createElement('div'); dlg.className = 'letter-overlay video-overlay';
       dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); const isAudio = V.kind === 'audio'; dlg.setAttribute('aria-label', (isAudio ? 'Voice note from ' : 'Video from ') + V.from);
       const box = document.createElement('div'); box.className = 'video-frame';
