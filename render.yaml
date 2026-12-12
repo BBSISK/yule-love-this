@@ -1,10 +1,6 @@
-# Render Blueprint: one web service, one nightly purge job, one Postgres database. All in the Frankfurt (EU) region.
-databases:
-  - name: yule-db
-    region: frankfurt
-    plan: basic-256mb
-    databaseName: yule
-    user: yule
+# Render Blueprint: one web service and one hourly purge job, both in the Frankfurt (EU) region.
+# The database is on Neon (project yule-love-this, aws-eu-central-1). Set DATABASE_URL by hand
+# in the Render dashboard on both services; it is sync: false so a blueprint sync never changes it.
 
 services:
   - type: web
@@ -14,13 +10,13 @@ services:
     plan: starter
     buildCommand: pip install -r requirements.txt
     startCommand: flask --app wsgi init-db && gunicorn wsgi:app --workers 2 --threads 4 --timeout 60 --bind 0.0.0.0:$PORT
-    healthCheckPath: /health
+    healthCheckPath: /robots.txt   # not /health: that runs a DB query every few seconds and would keep Neon from scaling to zero
     envVars:
       - { key: PYTHON_VERSION, value: 3.12.7 }
       - { key: APP_ENV, value: production }
       - { key: SECRET_KEY, generateValue: true }
       - { key: CRON_KEY, generateValue: true }     # lets the hourly job trigger reminders
-      - { key: DATABASE_URL, fromDatabase: { name: yule-db, property: connectionString } }
+      - { key: DATABASE_URL, sync: false }            # Neon connection string (Frankfurt)
       - { key: BASE_URL, sync: false }            # e.g. https://yourdomain.com (no trailing slash)
       - { key: R2_ACCOUNT_ID, sync: false }
       - { key: R2_ACCESS_KEY_ID, sync: false }
@@ -62,7 +58,7 @@ services:
       - { key: PYTHON_VERSION, value: 3.12.7 }
       - { key: APP_ENV, value: production }
       - { key: SECRET_KEY, generateValue: true }
-      - { key: DATABASE_URL, fromDatabase: { name: yule-db, property: connectionString } }
+      - { key: DATABASE_URL, sync: false }            # Neon connection string (Frankfurt)
       - { key: CRON_KEY, fromService: { type: web, name: yule-love-this, envVarKey: CRON_KEY } }
       - { key: WEB_HOSTPORT, fromService: { type: web, name: yule-love-this, property: hostport } }
       - { key: R2_ACCOUNT_ID, sync: false }
