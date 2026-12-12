@@ -10,7 +10,7 @@ services:
     plan: starter
     buildCommand: pip install -r requirements.txt
     startCommand: flask --app wsgi init-db && gunicorn wsgi:app --workers 2 --threads 4 --timeout 60 --bind 0.0.0.0:$PORT
-    healthCheckPath: /health
+    healthCheckPath: /robots.txt   # not /health: that runs a DB query every few seconds and would keep Neon from scaling to zero
     envVars:
       - { key: PYTHON_VERSION, value: 3.12.7 }
       - { key: APP_ENV, value: production }
