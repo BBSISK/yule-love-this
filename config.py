@@ -61,7 +61,7 @@ class Config:
     TWILIO_ACCOUNT_SID = os.environ.get("TWILIO_ACCOUNT_SID")
     TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN")
     TWILIO_WHATSAPP_FROM = os.environ.get("TWILIO_WHATSAPP_FROM")
-    TWILIO_TEMPLATE_SENDER_REMINDER = os.environ.get("TWILIO_TEMPLATE_SENDER_REMINDER")  # Content SID, HX...
+    TWILIO_TEMPLATE_SENDER_UNLOCKED = os.environ.get("TWILIO_TEMPLATE_SENDER_UNLOCKED")  # Content SID, HX...
     PHONE_ENCRYPTION_KEY = os.environ.get("PHONE_ENCRYPTION_KEY")  # optional; derived from SECRET_KEY if unset
     CRON_KEY = os.environ.get("CRON_KEY")
     MAX_HOLD_DAYS = 21          # a card can stay wrapped for at most this long

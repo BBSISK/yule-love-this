@@ -70,12 +70,12 @@
             <p class="hint">Before that day, they'll see a wrapped gift and a countdown. Up to {{ builder_config.limits.maxHoldDays }} days ahead.</p>
           </div>
           <div class="opt" id="remind-box" hidden>
-            <label class="check"><input type="checkbox" id="remind" checked> <span>⏰ Remind me to send it, 12 hours before it unlocks</span></label>
+            <label class="check"><input type="checkbox" id="remind" checked> <span>⏰ Remind me when it unlocks (8am that morning)</span></label>
             <div id="wa-num-wrap" hidden>
               <label for="wa-num" class="small">WhatsApp number for the reminder <span class="muted">(optional, otherwise we email you)</span></label>
               <input type="tel" id="wa-num" inputmode="tel" autocomplete="tel" placeholder="087 123 4567">
             </div>
-            <p class="hint">One reminder with a button to send the card. If you give a number, we use it once and delete it straight after.</p>
+            <p class="hint">You'll send two messages in total: <strong>1.</strong> the card link now, so they see the countdown; <strong>2.</strong> a nudge on unlock morning, when we send you one reminder with the link ready to forward. If you give a number, we use it once and delete it straight after.</p>
           </div>
           <div class="opt">
             <label class="check"><input type="checkbox" id="notify"> <span>📬 Email me when they open it or reply</span></label>

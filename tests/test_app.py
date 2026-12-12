@@ -373,7 +373,7 @@ def test_init_db_adds_new_card_columns(app):
 # ---- sender reminders ---------------------------------------------------------------------------
 def _enable_whatsapp(app):
     app.config.update(TWILIO_ACCOUNT_SID="ACtest", TWILIO_AUTH_TOKEN="tok", TWILIO_WHATSAPP_FROM="whatsapp:+353000000000",
-                      TWILIO_TEMPLATE_SENDER_REMINDER="HXtest", CRON_KEY="cron-secret")
+                      TWILIO_TEMPLATE_SENDER_UNLOCKED="HXtest", CRON_KEY="cron-secret")
 
 
 def test_phone_numbers_are_normalised_and_stored_encrypted(app, client):
@@ -413,7 +413,11 @@ def test_reminder_goes_by_whatsapp_once_then_the_number_is_deleted(app, client, 
     with app.app_context():
         assert reminders.send_due_reminders() == {"sent": 0, "failed": 0}      # 3 days out: not due yet
         c = Card.query.filter_by(token=token).one()
-        c.opens_at = utcnow() + timedelta(hours=11)                             # inside the 12-hour window
+        c.opens_at = utcnow() + timedelta(hours=1)                              # about to unlock: still not due
+        db.session.commit()
+        assert reminders.send_due_reminders() == {"sent": 0, "failed": 0}
+        c = Card.query.filter_by(token=token).one()
+        c.opens_at = utcnow() - timedelta(hours=9)                              # unlocked 9 hours ago: past 8am
         db.session.commit()
         assert reminders.send_due_reminders() == {"sent": 1, "failed": 0}
         assert reminders.send_due_reminders() == {"sent": 0, "failed": 0}      # only once
@@ -438,7 +442,7 @@ def test_reminder_falls_back_to_email_when_whatsapp_fails_or_no_number(app, clie
     t3 = make_card(client, opens_on=_future(3)).get_json()["url"].rsplit("/", 1)[1]          # no reminder asked
     with app.app_context():
         for t in (t1, t2, t3):
-            Card.query.filter_by(token=t).one().opens_at = utcnow() + timedelta(hours=5)
+            Card.query.filter_by(token=t).one().opens_at = utcnow() - timedelta(hours=9)
         db.session.commit()
         assert reminders.send_due_reminders() == {"sent": 2, "failed": 0}
     assert len(emails) == 2 and emails[0][0] == "me@example.com" and "wa.me" in emails[0][2]

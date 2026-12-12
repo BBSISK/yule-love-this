@@ -1,4 +1,6 @@
-"""Sender reminders: about 12 hours before a wrapped card unlocks, tell the sender to send the link.
+"""Sender reminders: the morning a wrapped card unlocks (8am Dublin), tell the sender it is open so they can nudge the recipient.
+
+Message 1 is the countdown link the sender shares when making the card; this is message 2.
 
 WhatsApp (via Twilio's template API) if the sender gave a number and Twilio is configured, otherwise email.
 The number is stored encrypted and deleted as soon as the reminder has gone out.
@@ -17,7 +19,7 @@ from flask import current_app
 from mailer import send_email
 from models import Card, db, utcnow
 
-REMIND_HOURS_BEFORE = 12
+REMIND_HOURS_AFTER_UNLOCK = 8   # opens_at is Dublin midnight, so +8h is 8am Dublin all year
 _E164 = re.compile(r"^\+[1-9]\d{7,14}$")
 
 
@@ -50,7 +52,7 @@ def decrypt_phone(token):
 
 def whatsapp_enabled():
     c = current_app.config
-    return all(c.get(k) for k in ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_WHATSAPP_FROM", "TWILIO_TEMPLATE_SENDER_REMINDER"))
+    return all(c.get(k) for k in ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_WHATSAPP_FROM", "TWILIO_TEMPLATE_SENDER_UNLOCKED"))
 
 
 def send_whatsapp_template(to_e164, content_sid, variables):
@@ -71,9 +73,9 @@ def send_whatsapp_template(to_e164, content_sid, variables):
 def _email_body(card, url):
     from cards import _nice_date  # local import: cards imports this module
     who = card.to_name or "them"
-    wa = "https://wa.me/?text=" + urllib.parse.quote(f"🎄 {card.from_name} made you a pop-up Christmas card! It unlocks {_nice_date(card.opens_at)}. Open it here 👉 {url}")
-    return (f"Your card for {who} unlocks soon ({_nice_date(card.opens_at)}).\n\n"
-            f"Send it now so they get the countdown and the surprise:\n{wa}\n\n"
+    wa = "https://wa.me/?text=" + urllib.parse.quote(f"🎄 {card.from_name} made you a pop-up Christmas card, and it's open now! Tap to see it 👉 {url}")
+    return (f"Your card for {who} is unlocked and open now.\n\n"
+            f"Give them a nudge so they open it today:\n{wa}\n\n"
             f"Or copy the link: {url}\n\n"
             f"You're getting this because you ticked \"Remind me to send it\" when you made the card. This is the only reminder we'll send.")
 
@@ -83,7 +85,7 @@ def send_due_reminders():
     now = utcnow()
     due = (Card.query.filter(Card.remind_sender.is_(True), Card.reminder_sent_at.is_(None),
                              Card.opens_at.isnot(None), Card.expires_at > now,
-                             Card.opens_at <= now + timedelta(hours=REMIND_HOURS_BEFORE)).all())
+                             Card.opens_at <= now - timedelta(hours=REMIND_HOURS_AFTER_UNLOCK)).all())
     sent = failed = 0
     for card in due:
         url = f"{current_app.config['BASE_URL']}/c/{card.token}"
@@ -91,14 +93,14 @@ def send_due_reminders():
         phone = decrypt_phone(card.sender_phone_enc) if card.sender_phone_enc else None
         if phone and whatsapp_enabled():
             try:
-                send_whatsapp_template(phone, current_app.config["TWILIO_TEMPLATE_SENDER_REMINDER"],
+                send_whatsapp_template(phone, current_app.config["TWILIO_TEMPLATE_SENDER_UNLOCKED"],
                                        {"1": card.to_name or "them", "2": url})
                 done = True
             except Exception:
                 current_app.logger.exception("WhatsApp reminder failed for card %s; falling back to email", card.id)
         if not done:
             try:
-                send_email(card.user.email, f"🎁 Time to send your card to {card.to_name or 'them'}", _email_body(card, url))
+                send_email(card.user.email, f"🎄 Your card for {card.to_name or 'them'} is open: send them a nudge", _email_body(card, url))
                 done = True
             except Exception:
                 current_app.logger.exception("Email reminder failed for card %s", card.id)
