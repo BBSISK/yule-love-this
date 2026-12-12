@@ -17,15 +17,18 @@
   if (videoBtn && videoData) {
     const V = JSON.parse(videoData.textContent);
     let dlg = null;
-    const closeV = () => { if (!dlg) return; const v = dlg.querySelector('video'); try { v.pause(); } catch (e) {} dlg.remove(); dlg = null; document.removeEventListener('keydown', onKeyV); videoBtn.focus(); };
+    const closeV = () => { if (!dlg) return; const v = dlg.querySelector('video, audio'); try { v.pause(); } catch (e) {} dlg.remove(); dlg = null; document.removeEventListener('keydown', onKeyV); videoBtn.focus(); };
     const onKeyV = (e) => { if (e.key === 'Escape') closeV(); };
     videoBtn.addEventListener('click', function () {
       dlg = document.createElement('div'); dlg.className = 'letter-overlay video-overlay';
-      dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'Video from ' + V.from);
+      dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); const isAudio = V.kind === 'audio'; dlg.setAttribute('aria-label', (isAudio ? 'Voice note from ' : 'Video from ') + V.from);
       const box = document.createElement('div'); box.className = 'video-frame';
-      const x = document.createElement('button'); x.type = 'button'; x.className = 'letter-close video-close'; x.textContent = '✕'; x.setAttribute('aria-label', 'Close video'); x.addEventListener('click', closeV);
-      const v = document.createElement('video'); v.controls = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto'; v.src = V.src;
-      box.append(x, v); dlg.append(box);
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'letter-close video-close'; x.textContent = '✕'; x.setAttribute('aria-label', isAudio ? 'Close voice note' : 'Close video'); x.addEventListener('click', closeV);
+      const v = document.createElement(isAudio ? 'audio' : 'video'); v.controls = true; v.autoplay = true; v.preload = 'auto'; v.src = V.src;
+      if (!isAudio) v.playsInline = true;
+      if (isAudio) { box.classList.add('audio-frame'); const mic = document.createElement('div'); mic.className = 'audio-mic'; mic.setAttribute('aria-hidden', 'true'); mic.textContent = '🎙️'; const cap = document.createElement('p'); cap.className = 'audio-cap'; cap.textContent = 'A voice note from ' + V.from; box.append(x, mic, cap, v); }
+      else box.append(x, v);
+      dlg.append(box);
       dlg.addEventListener('click', (e) => { if (e.target === dlg) closeV(); });
       document.body.append(dlg); document.addEventListener('keydown', onKeyV);
       const p = v.play(); if (p && p.catch) p.catch(function () { /* the controls are there if autoplay is blocked */ });

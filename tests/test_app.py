@@ -456,3 +456,78 @@ def test_cron_endpoint_needs_the_secret(app, client, monkeypatch):
     assert r.status_code == 200 and r.get_json() == {"sent": 0, "failed": 0}
     app.config["CRON_KEY"] = None
     assert client.post("/internal/cron/reminders", headers={"X-Cron-Key": ""}).status_code == 404
+
+
+# ---- recordings made in the browser (video + voice note) ------------------------------------------
+def _clip(tmp_path, kind, container, seconds=2):
+    """Make a tiny test recording with the same ffmpeg the app uses."""
+    import subprocess
+    import imageio_ffmpeg
+    out = tmp_path / f"{kind}.{container}"
+    src = ["-f", "lavfi", "-i", f"sine=frequency=440:duration={seconds}"]
+    if kind == "video":
+        src = ["-f", "lavfi", "-i", f"testsrc=size=320x240:rate=15:duration={seconds}"] + src
+        codec = ["-c:v", "libvpx", "-c:a", "libopus"] if container == "webm" else ["-c:v", "libx264", "-c:a", "aac"]
+    else:
+        codec = ["-c:a", "libopus"] if container == "webm" else ["-c:a", "aac"]
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", *src, *codec, str(out)], check=True)
+    return out.read_bytes()
+
+
+def _post_recording(client, data, kind):
+    return client.post("/api/recordings", data={"file": (io.BytesIO(data), "recording"), "kind": kind},
+                       content_type="multipart/form-data")
+
+
+def test_browser_recordings_become_clean_mp4_or_audio_and_play_back(app, client, tmp_path):
+    login(client)
+    # Chrome/Android style WebM video
+    r = _post_recording(client, _clip(tmp_path, "video", "webm"), "video")
+    assert r.status_code == 200, r.get_json()
+    assert r.get_json()["kind"] == "video" and 1.5 < r.get_json()["seconds"] < 3
+    token = make_card(client, video=r.get_json()["id"]).get_json()["url"].rsplit("/", 1)[1]
+    v = client.get(f"/c/{token}/video")
+    assert v.mimetype == "video/mp4" and v.data[4:8] == b"ftyp"
+    assert b"Watch my video" in client.get(f"/c/{token}").data
+
+    # Safari style MP4 voice note, and a WebM one
+    for container in ("mp4", "webm"):
+        r = _post_recording(client, _clip(tmp_path, "audio", container), "audio")
+        assert r.status_code == 200, r.get_json()
+        assert r.get_json()["kind"] == "audio"
+        token = make_card(client, video=r.get_json()["id"]).get_json()["url"].rsplit("/", 1)[1]
+        a = client.get(f"/c/{token}/video")
+        assert a.mimetype == "audio/mp4" and a.data[4:8] == b"ftyp"
+        part = client.get(f"/c/{token}/video", headers={"Range": "bytes=0-49"})
+        assert part.status_code == 206 and len(part.data) == 50
+        page = client.get(f"/c/{token}").data
+        assert b"Play my voice note" in page and b"Watch my video" not in page
+
+
+def test_recordings_reject_junk_playlists_and_long_clips(app, client, tmp_path):
+    login(client)
+    assert _post_recording(client, b"just some text, not media", "video").status_code == 400
+    # an ffmpeg playlist that points at a local file must never be followed
+    assert _post_recording(client, b"#EXTM3U\n#EXTINF:1,\n/etc/passwd\n", "audio").status_code == 400
+    assert _post_recording(client, _clip(tmp_path, "audio", "webm"), "banana").status_code == 400
+    assert _post_recording(client, _clip(tmp_path, "audio", "webm", seconds=40), "audio").status_code == 400   # over 30 s
+    # a video recording must really contain video; an audio-only clip sent as video is refused
+    assert _post_recording(client, _clip(tmp_path, "audio", "webm"), "video").status_code == 400
+
+
+def test_a_new_recording_replaces_the_waiting_one(app, client, tmp_path):
+    login(client)
+    first = _post_recording(client, _clip(tmp_path, "audio", "webm"), "audio").get_json()["id"]
+    second = _post_recording(client, _clip(tmp_path, "audio", "webm"), "audio").get_json()["id"]
+    assert make_card(client, video=first).status_code == 400      # replaced, so the old one is gone
+    assert make_card(client, video=second).status_code == 201
+
+
+def test_init_db_adds_video_kind_column(app):
+    from sqlalchemy import text
+    with app.app_context():
+        from models import db
+        with db.engine.begin() as conn:
+            conn.execute(text("ALTER TABLE videos DROP COLUMN kind"))
+        r = app.test_cli_runner().invoke(args=["init-db"])
+        assert "Added videos.kind" in r.output

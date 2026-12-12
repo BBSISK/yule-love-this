@@ -79,7 +79,7 @@ def create_app(overrides=None):
         resp.headers["X-Frame-Options"] = "DENY"
         # "same-origin" keeps card links out of Referer headers sent elsewhere, but keeps CSRF's referer check working.
         resp.headers["Referrer-Policy"] = "same-origin"
-        resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=(), interest-cohort=()"
+        resp.headers["Permissions-Policy"] = "camera=(self), microphone=(self), geolocation=(), payment=(), interest-cohort=()"
         if app.config["IS_PROD"]:
             resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         if request.path.startswith(("/c/", "/my", "/create", "/account", "/auth", "/login", "/photos", "/api")):
@@ -136,6 +136,11 @@ def register_cli(app):
             with db.engine.begin() as conn:
                 conn.execute(text("ALTER TABLE cards ADD COLUMN letter TEXT"))
             click.echo("Added cards.letter column.")
+        vcols = {c["name"] for c in inspect(db.engine).get_columns("videos")}
+        if "kind" not in vcols:
+            with db.engine.begin() as conn:
+                conn.execute(text("ALTER TABLE videos ADD COLUMN kind VARCHAR(8) NOT NULL DEFAULT 'video'"))
+            click.echo("Added videos.kind column.")
         click.echo("Database ready.")
 
     @app.cli.command("send-reminders")

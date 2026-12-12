@@ -91,6 +91,7 @@ class Card(db.Model):
             "message": self.message,
             "hasLetter": bool(self.letter),
             "hasVideo": self.video is not None,
+            "videoKind": self.video.kind if self.video else None,
             "emoji": self.emoji,
             "photos": [f"/c/{self.token}/photo/{i}" for i, _ in enumerate(self.photos)],
         }
@@ -115,6 +116,7 @@ class Video(db.Model):
     storage_key = db.Column(db.String(200), nullable=False, unique=True)
     size = db.Column(db.Integer, nullable=False)
     duration = db.Column(db.Float)
+    kind = db.Column(db.String(8), default="video", nullable=False, server_default="video")  # "video" or "audio" (voice note)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
 
 

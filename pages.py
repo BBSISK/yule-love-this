@@ -74,7 +74,7 @@ def export():
         "cards": [{
             "link": f"{current_app.config['BASE_URL']}/c/{c.token}",
             "template": c.template, "headline": c.headline, "to": c.to_name, "from": c.from_name,
-            "message": c.message, "letter": c.letter, "emoji": c.emoji, "photo_count": len(c.photos), "has_video": c.video is not None,
+            "message": c.message, "letter": c.letter, "emoji": c.emoji, "photo_count": len(c.photos), "has_video": c.video is not None, "recording_type": c.video.kind if c.video else None,
             "created_at": c.created_at.isoformat() + "Z", "deletes_at": c.expires_at.isoformat() + "Z",
             "times_opened": c.open_count, "email_me_when_opened": c.notify_open, "send_reminder_requested": c.remind_sender,
             "reminder_sent_at": c.reminder_sent_at.isoformat() + "Z" if c.reminder_sent_at else None,

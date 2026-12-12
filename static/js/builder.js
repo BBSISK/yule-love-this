@@ -125,11 +125,35 @@
   }
   renderPhotos();
 
-  /* ---- video (optional, tap-to-play for the recipient) ---- */
-  const vFile = $('#video-file'), vAdd = $('#add-video'), vReady = $('#video-ready'), vPrev = $('#video-prev');
-  state.video = null; // { id, busy }
+  /* ---- video or voice note (optional, tap-to-play for the recipient) ---- */
+  const vFile = $('#video-file'), vAdd = $('#add-video'), vReady = $('#video-ready'), vPrev = $('#video-prev'), aPrev = $('#audio-prev');
+  const actions = $('#media-actions'), recBox = $('#recorder'), recLive = $('#rec-live'), recMic = $('#rec-mic');
+  const recTime = $('#rec-time'), recFill = $('#rec-fill'), recStart = $('#rec-start'), recStop = $('#rec-stop');
+  state.video = null; // { id, busy, kind }
   const maxSec = (L.video && L.video.seconds) || 30, maxMb = (L.video && L.video.mb) || 25;
+  const clock = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   vAdd.addEventListener('click', () => vFile.click());
+
+  function showReady(body) {
+    state.video = { id: body.id, busy: false, kind: body.kind || 'video' };
+    const audio = state.video.kind === 'audio';
+    vPrev.hidden = audio; aPrev.hidden = !audio;
+    (audio ? aPrev : vPrev).src = audio ? body.url : body.url + '#t=0.1';  // #t shows a still frame as the poster
+    vReady.hidden = false; actions.hidden = true; status('');
+  }
+  async function uploadMedia(url, fd, busyText) {
+    state.video = { id: null, busy: true };
+    actions.hidden = true; status(busyText);
+    try {
+      const res = await fetch(url, { method: 'POST', body: fd, headers: { 'X-CSRFToken': YLT.csrf() }, credentials: 'same-origin' });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || 'That didn\'t upload. Please try again.');
+      showReady(body);
+    } catch (err) {
+      state.video = null; actions.hidden = false; status(err.message, true);
+    }
+  }
+
   function videoLength(file) {
     return new Promise((resolve) => {
       const v = document.createElement('video'); const u = URL.createObjectURL(file);
@@ -145,23 +169,89 @@
     if (f.size > maxMb * 1024 * 1024) { status('That video is over ' + maxMb + ' MB. Please trim it or pick a shorter one.', true); return; }
     const len = await videoLength(f);
     if (len != null && len > maxSec + 0.5) { status('Videos can be up to ' + maxSec + ' seconds, and that one is about ' + Math.round(len) + '. Trim it in your Photos app and try again.', true); return; }
-    state.video = { id: null, busy: true };
-    vAdd.disabled = true; vAdd.textContent = '⏳ Uploading your video…';
-    try {
-      const fd = new FormData(); fd.append('file', f);
-      const res = await fetch('/api/videos', { method: 'POST', body: fd, headers: { 'X-CSRFToken': YLT.csrf() }, credentials: 'same-origin' });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || 'That video didn\'t upload. Please try another.');
-      state.video = { id: body.id, busy: false };
-      vPrev.src = body.url; vReady.hidden = false; vAdd.hidden = true; status('');
-    } catch (err) {
-      state.video = null; status(err.message, true);
-    }
-    vAdd.disabled = false; vAdd.innerHTML = '🎥 Add a short video <span class="muted">(optional, up to ' + maxSec + ' seconds)</span>';
+    const fd = new FormData(); fd.append('file', f);
+    uploadMedia('/api/videos', fd, '⏳ Uploading your video…');
   });
+
+  /* live recording (MediaRecorder): the camera/mic are on only between Start and Stop */
+  const canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  let rec = null; // { kind, stream, mr, chunks, t0, timer, cancelled }
+  if (canRecord) { $('#rec-video').hidden = false; $('#rec-audio').hidden = false; }
+  function pickMime(kind) {
+    const list = kind === 'video'
+      ? ['video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+      : ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+    return list.find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+  }
+  function endStream() {
+    if (!rec) return;
+    clearInterval(rec.timer);
+    rec.stream.getTracks().forEach((t) => t.stop());
+    recLive.srcObject = null;
+  }
+  function closeRecorder() { endStream(); rec = null; recBox.hidden = true; actions.hidden = false; }
+  async function openRecorder(kind) {
+    status('');
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia(kind === 'video'
+        ? { video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true }
+        : { audio: true });
+    } catch (e) {
+      status(e && e.name === 'NotAllowedError'
+        ? 'Camera or microphone access was blocked. Allow it in your browser settings, then try again.'
+        : 'We couldn\'t find a camera or microphone on this device.', true);
+      return;
+    }
+    rec = { kind, stream, mr: null, chunks: [], t0: 0, timer: null, cancelled: false };
+    actions.hidden = true; recBox.hidden = false;
+    recLive.hidden = kind !== 'video'; recMic.hidden = kind === 'video';
+    if (kind === 'video') { recLive.srcObject = stream; recLive.play().catch(() => {}); }
+    recStart.hidden = false; recStop.hidden = true; recFill.style.width = '0%';
+    recTime.textContent = '0:00 / ' + clock(maxSec);
+  }
+  function startRecording() {
+    if (!rec) return;
+    const mime = pickMime(rec.kind);
+    let mr;
+    try {
+      mr = new MediaRecorder(rec.stream, Object.assign(mime ? { mimeType: mime } : {}, rec.kind === 'video' ? { videoBitsPerSecond: 1500000, audioBitsPerSecond: 96000 } : { audioBitsPerSecond: 96000 }));
+    } catch (e) { status('This browser can\'t record here. Try uploading a video instead.', true); closeRecorder(); return; }
+    rec.mr = mr; rec.chunks = [];
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) rec.chunks.push(e.data); };
+    mr.onstop = () => {
+      const r = rec; if (!r) return;
+      const secs = (Date.now() - r.t0) / 1000;
+      const blob = new Blob(r.chunks, { type: mr.mimeType || mime || (r.kind === 'video' ? 'video/webm' : 'audio/webm') });
+      endStream(); rec = null; recBox.hidden = true;
+      if (r.cancelled) { actions.hidden = false; return; }
+      if (secs < 1 || !blob.size) { actions.hidden = false; status('That was too short. Please try again.', true); return; }
+      const fd = new FormData(); fd.append('file', blob, 'recording'); fd.append('kind', r.kind);
+      uploadMedia('/api/recordings', fd, '⏳ Getting your ' + (r.kind === 'video' ? 'video' : 'voice note') + ' ready…');
+    };
+    rec.t0 = Date.now();
+    mr.start(250);
+    recStart.hidden = true; recStop.hidden = false;
+    rec.timer = setInterval(() => {
+      const s = (Date.now() - rec.t0) / 1000;
+      recTime.textContent = clock(Math.min(s, maxSec)) + ' / ' + clock(maxSec);
+      recFill.style.width = Math.min(100, (s / maxSec) * 100) + '%';
+      if (s >= maxSec && mr.state === 'recording') mr.stop();
+    }, 200);
+  }
+  $('#rec-video').addEventListener('click', () => openRecorder('video'));
+  $('#rec-audio').addEventListener('click', () => openRecorder('audio'));
+  recStart.addEventListener('click', startRecording);
+  recStop.addEventListener('click', () => { if (rec && rec.mr && rec.mr.state === 'recording') rec.mr.stop(); });
+  $('#rec-cancel').addEventListener('click', () => {
+    if (rec && rec.mr && rec.mr.state === 'recording') { rec.cancelled = true; rec.mr.stop(); } else closeRecorder();
+  });
+  window.addEventListener('pagehide', () => { if (rec) endStream(); });
+
   $('#remove-video').addEventListener('click', () => {
     const v = state.video; state.video = null;
-    vPrev.removeAttribute('src'); vPrev.load(); vReady.hidden = true; vAdd.hidden = false;
+    vPrev.removeAttribute('src'); vPrev.load(); aPrev.removeAttribute('src'); aPrev.load();
+    vReady.hidden = true; actions.hidden = false;
     if (v && v.id) fetch('/api/videos/' + v.id, { method: 'DELETE', headers: { 'X-CSRFToken': YLT.csrf() }, credentials: 'same-origin' }).catch(() => {});
   });
 
@@ -200,7 +290,7 @@
     if (data.atCardLimit) { status('You have the maximum number of active cards. Delete one from My cards first.', true); return; }
     if (!state.from.trim()) { status('Add your name so they know who it\'s from.', true); $('#from').focus(); return; }
     if (!state.message.trim()) { status('Write a little message first.', true); $('#message').focus(); return; }
-    if (state.video && state.video.busy) { status('Hang on, your video is still uploading…', true); return; }
+    if (state.video && state.video.busy) { status('Hang on, your recording is still getting ready…', true); return; }
     if (state.photos.some((p) => p.busy)) { status('Hang on, your photos are still uploading…', true); return; }
     const btn = $('#create'); btn.disabled = true; status('Wrapping it up…');
     try {

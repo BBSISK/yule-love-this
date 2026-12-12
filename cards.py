@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 from mailer import send_email
 from reminders import encrypt_phone, normalise_phone, whatsapp_enabled
 from models import Card, Photo, Reaction, Video, db, utcnow
-from videos import BadVideo, process_video
+from videos import BadVideo, process_recording, process_video
 
 bp = Blueprint("cards", __name__)
 
@@ -189,6 +189,39 @@ def upload_video():
     return jsonify(id=video.id, url=url_for("cards.own_video", video_id=video.id), seconds=round(duration, 1))
 
 
+@bp.post("/api/recordings")
+@login_required
+@limiter.limit("20 per hour; 6 per minute")
+def upload_recording():
+    """A video or voice note recorded in the browser. Re-encoded server-side to a clean MP4/M4A."""
+    cfg = current_app.config
+    max_bytes = cfg["MAX_VIDEO_MB"] * 1024 * 1024
+    request.max_content_length = max_bytes + 512 * 1024
+    kind = request.form.get("kind", "video")
+    if kind not in ("video", "audio"):
+        return jsonify(error="Unknown recording type."), 400
+    f = request.files.get("file")
+    if not f:
+        return jsonify(error="No recording received."), 400
+    raw = f.read(max_bytes + 1)
+    if len(raw) > max_bytes:
+        return jsonify(error=f"That recording is too big. Please keep it under {cfg['MAX_VIDEO_MB']} MB."), 413
+    try:
+        data, duration = process_recording(raw, kind, cfg["MAX_VIDEO_SECONDS"])
+    except BadVideo as e:
+        return jsonify(error=str(e)), 400
+    if len(data) > max_bytes:
+        return jsonify(error=f"That recording is too big. Please keep it under {cfg['MAX_VIDEO_MB']} MB."), 413
+    old = Video.query.filter_by(user_id=current_user.id, card_id=None).all()
+    _delete_photo_objects(old)  # one waiting recording per person; a new one replaces it
+    key = f"cards/{secrets.token_hex(16)}.mp4"
+    storage().put(key, data, content_type="audio/mp4" if kind == "audio" else "video/mp4")
+    video = Video(user_id=current_user.id, storage_key=key, size=len(data), duration=duration, kind=kind)
+    db.session.add(video)
+    db.session.commit()
+    return jsonify(id=video.id, url=url_for("cards.own_video", video_id=video.id), seconds=round(duration, 1), kind=kind)
+
+
 @bp.get("/videos/<int:video_id>")
 @login_required
 def own_video(video_id):
@@ -228,7 +261,7 @@ def _video_response(video):
     data = storage().get_range(video.storage_key, start, end)
     if data is None:
         abort(404)
-    resp = Response(data, status=status, mimetype="video/mp4")
+    resp = Response(data, status=status, mimetype="audio/mp4" if video.kind == "audio" else "video/mp4")
     resp.headers["Accept-Ranges"] = "bytes"
     resp.headers["Content-Length"] = str(len(data))
     if status == 206:

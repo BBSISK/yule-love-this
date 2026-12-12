@@ -46,13 +46,28 @@
         <input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
         <p class="hint">Location and camera details are stripped from every photo automatically.</p>
         <div class="video-box" id="video-box">
-          <button type="button" class="chip" id="add-video">🎥 Add a short video <span class="muted">(optional, up to 30 seconds)</span></button>
+          <div class="media-actions" id="media-actions">
+            <button type="button" class="chip" id="rec-video" hidden>🔴 Record a video</button>
+            <button type="button" class="chip" id="rec-audio" hidden>🎙️ Record a voice note</button>
+            <button type="button" class="chip" id="add-video">📁 Upload a video <span class="muted">(up to 30 seconds)</span></button>
+          </div>
           <input type="file" id="video-file" accept="video/mp4,video/quicktime,video/*" hidden>
+          <div class="recorder" id="recorder" hidden>
+            <video id="rec-live" muted playsinline></video>
+            <div class="rec-mic" id="rec-mic" hidden aria-hidden="true">🎙️</div>
+            <div class="rec-bar"><span id="rec-time">0:00 / 0:30</span><div class="rec-meter"><i id="rec-fill"></i></div></div>
+            <div class="rec-buttons">
+              <button type="button" class="btn" id="rec-start">● Start recording</button>
+              <button type="button" class="btn" id="rec-stop" hidden>■ Stop</button>
+              <button type="button" class="chip" id="rec-cancel">Cancel</button>
+            </div>
+          </div>
           <div class="video-ready" id="video-ready" hidden>
             <video id="video-prev" muted playsinline controls preload="metadata"></video>
-            <button type="button" class="chip" id="remove-video">Remove video</button>
+            <audio id="audio-prev" controls preload="metadata" hidden></audio>
+            <button type="button" class="chip" id="remove-video">Remove</button>
           </div>
-          <p class="hint">Your video plays when they tap “Watch my video”. Location details are removed. It's deleted with the card.</p>
+          <p class="hint">Record up to 30 seconds, or upload a video. They tap to play it. Your camera and microphone are only used while you're recording, and nothing is saved until you finish. Location details are removed. It's deleted with the card.</p>
         </div>
       </section>
 

@@ -226,3 +226,19 @@ input::placeholder, textarea::placeholder { color: #9b8bb8; }
 .opt .check { display: flex; gap: .6rem; align-items: flex-start; font-weight: 600; cursor: pointer; }
 .opt .check input { margin-top: .25rem; width: 1.1rem; height: 1.1rem; }
 .reply-list { margin: .5rem 0 0; padding: 0; list-style: none; font-size: .95rem; }
+
+/* Recording a video or voice note */
+.media-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.recorder { display: flex; flex-direction: column; gap: .7rem; align-items: center; margin: .6rem 0; padding: .8rem; border-radius: 14px; background: rgba(255,255,255,.06); }
+.recorder video { width: min(100%, 300px); border-radius: 12px; background: #000; transform: scaleX(-1); }
+.recorder video[hidden], .rec-mic[hidden] { display: none; }
+.rec-mic { font-size: 3.4rem; line-height: 1; padding: .6rem; }
+.rec-bar { width: min(100%, 300px); display: flex; align-items: center; gap: .6rem; font-variant-numeric: tabular-nums; font-size: .9rem; }
+.rec-meter { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden; }
+.rec-meter i { display: block; height: 100%; width: 0; background: #e5484d; transition: width .2s linear; }
+.rec-buttons { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; justify-content: center; }
+.video-ready audio { width: min(100%, 300px); }
+.audio-frame { text-align: center; background: #14233f; border-radius: 16px; padding: 2.2rem 1.2rem 1.4rem; }
+.audio-frame .audio-mic { font-size: 3.6rem; line-height: 1; }
+.audio-frame .audio-cap { margin: .6rem 0 1rem; color: #fff; }
+.audio-frame audio { width: 100%; }
