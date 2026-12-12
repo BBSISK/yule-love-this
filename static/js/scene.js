@@ -241,7 +241,7 @@
       loadGL().then(() => {
         if (token !== glToken || !stage.isConnected || !window.YLT3D || !YLT3D.supported()) throw 0;
         wallArt.innerHTML = '';
-        gl = YLT3D.create(wallArt, { reduce: reduceMotion(), photos: (cfg.photos || []).slice(0, 3) });
+        gl = YLT3D.create(wallArt, { reduce: reduceMotion(), photos: (cfg.photos || []).slice(0, 3), name: cfg.to });
         if (state === 'open') glStart(true);
         else if (state === 'opening') glStart(false);
       }).catch(() => { /* no WebGL or script blocked: the flat picture already in place stays */ });
@@ -394,6 +394,7 @@
         if (state === 'open') { stage.classList.add('no-anim'); void stage.offsetWidth; void floor.offsetWidth; stage.classList.remove('no-anim'); }
       } else {
         patchText();
+        if (gl) gl.setName(cfg.to);
       }
       if (emojiChanged) buildFloaters();
     }

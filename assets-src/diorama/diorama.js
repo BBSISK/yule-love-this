@@ -200,18 +200,25 @@ function create(container, opts) {
   const winMat = new THREE.MeshStandardMaterial({ color: 0x3a2a10, emissive: 0xffb445, emissiveIntensity: 0, roughness: 0.6 });
   const frameMat = soft(0x3b2416, 0.8);
   const windows = [];
+  let leftWin = null, leftPane = null, leftGlow = null; const leftBars = [];
   [-1.05, 1.05].forEach((x) => {
     const w = new THREE.Group(); w.position.set(x, 1.0, 1.26);
-    w.add(new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.62, 0.05), winMat));
+    const pane = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.62, 0.05), winMat); w.add(pane);
+    if (x < 0) { leftWin = w; leftPane = pane; }
     [[0.82, 0.07, 0, 0.35], [0.82, 0.07, 0, -0.35], [0.07, 0.7, 0.4, 0], [0.07, 0.7, -0.4, 0], [0.04, 0.62, 0, 0], [0.72, 0.04, 0, 0]].forEach(([a, b, px, py]) => {
       const f = new THREE.Mesh(new THREE.BoxGeometry(a, b, 0.08), frameMat); f.position.set(px, py, 0.02); w.add(f);
+      if (x < 0 && a === 0.04 || x < 0 && b === 0.04) leftBars.push(f);
     });
     const sill = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.16), snowMat); sill.position.set(0, -0.37, 0.08); w.add(sill);
-    const gl = glowSprite(glowTex, 0xffb445, 1.9, 0); gl.position.set(0, 0, 0.12); w.add(gl); windows.push(gl);
+    const gl = glowSprite(glowTex, 0xffb445, 1.9, 0); gl.position.set(0, 0, 0.12); w.add(gl); windows.push(gl); if (x < 0) leftGlow = gl;
     cabin.add(w);
   });
-  const door = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.1, 0.07), soft(0x7a1f2b, 0.7)); door.position.set(0, 0.55, 1.27); cabin.add(door);
-  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffd36b, emissive: 0xffb445, emissiveIntensity: .7 })); knob.position.set(0.2, 0.55, 1.33); cabin.add(knob);
+  const doorPivot = new THREE.Group(); doorPivot.position.set(-0.31, 0.55, 1.27); cabin.add(doorPivot);
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.1, 0.07), soft(0x7a1f2b, 0.7)); door.position.set(0.31, 0, 0); door.castShadow = true; doorPivot.add(door);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffd36b, emissive: 0xffb445, emissiveIntensity: .7 })); knob.position.set(0.51, 0, 0.06); doorPivot.add(knob);
+  const inside = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 1.1), new THREE.MeshBasicMaterial({ color: 0xffb445 })); inside.position.set(0, 0.55, 1.262); inside.visible = false; cabin.add(inside);
+  const spill = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 3.4), new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffb445, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  spill.rotation.x = -Math.PI / 2; spill.position.set(0, 0.03, 2.9); cabin.add(spill);
   const porchLamp = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffe2a0 })); porchLamp.position.set(0.55, 1.35, 1.34); cabin.add(porchLamp);
   const pl = glowSprite(glowTex, 0xffc766, 1.1, 0); pl.position.copy(porchLamp.position); cabin.add(pl);
   // roof-edge fairy lights
@@ -287,22 +294,76 @@ function create(container, opts) {
     const hat = new THREE.Group(); hat.position.y = 2.43;
     const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.05, 16), soft(0x16161c, .5)); const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, 0.34, 16), soft(0x16161c, .5)); crown.position.y = 0.2;
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.235, 0.07, 16), soft(0xc8323f, .6)); band.position.y = 0.09; hat.add(brim, crown, band); hat.rotation.z = 0.08; snowman.add(hat);
-    [-1, 1].forEach((sg) => { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.9, 5), soft(0x5b3a26)); a.position.set(sg * 0.62, 1.62, 0); a.rotation.z = sg * -1.05; snowman.add(a); });
+    [-1, 1].forEach((sg) => { const a = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.9, 5), soft(0x5b3a26)); a.position.set(sg * 0.62, 1.62, 0); a.rotation.z = sg * -1.05; a.userData.base = a.rotation.z; a.userData.y = a.position.y; (snowman.userData.arms = snowman.userData.arms || []).push([sg, a]); snowman.add(a); });
   }
   popIn(snowman, 2.0, 0.8, 2.2);
+  cabin.userData.tap = 'door'; xtree.userData.tap = 'tree'; snowman.userData.tap = 'snowman';
+  const hot = {};
+  [['door', cabin, [0.45, 0.62, 1.5]], ['snowman', snowman, [0.1, 1.55, 0.7]], ['tree', xtree, [0.55, 1.7, 0.95]]].forEach(([k, parent, pos]) => {
+    const sp = glowSprite(glowTex, 0xfff0c0, 0.7, 0); sp.position.set(...pos); parent.add(sp); hot[k] = { sp, fade: 1 };
+  });
+
+  /* sign in the snow: the recipient's name in fairy lights */
+  const sign = new THREE.Group(); sign.position.set(1.7, 0.2, 4.25); sign.rotation.y = -0.1; base.add(sign);
+  const boardMat = new THREE.MeshStandardMaterial({ color: 0x3a2518, roughness: 0.85 });
+  const board = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.9, 0.1), boardMat); board.position.y = 0.78; board.castShadow = true; sign.add(board);
+  [-1.2, 1.2].forEach((x) => { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.8, 6), soft(0x5b3a26)); post.position.set(x, 0.4, -0.02); post.castShadow = true; sign.add(post); });
+  const bulbMats = [0, 1].map(() => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const bulbPlanes = bulbMats.map((m) => { const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.86, 0.78), m); pl.position.set(0, 0.78, 0.07); sign.add(pl); return pl; });
+  let signName = null;
+  function setName(raw) {
+    const name = String(raw || '').trim().toUpperCase().slice(0, 16);
+    if (name === signName) return; signName = name;
+    sign.visible = !!name; if (!name) return;
+    const W = 1024, H = 280, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); let fs = 260;
+    const fam = '"YLT Display", Georgia, serif';
+    g.font = `800 ${fs}px ${fam}`; while (g.measureText(name).width > W - 70 && fs > 50) { fs -= 6; g.font = `800 ${fs}px ${fam}`; }
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, W / 2, H / 2 + fs * 0.04);
+    const img = g.getImageData(0, 0, W, H).data, step = 10, cols = ['#ffd36b', '#ff6b78', '#7fe0ff', '#9dff9a'];
+    const layers = [0, 1].map(() => { const lc = document.createElement('canvas'); lc.width = W; lc.height = H; return lc.getContext('2d'); });
+    let n = 0;
+    for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) {
+      if (img[((y | 0) * W + (x | 0)) * 4 + 3] > 128) {
+        const L = layers[n++ % 2], col = cols[(n >> 1) % 4];
+        const gr = L.createRadialGradient(x, y, 0, x, y, 10); gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        L.fillStyle = gr; L.beginPath(); L.arc(x, y, 10, 0, 6.3); L.fill();
+      }
+    }
+    layers.forEach((L, i) => { if (bulbMats[i].map) bulbMats[i].map.dispose(); const t = new THREE.CanvasTexture(L.canvas); t.colorSpace = THREE.SRGBColorSpace; bulbMats[i].map = t; bulbMats[i].needsUpdate = true; });
+  }
+  popIn(sign, 2.3, 0.7, 2);
+  setName(opts.name);
+
+  /* the first photo glows in the cabin window */
+  const photoMat = new THREE.MeshBasicMaterial({ color: 0xffe2b8 });
+  let windowPhoto = false;
+  function setWindowPhoto(url) {
+    windowPhoto = !!url; leftBars.forEach((b) => { b.visible = !url; });
+    if (!url) { leftPane.material = winMat; leftWin.scale.setScalar(1); return; }
+    leftWin.scale.set(1.45, 1.45, 1); leftWin.position.y = 1.08;
+    new THREE.TextureLoader().load(url, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      const ia = t.image.width / t.image.height, pa = 0.72 / 0.62;
+      if (ia > pa) { t.repeat.x = pa / ia; t.offset.x = (1 - t.repeat.x) / 2; } else { t.repeat.y = ia / pa; t.offset.y = (1 - t.repeat.y) / 2; }
+      if (photoMat.map) photoMat.map.dispose(); photoMat.map = t; photoMat.needsUpdate = true; leftPane.material = photoMat;
+    });
+  }
 
   /* sender photos: standing polaroids */
   const photoGroup = new THREE.Group(); base.add(photoGroup);
   const loader = new THREE.TextureLoader();
-  const photoSpots = { 1: [[0.2, 3.9, -0.04]], 2: [[-1.0, 3.9, -0.1], [1.4, 3.8, 0.08]], 3: [[-1.9, 3.7, -0.14], [0.1, 3.95, 0.02], [2.1, 3.7, 0.14]] };
+  const photoSpots = { 1: [[-2.3, 3.7, 0.15]], 2: [[-2.3, 3.7, 0.15], [3.3, 3.5, -0.2]] };
   let photoUrls = [];
   function setPhotos(urls, animate) {
     const same = JSON.stringify(urls) === JSON.stringify(photoUrls);
     if (same) return; photoUrls = urls.slice(0, 3);
+    setWindowPhoto(photoUrls[0] || null);
+    const stand = photoUrls.slice(1);
     for (let i = photoGroup.children.length - 1; i >= 0; i--) { const c = photoGroup.children[i]; photoGroup.remove(c); c.traverse((o) => { if (o.material && o.material.map) o.material.map.dispose(); }); }
     for (let i = pops.length - 1; i >= 0; i--) if (pops[i].photo) pops.splice(i, 1);
-    const spots = photoSpots[photoUrls.length] || [];
-    photoUrls.forEach((u, i) => {
+    const spots = photoSpots[stand.length] || [];
+    stand.forEach((u, i) => {
       const [x, z, ry] = spots[i];
       const g = new THREE.Group(); g.position.set(x, 0.2, z); g.rotation.y = ry;
       const frame = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.6, 0.05), soft(0xfffaf0, .7)); frame.position.y = 0.95; frame.rotation.x = -0.14; frame.castShadow = true;
@@ -312,7 +373,7 @@ function create(container, opts) {
       const tape = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.14, 0.02), new THREE.MeshBasicMaterial({ color: 0xf1e3a8, transparent: true, opacity: .75 })); tape.position.set(0, 0.76, 0.04); tape.rotation.z = 0.06; frame.add(tape);
       const foot = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.05, 0.4), soft(0xe9e1cf)); foot.position.set(0, 0.14, -0.12); g.add(foot);
       g.add(frame); photoGroup.add(g);
-      const rec = { o: g, t0: animate ? 2.4 + i * 0.18 : 0, d: animate ? 0.7 : 0.001, s: 2, photo: true };
+      const rec = { o: g, t0: animate ? 2.5 + i * 0.18 : 0, d: animate ? 0.7 : 0.001, s: 2, photo: true };
       g.scale.setScalar(animate ? 0.0001 : 1); pops.push(rec);
     });
   }
@@ -327,9 +388,31 @@ function create(container, opts) {
 
   /* ----- camera, sizing, interaction ----- */
   let drag = 0, dragVel = 0, dragging = false, lastX = 0;
-  function onDown(e) { dragging = true; lastX = e.clientX; canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); }
-  function onMove(e) { if (!dragging) return; drag = clamp(drag + (e.clientX - lastX) * 0.006, -0.7, 0.7); lastX = e.clientX; }
-  function onUp() { dragging = false; }
+  let downX = 0, downY = 0, downT = 0, moved = 0;
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  let doorV = 0, doorTarget = 0, doorCloseAt = 0, waveEnd = -9, boost = 0, lastTime = 0, tapped = false;
+  function tapAt(ox, oy) {
+    const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+    ndc.set((ox / w) * 2 - 1, -(oy / h) * 2 + 1); ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(root.children, true).find((i) => i.object.visible !== false && i.object.type !== 'Points');
+    if (!hit) return;
+    let o = hit.object, kind = null; while (o && !kind) { kind = o.userData && o.userData.tap; o = o.parent; }
+    if (!kind) return;
+    const now = performance.now() / 1000; tapped = true;
+    if (kind === 'door') { doorTarget = doorTarget ? 0 : 1; doorCloseAt = now + 4.5; }
+    else if (kind === 'snowman') waveEnd = now + 2.4;
+    else if (kind === 'tree') boost = 1;
+    if (hot[kind]) hot[kind].fade = 0;
+    pulse(5200);
+  }
+  function pulse(ms) {
+    if (running) return;
+    running = true; t0 = performance.now() - 99000; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    setTimeout(() => { if (still) { running = false; cancelAnimationFrame(raf); draw(99); } }, ms);
+  }
+  function onDown(e) { dragging = true; lastX = e.clientX; downX = e.clientX; downY = e.clientY; downT = performance.now(); moved = 0; canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); }
+  function onMove(e) { if (!dragging) return; moved = Math.max(moved, Math.hypot(e.clientX - downX, e.clientY - downY)); drag = clamp(drag + (e.clientX - lastX) * 0.006, -0.7, 0.7); lastX = e.clientX; }
+  function onUp(e) { if (dragging && e && e.type === 'pointerup' && moved < 8 && performance.now() - downT < 600) tapAt(e.offsetX, e.offsetY); dragging = false; }
   canvas.style.touchAction = 'pan-y';
   canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp); canvas.addEventListener('pointercancel', onUp);
@@ -356,6 +439,20 @@ function create(container, opts) {
     bulbs.forEach((b, i) => { b.material.opacity = lit2 * (0.55 + 0.45 * Math.sin(time * 3.1 + i * 1.7)); });
     xtree.userData.lights.forEach((b, i) => { b.scale.setScalar(0.8 + 0.35 * (0.5 + 0.5 * Math.sin(time * 3.4 + i * 2.1)) * lit2); });
     snowman.rotation.z = Math.sin(time * 1.1) * 0.015;
+    const dt = Math.min(0.05, Math.max(0, time - (lastTime || time))); lastTime = time;
+    if (doorTarget && time > doorCloseAt && doorCloseAt) doorTarget = 0;
+    doorV += (doorTarget - doorV) * Math.min(1, dt * 5.5);
+    doorPivot.rotation.y = -1.9 * doorV; inside.visible = doorV > 0.03; spill.material.opacity = 0.7 * doorV; warm.intensity += 12 * doorV;
+    const wv = clamp((waveEnd - time) / 2.4);
+    snowman.position.y = 0.2 + Math.abs(Math.sin(time * 9)) * 0.16 * wv;
+    (snowman.userData.arms || []).forEach(([sg, a]) => { a.rotation.z = a.userData.base + (sg > 0 ? Math.sin(time * 13) * 0.38 * wv - 0.5 * wv : Math.sin(time * 11) * 0.12 * wv); });
+    boost = Math.max(0, boost - dt / 2.2);
+    xtree.userData.light.intensity += 26 * boost; xtree.userData.sg.scale.setScalar(1.6 + 2.4 * boost); xtree.userData.star.scale.setScalar(1 + 0.9 * boost);
+    xtree.userData.lights.forEach((b, i) => { b.scale.multiplyScalar(1 + 0.8 * boost * (0.5 + 0.5 * Math.sin(time * 18 + i))); });
+    bulbMats[0].opacity = 0.95 * clamp((t - 2.6) / 0.6) * (0.55 + 0.45 * Math.sin(time * 2.6));
+    bulbMats[1].opacity = 0.95 * clamp((t - 2.6) / 0.6) * (0.55 + 0.45 * Math.sin(time * 2.6 + Math.PI));
+    if (windowPhoto) leftGlow.material.opacity *= 0.28;
+    Object.values(hot).forEach((h) => { h.fade += ((tapped ? 0 : 1) * (t > 3.2 && t < 40 ? 1 : 0) - h.fade) * Math.min(1, dt * 2); h.sp.material.opacity = 0.85 * h.fade * (0.5 + 0.5 * Math.sin(time * 3.2)); h.sp.scale.setScalar(0.5 + 0.25 * Math.sin(time * 3.2)); });
     // chimney smoke
     puffs.forEach(({ p, ph }) => {
       const k = ((time * 0.16 + ph) % 1) * clamp((t - 1.5) / 0.8);
@@ -396,7 +493,7 @@ function create(container, opts) {
     running = true; t0 = performance.now() + (delayMs || 0); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
   return {
-    start, resize, setPhotos: (u) => setPhotos(u, started && !still),
+    start, resize, setName, setPhotos: (u) => setPhotos(u, started && !still),
     reset() { running = false; started = false; cancelAnimationFrame(raf); drag = 0; lastT = 0; draw(0); },
     pause() { running = false; cancelAnimationFrame(raf); },
     resume() { if (started && !still && !running) { running = true; t0 = performance.now() - Math.max(0, lastT) * 1000; raf = requestAnimationFrame(loop); } },
