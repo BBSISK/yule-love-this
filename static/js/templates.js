@@ -479,6 +479,12 @@
       palette: { ink: '#fff4e4', panel: 'rgba(22,11,8,.7)', accent: '#ffd570', floorA: '#4a2a17', floorB: '#7a4a2b', wrap: '#4a7bb0', ribbon: '#e8f3ff', page: '#26140d', glow: 'rgba(255,175,85,.38)' },
       props: { hero: { art: mantel, w: 28, h: 25 }, left: { art: candle, w: 9, h: 23 }, right: { art: candle, w: 9, h: 20 }, front: [], front2: [] },
     },
+    'sparkler': {
+      name: 'Sparkler Sky', emoji: '✨', sparkler: true,
+      wall: wallAurora,
+      palette: { ink: '#f4f8ff', panel: 'rgba(6,12,30,.74)', accent: '#ffd56e', floorA: '#0d1a38', floorB: '#1c2f5c', wrap: '#0b183a', ribbon: '#ffd56e', page: '#050b1f', glow: 'rgba(255,213,110,.35)' },
+      props: { hero: { art: tree, w: 24, h: 36 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine(), w: 15, h: 23 }, front: [], front2: [] },
+    },
     'cabin-3d': {
       name: '3D Cabin', emoji: '🏔️', gl: true,
       wall: wallCabin,

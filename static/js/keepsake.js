@@ -36,11 +36,14 @@
     const pal = tpl.palette;
     const bgMeta = document.querySelector('meta[name="ylt-cracker-bg"]');
     const frMeta = document.querySelector('meta[name="ylt-frost-room"]');
+    const spMeta = document.querySelector('meta[name="ylt-sparkler-sky"]');
     const wallPromise = tpl.cracker
       ? loadImg((bgMeta && bgMeta.content) || '/static/img/cracker-bg.jpg')
       : tpl.frost
         ? loadImg((frMeta && frMeta.content) || '/static/img/frost-room.jpg')
-        : svgImg(tpl.wall());
+        : tpl.sparkler
+          ? loadImg((spMeta && spMeta.content) || '/static/img/sparkler-sky.jpg')
+          : svgImg(tpl.wall());
     const [scene, ...photos] = await Promise.all([wallPromise, ...data.photos.slice(0, 3).map(loadImg)]);
     const pics = photos.filter(Boolean);
 
