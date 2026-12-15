@@ -475,18 +475,18 @@
     function replay() {
       if (tpl().cracker) {
         reset();
-        if (opts.preview) later(() => { if (cr) cr.open(false); }, 450);
+        if (opts.preview && cr) cr.previewReveal(950);
         return;
       }
       if (tpl().frost) {
         reset();
-        if (opts.preview) later(() => { if (fr) fr.open(false); }, 550);
+        if (opts.preview && fr) fr.previewReveal(950);
         return;
       }
       reset();
       stage.classList.add('is-replaying');
       void stage.offsetWidth;
-      later(() => { stage.classList.remove('is-replaying'); open(); }, 450);
+      later(() => { stage.classList.remove('is-replaying'); open(); }, 900);
     }
 
     function update(next) {
@@ -500,7 +500,17 @@
       } else if (tpl().frost && !tplChanged) {
         patchText();
         if (fr) fr.update(cfg);
-      } else if (tplChanged || photosChanged) {
+      } else if (tplChanged) {
+        timers.forEach(clearTimeout); timers = [];
+        buildScene();
+        if (opts.preview && !tpl().cracker && !tpl().frost) {
+          stage.classList.remove('is-lifting', 'is-open', 'is-settled');
+          state = 'closed';
+          later(() => { if (stage.isConnected) open(); }, 950);
+        } else if (state === 'open') {
+          stage.classList.add('no-anim'); void stage.offsetWidth; void floor.offsetWidth; stage.classList.remove('no-anim');
+        }
+      } else if (photosChanged) {
         buildScene();
         if (state === 'open') { stage.classList.add('no-anim'); void stage.offsetWidth; void floor.offsetWidth; stage.classList.remove('no-anim'); }
       } else {
@@ -532,7 +542,7 @@
 
     buildScene();
     buildFloaters();
-    if (opts.preview) { settleOpen(true); }
+    if (opts.preview && !tpl().cracker && !tpl().frost) { settleOpen(true); }
 
     return { open, replay, update, destroy, get state() { return state; }, el: stage };
   }

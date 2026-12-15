@@ -283,7 +283,7 @@
     const fctx = frostLayer.getContext('2d');
 
     let W = 380, H = 448, DPR = 2;
-    let raf = 0, alive = true, pointerDown = false, openedNotified = false;
+    let raf = 0, alive = true, pointerDown = false, openedNotified = false, previewTimer = 0;
     let photoImgs = [];
     let st = null;
 
@@ -351,6 +351,7 @@
     }
 
     function resetState(startOpen) {
+      clearTimeout(previewTimer);
       openedNotified = false;
       st = {
         gridW: 20, gridH: 24,
@@ -358,6 +359,7 @@
         clearedRatio: startOpen ? 1 : 0,
         melted: !!startOpen,
         meltAlpha: startOpen ? 0.12 : 1,
+        autoWipeStart: 0,
         ambienceStarted: false,
         droplets: [],
         zoomPhoto: -1,
@@ -375,6 +377,15 @@
       };
       buildFrostLayer();
       meltBtn.hidden = !!(opts.preview || startOpen);
+    }
+
+    function schedulePreviewReveal(delayMs) {
+      clearTimeout(previewTimer);
+      if (opts.reduce) { triggerFullMelt(true); return; }
+      previewTimer = setTimeout(() => {
+        if (!alive || !st || st.melted) return;
+        st.autoWipeStart = performance.now();
+      }, delayMs == null ? 1150 : delayMs);
     }
 
     function triggerFullMelt(instant) {
@@ -586,12 +597,20 @@
       g.restore();
 
       /* --- 2. ORIGINAL CRISP FROST LAYER + DROPLETS + OUTSIDE SNOW --- */
+      if (st.autoWipeStart && !st.melted) {
+        const aw = (now - st.autoWipeStart) / 1400;
+        const wx = W * (0.5 + Math.sin(aw * Math.PI * 2.5) * 0.3);
+        const wy = H * (0.28 + aw * 0.44);
+        wipe(wx, wy);
+        if (aw >= 1) { st.autoWipeStart = 0; triggerFullMelt(false); }
+      }
+
       fg.clearRect(0, 0, fgCanvas.width, fgCanvas.height);
       fg.save();
       fg.scale(DPR, DPR);
 
       if (st.melted && st.meltAlpha > 0.12) {
-        st.meltAlpha = Math.max(0.12, st.meltAlpha - 0.022);
+        st.meltAlpha = Math.max(0.12, st.meltAlpha - 0.009);
       }
 
       if (st.meltAlpha > 0.01) {
@@ -711,12 +730,14 @@
     ro.observe(root);
 
     syncPhotos(cfg.photos);
-    resetState(!!opts.preview);
+    resetState(false);
     resize();
+    if (opts.preview) schedulePreviewReveal(1150);
     raf = requestAnimationFrame(drawScene);
 
     return {
       open: (instant) => triggerFullMelt(!!instant),
+      previewReveal: (delayMs) => { SFX.stopAll(); resetState(false); schedulePreviewReveal(delayMs); },
       reset: () => { SFX.stopAll(); resetState(false); },
       update: (next) => {
         cfg = Object.assign({}, cfg, next);
@@ -724,6 +745,7 @@
       },
       dispose: () => {
         alive = false;
+        clearTimeout(previewTimer);
         cancelAnimationFrame(raf);
         SFX.stopAll();
         ro.disconnect();

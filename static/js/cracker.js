@@ -295,7 +295,7 @@
 
     const ctx = canvas.getContext('2d');
     let W = 380, H = 450, DPR = 2;
-    let raf = 0, alive = true, openedNotified = false, openTimer = 0;
+    let raf = 0, alive = true, openedNotified = false, openTimer = 0, previewTimer = 0;
     let jokeIdx = Math.floor(Math.random() * JOKES.length);
     let photoImgs = []; // { src, img, ready }
     let pointer = { down: false, x: 0, y: 0, startX: 0, startY: 0, normX: 0.5 };
@@ -316,11 +316,13 @@
 
     function resetState(startOpen) {
       clearTimeout(openTimer);
+      clearTimeout(previewTimer);
       openedNotified = false;
       jokeDlg.hidden = true;
       st = {
         phase: startOpen ? 'popped' : 'idle',
         pull: 0, pullVel: 0,
+        autoPullStart: 0,
         popTime: startOpen ? performance.now() - 8000 : 0,
         flash: 0, shake: 0,
         halves: null,
@@ -342,6 +344,16 @@
         actionBtn.hidden = false;
         actionBtn.textContent = startOpen ? '🎭 Unfold cracker joke' : '🧨 Tap to snap';
       }
+    }
+
+    function schedulePreviewReveal(delayMs) {
+      clearTimeout(previewTimer);
+      if (opts.reduce) { snap(true); return; }
+      previewTimer = setTimeout(() => {
+        if (!alive || !st || st.phase === 'popped') return;
+        st.phase = 'autopull';
+        st.autoPullStart = performance.now();
+      }, delayMs == null ? 1100 : delayMs);
     }
 
     function snap(instant) {
@@ -374,10 +386,10 @@
       const seamX = cx0 + cosA * seamOff;
       const seamY = cy0 + sinA * seamOff;
 
-      // Slowed-down cinematic split so the torn real halves savour the separation!
+      // Slow, dramatic cinematic split so you savour the torn real halves separating!
       st.halves = [
-        { side: -1, x: seamX - cosA * 6, y: seamY - sinA * 6, vx: -cosA * 2.5, vy: -sinA * 2.5 - 1.35, rot: SLANT - 0.04, vrot: -0.028, alpha: 1, drawW, drawH },
-        { side: 1, x: seamX + cosA * 6, y: seamY + sinA * 6, vx: cosA * 3.4, vy: sinA * 3.4 - 1.65, rot: SLANT + 0.05, vrot: 0.044, alpha: 1, drawW, drawH },
+        { side: -1, x: seamX - cosA * 6, y: seamY - sinA * 6, vx: -cosA * 1.9, vy: -sinA * 1.9 - 1.05, rot: SLANT - 0.04, vrot: -0.02, alpha: 1, drawW, drawH },
+        { side: 1, x: seamX + cosA * 6, y: seamY + sinA * 6, vx: cosA * 2.6, vy: sinA * 2.6 - 1.25, rot: SLANT + 0.05, vrot: 0.032, alpha: 1, drawW, drawH },
       ];
 
       // Gentle puff of gunpowder smoke drifting slowly upward from the torn pinch
@@ -385,11 +397,11 @@
         st.smoke.push({
           x: seamX + (Math.random() - 0.5) * 20,
           y: seamY + (Math.random() - 0.5) * 14,
-          vx: (Math.random() - 0.5) * 0.75,
-          vy: -0.45 - Math.random() * 0.85,
+          vx: (Math.random() - 0.5) * 0.55,
+          vy: -0.35 - Math.random() * 0.65,
           r: 10 + Math.random() * 16,
-          grow: 0.32 + Math.random() * 0.38,
-          alpha: 0.38 + Math.random() * 0.22,
+          grow: 0.25 + Math.random() * 0.32,
+          alpha: 0.4 + Math.random() * 0.22,
         });
       }
 
@@ -397,19 +409,19 @@
       const cols = ['#ffd36b', '#fff3c4', '#c81d2c', '#1c7c4a', '#ffffff', '#e6b136', '#ff8fa3'];
       for (let i = 0; i < 165; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = 1.8 + Math.random() * 8.6;
+        const spd = 1.4 + Math.random() * 6.8;
         st.confetti.push({
           x: seamX + (Math.random() - 0.5) * 18,
           y: seamY + (Math.random() - 0.5) * 12,
           vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 3.6,
+          vy: Math.sin(ang) * spd - 3.0,
           w: 4.5 + Math.random() * 7.5,
           h: 3.5 + Math.random() * 5.5,
           col: cols[i % cols.length],
           rot: Math.random() * 6.28,
-          vrot: (Math.random() - 0.5) * 0.22,
+          vrot: (Math.random() - 0.5) * 0.16,
           tilt: Math.random() * 6.28,
-          vtilt: 0.1 + Math.random() * 0.15,
+          vtilt: 0.08 + Math.random() * 0.12,
           shape: i % 6 === 0 ? 'star' : i % 9 === 0 ? 'ribbon' : 'foil',
           life: 1,
         });
@@ -426,7 +438,7 @@
           openedNotified = true;
           if (opts.onOpen) opts.onOpen();
         }
-      }, 1350);
+      }, 1900);
     }
 
     function drawRealHalf(g, side, x, y, drawW, drawH, rot, torn) {
@@ -561,7 +573,11 @@
 
       if (st.phase !== 'popped') {
         /* ---- INTACT SLANTED CRACKER + ELASTIC PULL ---- */
-        if (!pointer.down && st.pull > 0) {
+        if (st.phase === 'autopull') {
+          const ap = Math.min(1, (now - st.autoPullStart) / 850);
+          st.pull = ap * ap * 0.74;
+          if (ap >= 1) { snap(false); }
+        } else if (!pointer.down && st.pull > 0) {
           st.pullVel += -st.pull * 0.22;
           st.pullVel *= 0.76;
           st.pull = Math.max(0, st.pull + st.pullVel);
@@ -671,8 +687,8 @@
         const cardH = hasPhotos ? Math.min(H * 0.47, 250) : Math.min(H * 0.62, 310);
         const cardY = hasPhotos ? Math.max(22, H * 0.065) : (H - cardH) * 0.46;
 
-        // 1. Luxury embossed cream-and-gold card (begins emerging at 0.42s so you enjoy the split!)
-        const cardT = easeOutBack((elapsed - 0.42) / 0.72);
+        // 1. Luxury embossed cream-and-gold card (begins emerging at 0.85s so you enjoy the slow split!)
+        const cardT = easeOutBack((elapsed - 0.85) / 0.95);
         if (cardT > 0.01) {
           g.save();
           g.translate(W * 0.5, cardY + cardH / 2);
@@ -737,7 +753,7 @@
         st.photoRects = [];
         let crownTarget = { x: W * 0.5 - cardW * 0.42, y: cardY + 2, rot: -0.26, scale: Math.min(1, W / 380) * 0.95 };
         if (hasPhotos) {
-          const photoT = easeOutBack((elapsed - 0.68) / 0.72);
+          const photoT = easeOutBack((elapsed - 1.25) / 0.95);
           if (photoT > 0.01) {
             const n = photoImgs.length;
             const py = cardY + cardH + Math.max(66, (H - (cardY + cardH)) * 0.43);
@@ -791,7 +807,7 @@
 
         // 3. Crinkled metallic gold paper crown fluttering gracefully down!
         if (st.zoomPhoto < 0) {
-          const cp = Math.max(0, Math.min(1, (elapsed - 0.85) / 1.25));
+          const cp = Math.max(0, Math.min(1, (elapsed - 1.45) / 1.65));
           if (cp > 0) {
             const ease = 1 - Math.pow(1 - cp, 3);
             const cx = crownTarget.x + Math.sin(cp * Math.PI * 3) * (1 - ease) * 38;
@@ -801,16 +817,16 @@
           }
         }
 
-        // 4. Slowed-down flying torn cracker halves (linger smoothly for ~1.8s so you savour the split!)
+        // 4. Slowed-down flying torn cracker halves (linger smoothly for ~2.5s so you savour the split!)
         if (st.halves) {
           st.halves.forEach((h) => {
             if (h.alpha <= 0.01) return;
             h.x += h.vx;
             h.y += h.vy;
-            h.vx *= 0.992;
-            h.vy += 0.095;
+            h.vx *= 0.99;
+            h.vy += 0.065;
             h.rot += h.vrot;
-            if (elapsed > 0.85) h.alpha = Math.max(0, h.alpha - 0.014);
+            if (elapsed > 1.25) h.alpha = Math.max(0, h.alpha - 0.011);
             g.save();
             g.globalAlpha = h.alpha;
             drawRealHalf(g, h.side, h.x, h.y, h.drawW, h.drawH, h.rot, true);
@@ -824,7 +840,7 @@
         sm.x += sm.vx + Math.sin(now * 0.0028 + sm.r) * 0.22;
         sm.y += sm.vy;
         sm.r += sm.grow;
-        sm.alpha *= 0.978;
+        sm.alpha *= 0.982;
         if (sm.alpha < 0.01) return;
         const sg = g.createRadialGradient(sm.x, sm.y, 1, sm.x, sm.y, sm.r);
         sg.addColorStop(0, `rgba(242, 240, 236, ${sm.alpha})`);
@@ -836,9 +852,9 @@
 
       st.confetti.forEach((c) => {
         c.x += c.vx; c.y += c.vy;
-        c.vx *= 0.98; c.vy = c.vy * 0.98 + 0.105;
+        c.vx *= 0.978; c.vy = c.vy * 0.978 + 0.075;
         c.rot += c.vrot; c.tilt += c.vtilt;
-        c.life = c.y > H + 20 ? 0 : Math.max(0, c.life - 0.0032);
+        c.life = c.y > H + 20 ? 0 : Math.max(0, c.life - 0.0024);
         if (c.life <= 0) return;
         g.save(); g.globalAlpha = Math.min(1, c.life * 2);
         g.translate(c.x, c.y); g.rotate(c.rot); g.scale(1, Math.cos(c.tilt));
@@ -963,12 +979,14 @@
     ro.observe(root);
 
     syncPhotos(cfg.photos);
-    resetState(!!opts.preview);
+    resetState(false);
     resize();
+    if (opts.preview) schedulePreviewReveal(1100);
     raf = requestAnimationFrame(drawScene);
 
     return {
       open: (instant) => snap(!!instant),
+      previewReveal: (delayMs) => { SFX.stopAll(); resetState(false); schedulePreviewReveal(delayMs); },
       reset: () => { SFX.stopAll(); resetState(false); },
       update: (next) => {
         cfg = Object.assign({}, cfg, next);
@@ -977,6 +995,7 @@
       dispose: () => {
         alive = false;
         clearTimeout(openTimer);
+        clearTimeout(previewTimer);
         cancelAnimationFrame(raf);
         SFX.stopAll();
         ro.disconnect();
