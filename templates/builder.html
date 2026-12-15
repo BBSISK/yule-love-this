@@ -111,7 +111,10 @@
           <button class="btn btn-ghost" type="button" id="native-share" hidden>Share another way…</button>
           <a class="btn btn-ghost" id="view-btn" href="#" target="_blank" rel="noopener">Preview as recipient</a>
           <a class="btn btn-ghost" href="{{ url_for('cards.my_cards') }}">My cards</a>
-          <p class="small muted" style="margin-top:.8rem"><button class="chip" type="button" id="another">Make another card</button></p>
+          <div style="margin-top:.9rem;display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem">
+            <button class="chip" type="button" id="reuse-card">✨ Reuse this card for someone else</button>
+            <button class="chip" type="button" id="another">Start fresh</button>
+          </div>
         </div>
       </section>
     </form>

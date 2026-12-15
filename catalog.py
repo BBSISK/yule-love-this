@@ -2,6 +2,11 @@
 only the ids and the starter wording are shared here."""
 
 TEMPLATES = {
+    "candle": {
+        "name": "Christmas Candle",
+        "headline": "Merry Christmas!",
+        "message": "Light the candle for a warm festive glow! Wishing you a peaceful, magical Christmas filled with love and laughter.",
+    },
     "cracker": {
         "name": "Christmas Cracker",
         "headline": "Merry Christmas!",
@@ -11,11 +16,6 @@ TEMPLATES = {
         "name": "Frosty Window",
         "headline": "Merry Christmas!",
         "message": "Rub the frosty glass to peek inside! Sending you a warm fire, a cosy mug of cocoa and all the Christmas cheer.",
-    },
-    "candle": {
-        "name": "Christmas Candle",
-        "headline": "Merry Christmas!",
-        "message": "Light the candle for a warm festive glow! Wishing you a peaceful, magical Christmas filled with love and laughter.",
     },
     "sparkler": {
         "name": "Sparkler Sky",

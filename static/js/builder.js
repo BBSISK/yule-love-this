@@ -18,6 +18,23 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const status = (msg, isErr) => { const s = $('#status'); s.textContent = msg || ''; s.className = 'status' + (isErr ? ' error' : ''); };
 
+  let lastSent = null; // { id, url, share_text }
+  function reopenForEdit(opts) {
+    if ($('#send-area').hidden) {
+      $('#send-area').hidden = false;
+      $('#sent-area').hidden = true;
+      $('#create').disabled = false;
+      $('#remind-box').hidden = !$('#opens-on').value;
+      status('Repurposing your card — your previous link still works as sent.');
+    }
+    if (opts && opts.focusTo) {
+      const toEl = $('#to');
+      toEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toEl.focus();
+      toEl.select();
+    }
+  }
+
   /* ---- live preview ---- */
   const cfg = () => ({
     template: state.template, headline: state.headline, to: state.to, from: state.from,
@@ -58,6 +75,7 @@
       if (!touched.headline || state.headline === prev.headline) { state.headline = next.headline; $('#headline').value = state.headline; touched.headline = false; syncChips(); }
       if (!touched.message || state.message === prev.message) { state.message = next.message; $('#message').value = state.message; touched.message = false; counter(); }
       state.template = id;
+      reopenForEdit();
       refresh();
     });
     tiles.append(label);
@@ -67,23 +85,23 @@
   const chips = $('#headline-chips');
   data.headlines.forEach((h) => {
     const b = el('button', 'chip', h); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', () => { state.headline = h; touched.headline = true; $('#headline').value = h; syncChips(); refresh(); });
+    b.addEventListener('click', () => { state.headline = h; touched.headline = true; $('#headline').value = h; syncChips(); reopenForEdit(); refresh(); });
     chips.append(b);
   });
   function syncChips() { chips.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', b.textContent === state.headline ? 'true' : 'false')); }
   $('#headline').value = state.headline; $('#to').value = state.to; $('#from').value = state.from; $('#message').value = state.message;
   syncChips();
 
-  const bind = (sel, key, onTouch) => $(sel).addEventListener('input', (e) => { state[key] = e.target.value; if (onTouch) touched[key] = true; if (key === 'headline') syncChips(); if (key === 'message') counter(); refresh(); });
+  const bind = (sel, key, onTouch) => $(sel).addEventListener('input', (e) => { state[key] = e.target.value; if (onTouch) touched[key] = true; if (key === 'headline') syncChips(); if (key === 'message') counter(); reopenForEdit(); refresh(); });
   bind('#headline', 'headline', true); bind('#to', 'to'); bind('#from', 'from'); bind('#message', 'message', true);
   function counter() { $('#count').textContent = state.message.length; }
   counter();
   state.letter = '';
-  $('#letter').addEventListener('input', (e) => { state.letter = e.target.value; $('#letter-count').textContent = state.letter.length; });
+  $('#letter').addEventListener('input', (e) => { state.letter = e.target.value; $('#letter-count').textContent = state.letter.length; reopenForEdit(); });
   $('#suggest').addEventListener('click', () => {
     suggestIdx = (suggestIdx + 1) % data.suggestions.length;
     state.message = data.suggestions[suggestIdx]; touched.message = true;
-    $('#message').value = state.message; counter(); refresh();
+    $('#message').value = state.message; counter(); reopenForEdit(); refresh();
   });
 
   /* ---- 3. photos ---- */
@@ -105,7 +123,8 @@
     const files = Array.from(fileInput.files).slice(0, L.photos - state.photos.length);
     fileInput.value = '';
     for (const f of files) {
-      const p = { tmp: URL.createObjectURL(f), id: null, busy: true };
+      reopenForEdit();
+      const p = { tmp: URL.createObjectURL(f), id: null, busy: true, fromCardId: null };
       state.photos.push(p); renderPhotos(); refresh();
       try {
         const fd = new FormData(); fd.append('file', f);
@@ -122,9 +141,10 @@
     }
   });
   async function removePhoto(p) {
+    reopenForEdit();
     state.photos = state.photos.filter((x) => x !== p);
     renderPhotos(); refresh();
-    if (p.id) fetch('/api/photos/' + p.id, { method: 'DELETE', headers: { 'X-CSRFToken': YLT.csrf() }, credentials: 'same-origin' }).catch(() => {});
+    if (p.id && !p.fromCardId) fetch('/api/photos/' + p.id, { method: 'DELETE', headers: { 'X-CSRFToken': YLT.csrf() }, credentials: 'same-origin' }).catch(() => {});
   }
   renderPhotos();
 
@@ -138,7 +158,8 @@
   vAdd.addEventListener('click', () => vFile.click());
 
   function showReady(body) {
-    state.video = { id: body.id, busy: false, kind: body.kind || 'video' };
+    reopenForEdit();
+    state.video = { id: body.id, busy: false, kind: body.kind || 'video', fromCardId: null };
     const audio = state.video.kind === 'audio';
     vPrev.hidden = audio; aPrev.hidden = !audio;
     (audio ? aPrev : vPrev).src = audio ? body.url : body.url + '#t=0.1';  // #t shows a still frame as the poster
@@ -252,10 +273,11 @@
   window.addEventListener('pagehide', () => { if (rec) endStream(); });
 
   $('#remove-video').addEventListener('click', () => {
+    reopenForEdit();
     const v = state.video; state.video = null;
     vPrev.removeAttribute('src'); vPrev.load(); aPrev.removeAttribute('src'); aPrev.load();
     vReady.hidden = true; actions.hidden = false;
-    if (v && v.id) fetch('/api/videos/' + v.id, { method: 'DELETE', headers: { 'X-CSRFToken': YLT.csrf() }, credentials: 'same-origin' }).catch(() => {});
+    if (v && v.id && !v.fromCardId) fetch('/api/videos/' + v.id, { method: 'DELETE', headers: { 'X-CSRFToken': YLT.csrf() }, credentials: 'same-origin' }).catch(() => {});
   });
 
   /* ---- 4. emoji ---- */
@@ -269,6 +291,7 @@
       else { status('You can pick up to ' + L.emoji + ' emoji.', true); return; }
       status('');
       grid.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', state.emoji.includes(x.textContent) ? 'true' : 'false'));
+      reopenForEdit();
       refresh();
     });
     grid.append(b);
@@ -288,6 +311,41 @@
   if (data.limits.whatsapp) $('#wa-num-wrap').hidden = false;
   opensOn.addEventListener('input', () => { remindBox.hidden = !opensOn.value; });
   /* ---- create + send ---- */
+  async function cloneReusedMediaIfNeeded() {
+    const byCard = new Map();
+    state.photos.forEach((p) => {
+      if (p.id && p.fromCardId) {
+        if (!byCard.has(p.fromCardId)) byCard.set(p.fromCardId, { photos: [], video: null });
+        byCard.get(p.fromCardId).photos.push(p);
+      }
+    });
+    if (state.video && state.video.id && state.video.fromCardId) {
+      const cid = state.video.fromCardId;
+      if (!byCard.has(cid)) byCard.set(cid, { photos: [], video: null });
+      byCard.get(cid).video = state.video;
+    }
+    for (const [cardId, group] of byCard.entries()) {
+      const res = await fetch('/api/cards/' + cardId + '/clone-media', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
+        body: JSON.stringify({
+          photos: group.photos.map((p) => p.id),
+          video: group.video ? group.video.id : null,
+        }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || 'Could not copy your photos/video for the next card. Please add them again.');
+      const pMap = body.photos || {};
+      group.photos.forEach((p) => {
+        if (pMap[String(p.id)]) { p.id = pMap[String(p.id)]; p.fromCardId = null; }
+      });
+      if (group.video && body.video) {
+        group.video.id = body.video;
+        group.video.fromCardId = null;
+      }
+    }
+  }
+
   $('#card-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (data.atCardLimit) { status('You have the maximum number of active cards. Delete one from My cards first.', true); return; }
@@ -297,6 +355,7 @@
     if (state.photos.some((p) => p.busy)) { status('Hang on, your photos are still uploading…', true); return; }
     const btn = $('#create'); btn.disabled = true; status('Wrapping it up…');
     try {
+      await cloneReusedMediaIfNeeded();
       const res = await fetch('/api/cards', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
@@ -310,19 +369,27 @@
     }
   });
 
+  if (navigator.share) {
+    const ns = $('#native-share'); ns.hidden = false;
+    ns.addEventListener('click', () => { if (lastSent) navigator.share({ text: lastSent.share_text }).catch(() => {}); });
+  }
+  $('#copy-btn').addEventListener('click', async () => {
+    if (!lastSent) return;
+    try { await navigator.clipboard.writeText(lastSent.url); } catch (e) { $('#share-link').select(); document.execCommand('copy'); }
+    $('#copy-btn').textContent = 'Copied ✓'; setTimeout(() => ($('#copy-btn').textContent = 'Copy'), 1600);
+  });
+  $('#reuse-card').addEventListener('click', () => reopenForEdit({ focusTo: true }));
+
   function showSent(c) {
+    lastSent = c;
+    state.photos.forEach((p) => { if (p.id) p.fromCardId = c.id; });
+    if (state.video && state.video.id) state.video.fromCardId = c.id;
+    $('#create').disabled = false;
+    status('');
     $('#send-area').hidden = true; $('#sent-area').hidden = false;
     $('#wa-btn').href = 'https://wa.me/?text=' + encodeURIComponent(c.share_text);
     $('#share-link').value = c.url;
     $('#view-btn').href = c.url;
-    if (navigator.share) {
-      const ns = $('#native-share'); ns.hidden = false;
-      ns.addEventListener('click', () => navigator.share({ text: c.share_text }).catch(() => {}));
-    }
-    $('#copy-btn').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(c.url); } catch (e) { $('#share-link').select(); document.execCommand('copy'); }
-      $('#copy-btn').textContent = 'Copied ✓'; setTimeout(() => ($('#copy-btn').textContent = 'Copy'), 1600);
-    });
     $('#sent-area').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   $('#another').addEventListener('click', () => location.reload());

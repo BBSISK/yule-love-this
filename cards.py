@@ -362,6 +362,90 @@ def create_card():
     return jsonify(card_payload(card)), 201
 
 
+@bp.post("/api/cards/<int:card_id>/clone-media")
+@login_required
+@limiter.limit("30 per hour")
+def clone_card_media(card_id):
+    """Duplicate a sent card's photos/video into fresh pending uploads so the sender can
+    repurpose the card for another recipient without sharing storage keys between cards."""
+    cfg = current_app.config
+    card = db.session.get(Card, card_id)
+    if not card or card.user_id != current_user.id or card.is_expired:
+        abort(404)
+
+    body = request.get_json(silent=True) or {}
+    req_photos = body.get("photos")
+    want_video = body.get("video")
+
+    owned_photos = {p.id: p for p in card.photos}
+    if req_photos is None:
+        to_clone_photos = list(card.photos)
+    else:
+        if not isinstance(req_photos, list) or len(req_photos) > cfg["MAX_PHOTOS_PER_CARD"]:
+            return jsonify(error=f"You can add up to {cfg['MAX_PHOTOS_PER_CARD']} photos."), 400
+        to_clone_photos = []
+        for pid in req_photos:
+            p = owned_photos.get(pid) if isinstance(pid, int) else None
+            if not p or p in to_clone_photos:
+                return jsonify(error="One of the photos is no longer available. Please add it again."), 400
+            to_clone_photos.append(p)
+
+    pending = Photo.query.filter_by(user_id=current_user.id, card_id=None).count()
+    if pending + len(to_clone_photos) > cfg["MAX_PENDING_UPLOADS_PER_USER"]:
+        return jsonify(error="Too many photos waiting. Create your card or remove a few."), 429
+
+    photo_map = {}
+    created_keys = []
+    try:
+        for p in to_clone_photos:
+            raw = storage().get(p.storage_key)
+            if raw is None:
+                raise FileNotFoundError(p.storage_key)
+            new_key = f"cards/{secrets.token_hex(16)}.jpg"
+            storage().put(new_key, raw, content_type="image/jpeg")
+            created_keys.append(new_key)
+            np = Photo(user_id=current_user.id, storage_key=new_key)
+            db.session.add(np)
+            db.session.flush()
+            photo_map[str(p.id)] = np.id
+
+        new_video_id = None
+        if want_video not in (None, "") and card.video and want_video == card.video.id:
+            v = card.video
+            raw_v = storage().get(v.storage_key)
+            if raw_v is None:
+                raise FileNotFoundError(v.storage_key)
+            old_pending_v = Video.query.filter_by(user_id=current_user.id, card_id=None).all()
+            _delete_photo_objects(old_pending_v)
+            new_vkey = f"cards/{secrets.token_hex(16)}.mp4"
+            storage().put(new_vkey, raw_v, content_type="audio/mp4" if v.kind == "audio" else "video/mp4")
+            created_keys.append(new_vkey)
+            nv = Video(user_id=current_user.id, storage_key=new_vkey, size=v.size, duration=v.duration, kind=v.kind)
+            db.session.add(nv)
+            db.session.flush()
+            new_video_id = nv.id
+
+        db.session.commit()
+    except FileNotFoundError:
+        db.session.rollback()
+        for k in created_keys:
+            try:
+                storage().delete(k)
+            except Exception:
+                pass
+        return jsonify(error="Some media from your previous card is no longer available. Please add it again."), 400
+    except Exception:
+        db.session.rollback()
+        for k in created_keys:
+            try:
+                storage().delete(k)
+            except Exception:
+                pass
+        raise
+
+    return jsonify(photos=photo_map, video=new_video_id)
+
+
 def card_payload(card):
     url = f"{current_app.config['BASE_URL']}/c/{card.token}"
     when = f" It unlocks on {_nice_date(card.opens_at)}." if card.opens_at and card.is_locked else ""

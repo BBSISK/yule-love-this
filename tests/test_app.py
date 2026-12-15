@@ -576,7 +576,7 @@ def test_cracker_design_is_offered_assets_served_and_cta_wording(app, client):
 def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     import catalog
     order = list(catalog.TEMPLATES.keys())
-    assert order[:5] == ["cracker", "frost", "candle", "sparkler", "cabin-3d"]
+    assert order[:5] == ["candle", "cracker", "frost", "sparkler", "cabin-3d"]
 
     home = client.get("/")
     assert home.status_code == 200
@@ -621,3 +621,39 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert client.get("/static/img/you-got-this-sky.jpg").status_code == 200
     assert client.get("/static/img/you-got-this-storm.jpg").status_code == 200
     assert client.get("/static/img/og-you-got-this.jpg").status_code == 200
+
+
+def test_clone_media_allows_repurposing_card_for_second_recipient(app, client, tmp_path):
+    login(client, "sender@example.com")
+    pid = upload(client).get_json()["id"]
+    vid = _post_recording(client, _clip(tmp_path, "audio", "webm"), "audio").get_json()["id"]
+    r1 = make_card(client, to="Party A", photos=[pid], video=vid, opens_on=_future(4))
+    assert r1.status_code == 201
+    c1 = r1.get_json()
+    t1 = c1["url"].rsplit("/", 1)[1]
+
+    # Another user cannot clone someone else's card media
+    other = app.test_client()
+    login(other, "other@example.com")
+    assert other.post(f"/api/cards/{c1['id']}/clone-media", json={"photos": [pid], "video": vid}).status_code == 404
+
+    # Sender clones Card A's media for Party B and creates an independent card
+    cl = client.post(f"/api/cards/{c1['id']}/clone-media", json={"photos": [pid], "video": vid})
+    assert cl.status_code == 200
+    cloned = cl.get_json()
+    new_pid = cloned["photos"][str(pid)]
+    new_vid = cloned["video"]
+    assert new_pid != pid and new_vid != vid
+
+    r2 = make_card(client, to="Party B", photos=[new_pid], video=new_vid, opens_on=_future(5))
+    assert r2.status_code == 201
+    t2 = r2.get_json()["url"].rsplit("/", 1)[1]
+    assert t2 != t1
+
+    # Deleting Card A leaves Card B's photo and voice note completely intact
+    with app.app_context():
+        import cards as cardsmod
+        card1 = Card.query.filter_by(token=t1).one()
+        assert cardsmod.delete_card(card1)
+    assert client.get(f"/c/{t2}/photo/0").status_code == 200
+    assert client.get(f"/c/{t2}/video").status_code == 200
