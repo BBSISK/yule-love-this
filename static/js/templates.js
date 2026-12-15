@@ -467,6 +467,12 @@
 
   /* ---------- the designs ---------- */
   YLT.templates = {
+    'cracker': {
+      name: 'Christmas Cracker', emoji: '🧨', cracker: true,
+      wall: wallCabin,
+      palette: { ink: '#f4f8ff', panel: 'rgba(12,26,56,.62)', accent: '#ffd36b', floorA: '#dce8f6', floorB: '#ffffff', wrap: '#9e1b26', ribbon: '#f4d27a', page: '#142a52', glow: 'rgba(255,220,140,.32)' },
+      props: { hero: { art: gifts, w: 22, h: 18 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
+    },
     'cabin-3d': {
       name: '3D Cabin', emoji: '🏔️', gl: true,
       wall: wallCabin,

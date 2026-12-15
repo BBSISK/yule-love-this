@@ -2,6 +2,11 @@
 only the ids and the starter wording are shared here."""
 
 TEMPLATES = {
+    "cracker": {
+        "name": "Christmas Cracker",
+        "headline": "Merry Christmas!",
+        "message": "Pull the cracker for a festive surprise! Wishing you a crackling, joyful Christmas full of laughter and warm company.",
+    },
     "cabin-3d": {
         "name": "3D Cabin",
         "headline": "Merry Christmas!",

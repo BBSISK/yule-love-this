@@ -188,9 +188,10 @@
       e.stopPropagation();
       music.setMuted(!music.isMuted());
       paintSound();
-      if (!music.isMuted() && state === 'open') music.play(0.1);
+      if (!music.isMuted() && state === 'open' && !tpl().cracker) music.play(0.1);
     });
-    stage.append(persp, fx);
+    const crackerHost = el('div', 'ylt-cracker-host');
+    stage.append(persp, crackerHost, fx);
     if (!opts.preview && music.supported()) stage.append(sound);
     host.append(stage);
 
@@ -226,11 +227,45 @@
       if (window.YLT3D) return Promise.resolve();
       if (!glLoader) {
         glLoader = window.__yltGL = new Promise((ok, no) => {
+          const m = document.querySelector('meta[name="ylt-gl-src"]');
           const s = document.createElement('script');
-          s.src = (YLT.glSrc || '/static/js/diorama.js'); s.onload = ok; s.onerror = no; document.head.append(s);
+          s.src = (m && m.content) || YLT.glSrc || '/static/js/diorama.js'; s.onload = ok; s.onerror = no; document.head.append(s);
         });
       }
       return glLoader;
+    }
+
+    /* ----- interactive pull-apart Christmas Cracker (designs flagged cracker:true) ----- */
+    let cr = null, crToken = 0;
+    function disposeCracker() { crToken++; if (cr) { cr.dispose(); cr = null; } crackerHost.textContent = ''; }
+    let crLoader = window.__yltCracker;
+    function loadCracker() {
+      if (YLT.cracker) return Promise.resolve();
+      if (!crLoader) {
+        crLoader = window.__yltCracker = new Promise((ok, no) => {
+          const m = document.querySelector('meta[name="ylt-cracker-js"]');
+          const s = document.createElement('script');
+          s.src = (m && m.content) || '/static/js/cracker.js'; s.onload = ok; s.onerror = no; document.head.append(s);
+        });
+      }
+      return crLoader;
+    }
+    function mountCracker() {
+      const token = ++crToken;
+      loadCracker().then(() => {
+        if (token !== crToken || !stage.isConnected || !YLT.cracker) return;
+        cr = YLT.cracker.create(crackerHost, cfg, {
+          preview: opts.preview,
+          reduce: reduceMotion(),
+          onOpen: () => {
+            state = 'open';
+            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            startSnow();
+            if (opts.onOpen) opts.onOpen();
+          },
+        });
+        if (state === 'open' && !opts.preview) cr.open(true);
+      }).catch(() => { /* fallback: keep standard scene if script failed */ stage.classList.remove('ylt-cracker'); });
     }
     function glStart(instant) {
       if (!gl) return;
@@ -250,9 +285,17 @@
     function buildScene() {
       applyPalette();
       disposeGL();
+      disposeCracker();
       const isGL = !!tpl().gl;
+      const isCracker = !!tpl().cracker;
       stage.classList.toggle('ylt-gl', isGL);
+      stage.classList.toggle('ylt-cracker', isCracker);
       stage.style.touchAction = isGL ? 'pan-y' : '';
+      if (isCracker) {
+        patchText();
+        mountCracker();
+        return;
+      }
       wallArt.innerHTML = tpl().wall();
       if (isGL) mountGL();
       patchText();
@@ -355,6 +398,10 @@
     }
 
     function open() {
+      if (tpl().cracker) {
+        if (cr) cr.open(false);
+        return;
+      }
       if (state !== 'closed') return;
       state = 'opening';
       if (!opts.preview) { music.unlock(); music.play(1.2); }
@@ -375,11 +422,17 @@
       music.stop();
       stopSnow();
       if (gl) gl.reset();
+      if (cr) cr.reset();
       stage.classList.remove('is-lifting', 'is-open', 'is-settled');
       state = 'closed';
     }
 
     function replay() {
+      if (tpl().cracker) {
+        reset();
+        if (opts.preview) later(() => { if (cr) cr.open(false); }, 450);
+        return;
+      }
       reset();
       stage.classList.add('is-replaying');
       void stage.offsetWidth;
@@ -387,10 +440,14 @@
     }
 
     function update(next) {
-      const rebuild = next.template !== cfg.template || JSON.stringify(next.photos || []) !== JSON.stringify(cfg.photos || []);
+      const tplChanged = next.template !== cfg.template;
+      const photosChanged = JSON.stringify(next.photos || []) !== JSON.stringify(cfg.photos || []);
       const emojiChanged = JSON.stringify(next.emoji || []) !== JSON.stringify(cfg.emoji || []);
       cfg = Object.assign({}, cfg, next);
-      if (rebuild) {
+      if (tpl().cracker && !tplChanged) {
+        patchText();
+        if (cr) cr.update(cfg);
+      } else if (tplChanged || photosChanged) {
         buildScene();
         if (state === 'open') { stage.classList.add('no-anim'); void stage.offsetWidth; void floor.offsetWidth; stage.classList.remove('no-anim'); }
       } else {
@@ -400,7 +457,7 @@
       if (emojiChanged) buildFloaters();
     }
 
-    function destroy() { reset(); disposeGL(); host.textContent = ''; }
+    function destroy() { reset(); disposeGL(); disposeCracker(); host.textContent = ''; }
 
     /* ----- pointer tilt: move your mouse or finger and the whole card leans with you ----- */
     stage.addEventListener('pointermove', (e) => {

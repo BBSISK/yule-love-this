@@ -20,7 +20,7 @@
       {% if card.letter %}<button class="btn" id="read-letter" type="button" aria-haspopup="dialog">💌 Read my letter</button>{% endif %}
       <button class="btn btn-ghost" id="save-pic" type="button">🖼️ Save as picture</button>
       <button class="btn btn-ghost" id="replay" type="button">↻ Watch again</button>
-      <a class="btn" href="{{ url_for('pages.home') }}">Make one back 🎄</a>
+      <a class="btn" href="{{ url_for('pages.home') }}">Make your own 🎄</a>
     </div>
     {% if owner_preview %}<p class="tiny-brand">👀 Sender preview: your recipient sees a countdown until this card unlocks.</p>{% endif %}
     <div class="react" id="react" hidden>

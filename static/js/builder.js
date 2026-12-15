@@ -33,7 +33,9 @@
   $('#full-preview').addEventListener('click', () => {
     overlay.hidden = false; document.body.style.overflow = 'hidden';
     big = YLT.renderCard($('#full-host'), cfg(), {});
-    setTimeout(() => big && big.open(), 500);
+    if (!(YLT.templates[state.template] && YLT.templates[state.template].cracker)) {
+      setTimeout(() => big && big.open(), 500);
+    }
     $('#full-close').focus();
   });
   function closeFull() { overlay.hidden = true; document.body.style.overflow = ''; if (big) { big.destroy(); big = null; } }

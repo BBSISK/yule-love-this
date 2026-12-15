@@ -555,3 +555,19 @@ def test_3d_cabin_design_is_offered_and_its_script_is_served(app, client):
     js = client.get("/static/js/diorama.js")
     assert js.status_code == 200 and b"YLT3D" in js.data
     assert client.get("/static/img/og-cabin-3d.jpg").status_code == 200
+
+
+def test_cracker_design_is_offered_assets_served_and_cta_wording(app, client):
+    login(client)
+    r = make_card(client, template="cracker")
+    assert r.status_code == 201, r.get_data(as_text=True)
+    page = client.get(r.get_json()["url"].replace("http://testserver", ""))
+    assert page.status_code == 200
+    assert b"cracker" in page.data
+    assert "Make your own 🎄".encode("utf-8") in page.data
+    assert b"Make one back" not in page.data
+    js = client.get("/static/js/cracker.js")
+    assert js.status_code == 200 and b"YLT.cracker" in js.data
+    assert client.get("/static/img/cracker.png").status_code == 200
+    assert client.get("/static/img/cracker-bg.jpg").status_code == 200
+    assert client.get("/static/img/og-cracker.jpg").status_code == 200

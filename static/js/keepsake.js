@@ -34,7 +34,9 @@
     try { await Promise.all([document.fonts.load('italic 600 80px "YLT Display"'), document.fonts.load('500 40px "YLT Body"')]); } catch (e) { /* fall back to system fonts */ }
     const tpl = YLT.templates[data.template] || YLT.templates[YLT.templateIds[0]];
     const pal = tpl.palette;
-    const [scene, ...photos] = await Promise.all([svgImg(tpl.wall()), ...data.photos.slice(0, 3).map(loadImg)]);
+    const bgMeta = document.querySelector('meta[name="ylt-cracker-bg"]');
+    const wallPromise = tpl.cracker ? loadImg((bgMeta && bgMeta.content) || '/static/img/cracker-bg.jpg') : svgImg(tpl.wall());
+    const [scene, ...photos] = await Promise.all([wallPromise, ...data.photos.slice(0, 3).map(loadImg)]);
     const pics = photos.filter(Boolean);
 
     function layout(ctx, draw) {
