@@ -188,7 +188,7 @@
       e.stopPropagation();
       music.setMuted(!music.isMuted());
       paintSound();
-      if (!music.isMuted() && state === 'open' && !tpl().cracker) music.play(0.1);
+      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost) music.play(0.1);
     });
     const crackerHost = el('div', 'ylt-cracker-host');
     stage.append(persp, crackerHost, fx);
@@ -267,6 +267,38 @@
         if (state === 'open' && !opts.preview) cr.open(true);
       }).catch(() => { /* fallback: keep standard scene if script failed */ stage.classList.remove('ylt-cracker'); });
     }
+
+    /* ----- interactive Frosty Window (designs flagged frost:true) ----- */
+    let fr = null, frToken = 0;
+    function disposeFrost() { frToken++; if (fr) { fr.dispose(); fr = null; } crackerHost.textContent = ''; }
+    let frLoader = window.__yltFrost;
+    function loadFrost() {
+      if (YLT.frost) return Promise.resolve();
+      if (!frLoader) {
+        frLoader = window.__yltFrost = new Promise((ok, no) => {
+          const m = document.querySelector('meta[name="ylt-frost-js"]');
+          const s = document.createElement('script');
+          s.src = (m && m.content) || '/static/js/frost.js'; s.onload = ok; s.onerror = no; document.head.append(s);
+        });
+      }
+      return frLoader;
+    }
+    function mountFrost() {
+      const token = ++frToken;
+      loadFrost().then(() => {
+        if (token !== frToken || !stage.isConnected || !YLT.frost) return;
+        fr = YLT.frost.create(crackerHost, cfg, {
+          preview: opts.preview,
+          reduce: reduceMotion(),
+          onOpen: () => {
+            state = 'open';
+            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            if (opts.onOpen) opts.onOpen();
+          },
+        });
+        if (state === 'open' && !opts.preview) fr.open(true);
+      }).catch(() => { stage.classList.remove('ylt-frost'); });
+    }
     function glStart(instant) {
       if (!gl) return;
       if (instant) gl.start(reduceMotion() ? 0 : -6000); else gl.start(0);
@@ -286,14 +318,22 @@
       applyPalette();
       disposeGL();
       disposeCracker();
+      disposeFrost();
       const isGL = !!tpl().gl;
       const isCracker = !!tpl().cracker;
+      const isFrost = !!tpl().frost;
       stage.classList.toggle('ylt-gl', isGL);
       stage.classList.toggle('ylt-cracker', isCracker);
+      stage.classList.toggle('ylt-frost', isFrost);
       stage.style.touchAction = isGL ? 'pan-y' : '';
       if (isCracker) {
         patchText();
         mountCracker();
+        return;
+      }
+      if (isFrost) {
+        patchText();
+        mountFrost();
         return;
       }
       wallArt.innerHTML = tpl().wall();
@@ -402,6 +442,10 @@
         if (cr) cr.open(false);
         return;
       }
+      if (tpl().frost) {
+        if (fr) fr.open(false);
+        return;
+      }
       if (state !== 'closed') return;
       state = 'opening';
       if (!opts.preview) { music.unlock(); music.play(1.2); }
@@ -423,6 +467,7 @@
       stopSnow();
       if (gl) gl.reset();
       if (cr) cr.reset();
+      if (fr) fr.reset();
       stage.classList.remove('is-lifting', 'is-open', 'is-settled');
       state = 'closed';
     }
@@ -431,6 +476,11 @@
       if (tpl().cracker) {
         reset();
         if (opts.preview) later(() => { if (cr) cr.open(false); }, 450);
+        return;
+      }
+      if (tpl().frost) {
+        reset();
+        if (opts.preview) later(() => { if (fr) fr.open(false); }, 550);
         return;
       }
       reset();
@@ -447,6 +497,9 @@
       if (tpl().cracker && !tplChanged) {
         patchText();
         if (cr) cr.update(cfg);
+      } else if (tpl().frost && !tplChanged) {
+        patchText();
+        if (fr) fr.update(cfg);
       } else if (tplChanged || photosChanged) {
         buildScene();
         if (state === 'open') { stage.classList.add('no-anim'); void stage.offsetWidth; void floor.offsetWidth; stage.classList.remove('no-anim'); }
@@ -457,7 +510,7 @@
       if (emojiChanged) buildFloaters();
     }
 
-    function destroy() { reset(); disposeGL(); disposeCracker(); host.textContent = ''; }
+    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); host.textContent = ''; }
 
     /* ----- pointer tilt: move your mouse or finger and the whole card leans with you ----- */
     stage.addEventListener('pointermove', (e) => {

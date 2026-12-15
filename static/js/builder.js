@@ -33,7 +33,8 @@
   $('#full-preview').addEventListener('click', () => {
     overlay.hidden = false; document.body.style.overflow = 'hidden';
     big = YLT.renderCard($('#full-host'), cfg(), {});
-    if (!(YLT.templates[state.template] && YLT.templates[state.template].cracker)) {
+    const curTpl = YLT.templates[state.template];
+    if (!(curTpl && (curTpl.cracker || curTpl.frost))) {
       setTimeout(() => big && big.open(), 500);
     }
     $('#full-close').focus();

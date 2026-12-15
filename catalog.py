@@ -7,6 +7,11 @@ TEMPLATES = {
         "headline": "Merry Christmas!",
         "message": "Pull the cracker for a festive surprise! Wishing you a crackling, joyful Christmas full of laughter and warm company.",
     },
+    "frost": {
+        "name": "Frosty Window",
+        "headline": "Merry Christmas!",
+        "message": "Rub the frosty glass to peek inside! Sending you a warm fire, a cosy mug of cocoa and all the Christmas cheer.",
+    },
     "cabin-3d": {
         "name": "3D Cabin",
         "headline": "Merry Christmas!",

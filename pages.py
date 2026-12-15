@@ -12,7 +12,7 @@ from models import Card, MagicLink, Photo, Video, db, utcnow
 bp = Blueprint("pages", __name__)
 
 DEMO_CARD = {
-    "template": "snowy-village",
+    "template": "cabin-3d",
     "headline": "Merry Christmas!",
     "to": "",
     "from": "Santa's Elves",

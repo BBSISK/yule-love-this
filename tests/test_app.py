@@ -571,3 +571,23 @@ def test_cracker_design_is_offered_assets_served_and_cta_wording(app, client):
     assert client.get("/static/img/cracker.png").status_code == 200
     assert client.get("/static/img/cracker-bg.jpg").status_code == 200
     assert client.get("/static/img/og-cracker.jpg").status_code == 200
+
+
+def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
+    import catalog
+    order = list(catalog.TEMPLATES.keys())
+    assert order[0] == "cracker" and order[1] == "frost" and order[2] == "cabin-3d"
+
+    home = client.get("/")
+    assert home.status_code == 200
+    assert b"cabin-3d" in home.data and b"og-cabin-3d.jpg" in home.data
+
+    login(client)
+    r = make_card(client, template="frost")
+    assert r.status_code == 201, r.get_data(as_text=True)
+    page = client.get(r.get_json()["url"].replace("http://testserver", ""))
+    assert page.status_code == 200 and b"frost" in page.data
+    js = client.get("/static/js/frost.js")
+    assert js.status_code == 200 and b"YLT.frost" in js.data
+    assert client.get("/static/img/frost-room.jpg").status_code == 200
+    assert client.get("/static/img/og-frost.jpg").status_code == 200
