@@ -576,7 +576,7 @@ def test_cracker_design_is_offered_assets_served_and_cta_wording(app, client):
 def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     import catalog
     order = list(catalog.TEMPLATES.keys())
-    assert order[:4] == ["cracker", "frost", "sparkler", "cabin-3d"]
+    assert order[:5] == ["cracker", "frost", "candle", "sparkler", "cabin-3d"]
 
     home = client.get("/")
     assert home.status_code == 200
@@ -591,6 +591,16 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert js.status_code == 200 and b"YLT.frost" in js.data
     assert client.get("/static/img/frost-room.jpg").status_code == 200
     assert client.get("/static/img/og-frost.jpg").status_code == 200
+
+    rc = make_card(client, template="candle")
+    assert rc.status_code == 201, rc.get_data(as_text=True)
+    pagec = client.get(rc.get_json()["url"].replace("http://testserver", ""))
+    assert pagec.status_code == 200 and b"candle" in pagec.data
+    jsc = client.get("/static/js/candle.js")
+    assert jsc.status_code == 200 and b"YLT.candle" in jsc.data
+    assert client.get("/static/img/candle-lit.jpg").status_code == 200
+    assert client.get("/static/img/candle-unlit.jpg").status_code == 200
+    assert client.get("/static/img/og-candle.jpg").status_code == 200
 
     r2 = make_card(client, template="sparkler")
     assert r2.status_code == 201, r2.get_data(as_text=True)

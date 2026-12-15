@@ -479,6 +479,12 @@
       palette: { ink: '#fff4e4', panel: 'rgba(22,11,8,.7)', accent: '#ffd570', floorA: '#4a2a17', floorB: '#7a4a2b', wrap: '#4a7bb0', ribbon: '#e8f3ff', page: '#26140d', glow: 'rgba(255,175,85,.38)' },
       props: { hero: { art: mantel, w: 28, h: 25 }, left: { art: candle, w: 9, h: 23 }, right: { art: candle, w: 9, h: 20 }, front: [], front2: [] },
     },
+    'candle': {
+      name: 'Christmas Candle', emoji: '🕯️', candle: true,
+      wall: wallFireside,
+      palette: { ink: '#fff5e4', panel: 'rgba(20,10,8,.74)', accent: '#ffd97a', floorA: '#3d1c12', floorB: '#6a3320', wrap: '#9e1924', ribbon: '#ffd97a', page: '#1c0b0d', glow: 'rgba(255,186,88,.42)' },
+      props: { hero: { art: candle, w: 12, h: 28 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine(), w: 15, h: 23 }, front: [], front2: [] },
+    },
     'sparkler': {
       name: 'Sparkler Sky', emoji: '✨', sparkler: true,
       wall: wallAurora,

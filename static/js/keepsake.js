@@ -36,17 +36,20 @@
     const pal = tpl.palette;
     const bgMeta = document.querySelector('meta[name="ylt-cracker-bg"]');
     const frMeta = document.querySelector('meta[name="ylt-frost-room"]');
+    const cdMeta = document.querySelector('meta[name="ylt-candle-lit"]');
     const spMeta = document.querySelector('meta[name="ylt-sparkler-sky"]');
     const ygtMeta = document.querySelector('meta[name="ylt-ygt-sky"]');
     const wallPromise = tpl.cracker
       ? loadImg((bgMeta && bgMeta.content) || '/static/img/cracker-bg.jpg')
       : tpl.frost
         ? loadImg((frMeta && frMeta.content) || '/static/img/frost-room.jpg')
-        : tpl.sparkler
-          ? loadImg((spMeta && spMeta.content) || '/static/img/sparkler-sky.jpg')
-          : tpl.youGotThis
-            ? loadImg((ygtMeta && ygtMeta.content) || '/static/img/you-got-this-sky.jpg')
-            : svgImg(tpl.wall());
+        : tpl.candle
+          ? loadImg((cdMeta && cdMeta.content) || '/static/img/candle-lit.jpg')
+          : tpl.sparkler
+            ? loadImg((spMeta && spMeta.content) || '/static/img/sparkler-sky.jpg')
+            : tpl.youGotThis
+              ? loadImg((ygtMeta && ygtMeta.content) || '/static/img/you-got-this-sky.jpg')
+              : svgImg(tpl.wall());
     const [scene, ...photos] = await Promise.all([wallPromise, ...data.photos.slice(0, 3).map(loadImg)]);
     const pics = photos.filter(Boolean);
 

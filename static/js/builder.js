@@ -34,7 +34,7 @@
     overlay.hidden = false; document.body.style.overflow = 'hidden';
     big = YLT.renderCard($('#full-host'), cfg(), {});
     const curTpl = YLT.templates[state.template];
-    if (!(curTpl && (curTpl.cracker || curTpl.frost || curTpl.sparkler || curTpl.youGotThis))) {
+    if (!(curTpl && (curTpl.cracker || curTpl.frost || curTpl.candle || curTpl.sparkler || curTpl.youGotThis))) {
       setTimeout(() => big && big.open(), 500);
     }
     $('#full-close').focus();
