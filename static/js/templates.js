@@ -521,6 +521,12 @@
       palette: { ink: '#5a2a1a', panel: 'rgba(255,255,255,.78)', accent: '#c2185b', floorA: '#ffeef4', floorB: '#ffffff', wrap: '#e84a8a', ribbon: '#ffffff', page: '#fde7ee', glow: 'rgba(255,170,200,.35)' },
       props: { hero: { art: gingerHouse, w: 29, h: 29 }, left: { art: candyCane, w: 11, h: 28 }, right: { art: () => lollipop('#4cc9f0'), w: 13, h: 24 }, front: [{ art: () => lollipop('#ffd34d'), w: 9, h: 16, x: 90 }], front2: [{ art: candyCane, w: 6, h: 15, x: 9 }] },
     },
+    'you-got-this': {
+      name: 'You Got This', emoji: '☀️', youGotThis: true,
+      wall: wallCabin,
+      palette: { ink: '#f4f8ff', panel: 'rgba(14,34,62,.68)', accent: '#ffd36b', floorA: '#cfe4f8', floorB: '#ffffff', wrap: '#267ec4', ribbon: '#ffd36b', page: '#102c4d', glow: 'rgba(255,222,140,.35)' },
+      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
+    },
   };
   YLT.templateIds = Object.keys(YLT.templates);
 })();

@@ -600,3 +600,14 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert js2.status_code == 200 and b"YLT.sparkler" in js2.data
     assert client.get("/static/img/sparkler-sky.jpg").status_code == 200
     assert client.get("/static/img/og-sparkler.jpg").status_code == 200
+
+    assert order[-1] == "you-got-this"
+    r3 = make_card(client, template="you-got-this", headline="You've Got This!")
+    assert r3.status_code == 201, r3.get_data(as_text=True)
+    page3 = client.get(r3.get_json()["url"].replace("http://testserver", ""))
+    assert page3.status_code == 200 and b"you-got-this" in page3.data
+    js3 = client.get("/static/js/yougotthis.js")
+    assert js3.status_code == 200 and b"YLT.youGotThis" in js3.data
+    assert client.get("/static/img/you-got-this-sky.jpg").status_code == 200
+    assert client.get("/static/img/you-got-this-storm.jpg").status_code == 200
+    assert client.get("/static/img/og-you-got-this.jpg").status_code == 200

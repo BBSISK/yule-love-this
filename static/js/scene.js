@@ -188,7 +188,7 @@
       e.stopPropagation();
       music.setMuted(!music.isMuted());
       paintSound();
-      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost && !tpl().sparkler) music.play(0.1);
+      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost && !tpl().sparkler && !tpl().youGotThis) music.play(0.1);
     });
     const crackerHost = el('div', 'ylt-cracker-host');
     stage.append(persp, crackerHost, fx);
@@ -331,6 +331,38 @@
         if (state === 'open' && !opts.preview) sp.open(true);
       }).catch(() => { stage.classList.remove('ylt-sparkler'); });
     }
+
+    /* ----- interactive You Got This (designs flagged youGotThis:true) ----- */
+    let ygt = null, ygtToken = 0;
+    function disposeYouGotThis() { ygtToken++; if (ygt) { ygt.dispose(); ygt = null; } crackerHost.textContent = ''; }
+    let ygtLoader = window.__yltYouGotThis;
+    function loadYouGotThis() {
+      if (YLT.youGotThis) return Promise.resolve();
+      if (!ygtLoader) {
+        ygtLoader = window.__yltYouGotThis = new Promise((ok, no) => {
+          const m = document.querySelector('meta[name="ylt-ygt-js"]');
+          const s = document.createElement('script');
+          s.src = (m && m.content) || '/static/js/yougotthis.js'; s.onload = ok; s.onerror = no; document.head.append(s);
+        });
+      }
+      return ygtLoader;
+    }
+    function mountYouGotThis() {
+      const token = ++ygtToken;
+      loadYouGotThis().then(() => {
+        if (token !== ygtToken || !stage.isConnected || !YLT.youGotThis) return;
+        ygt = YLT.youGotThis.create(crackerHost, cfg, {
+          preview: opts.preview,
+          reduce: reduceMotion(),
+          onOpen: () => {
+            state = 'open';
+            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            if (opts.onOpen) opts.onOpen();
+          },
+        });
+        if (state === 'open' && !opts.preview) ygt.open(true);
+      }).catch(() => { stage.classList.remove('ylt-ygt'); });
+    }
     function glStart(instant) {
       if (!gl) return;
       if (instant) gl.start(reduceMotion() ? 0 : -6000); else gl.start(0);
@@ -352,14 +384,17 @@
       disposeCracker();
       disposeFrost();
       disposeSparkler();
+      disposeYouGotThis();
       const isGL = !!tpl().gl;
       const isCracker = !!tpl().cracker;
       const isFrost = !!tpl().frost;
       const isSparkler = !!tpl().sparkler;
+      const isYgt = !!tpl().youGotThis;
       stage.classList.toggle('ylt-gl', isGL);
       stage.classList.toggle('ylt-cracker', isCracker);
       stage.classList.toggle('ylt-frost', isFrost);
       stage.classList.toggle('ylt-sparkler', isSparkler);
+      stage.classList.toggle('ylt-ygt', isYgt);
       stage.style.touchAction = isGL ? 'pan-y' : '';
       if (isCracker) {
         patchText();
@@ -374,6 +409,11 @@
       if (isSparkler) {
         patchText();
         mountSparkler();
+        return;
+      }
+      if (isYgt) {
+        patchText();
+        mountYouGotThis();
         return;
       }
       wallArt.innerHTML = tpl().wall();
@@ -490,6 +530,10 @@
         if (sp) sp.open(false);
         return;
       }
+      if (tpl().youGotThis) {
+        if (ygt) ygt.open(false);
+        return;
+      }
       if (state !== 'closed') return;
       state = 'opening';
       if (!opts.preview) { music.unlock(); music.play(1.2); }
@@ -513,6 +557,7 @@
       if (cr) cr.reset();
       if (fr) fr.reset();
       if (sp) sp.reset();
+      if (ygt) ygt.reset();
       stage.classList.remove('is-lifting', 'is-open', 'is-settled');
       state = 'closed';
     }
@@ -531,6 +576,11 @@
       if (tpl().sparkler) {
         reset();
         if (opts.preview && sp) sp.previewReveal(950);
+        return;
+      }
+      if (tpl().youGotThis) {
+        reset();
+        if (opts.preview && ygt) ygt.previewReveal(950);
         return;
       }
       reset();
@@ -553,10 +603,13 @@
       } else if (tpl().sparkler && !tplChanged) {
         patchText();
         if (sp) sp.update(cfg);
+      } else if (tpl().youGotThis && !tplChanged) {
+        patchText();
+        if (ygt) ygt.update(cfg);
       } else if (tplChanged) {
         timers.forEach(clearTimeout); timers = [];
         buildScene();
-        if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().sparkler) {
+        if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().sparkler && !tpl().youGotThis) {
           stage.classList.remove('is-lifting', 'is-open', 'is-settled');
           state = 'closed';
           later(() => { if (stage.isConnected) open(); }, 950);
@@ -573,7 +626,7 @@
       if (emojiChanged) buildFloaters();
     }
 
-    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); disposeSparkler(); host.textContent = ''; }
+    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); disposeSparkler(); disposeYouGotThis(); host.textContent = ''; }
 
     /* ----- pointer tilt: move your mouse or finger and the whole card leans with you ----- */
     stage.addEventListener('pointermove', (e) => {
@@ -595,7 +648,7 @@
 
     buildScene();
     buildFloaters();
-    if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().sparkler) { settleOpen(true); }
+    if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().sparkler && !tpl().youGotThis) { settleOpen(true); }
 
     return { open, replay, update, destroy, get state() { return state; }, el: stage };
   }

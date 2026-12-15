@@ -47,15 +47,20 @@ TEMPLATES = {
         "headline": "Ho Ho Hello!",
         "message": "Hope your Christmas is as sweet as a gingerbread house and twice as fun.",
     },
+    "you-got-this": {
+        "name": "You Got This",
+        "headline": "You've Got This!",
+        "message": "Walk in with your head high — you've put in the work and you're more than ready. I'm cheering for you every step of the way.",
+    },
 }
 
-HEADLINES = ["Merry Christmas!", "Nollaig Shona Duit!", "Happy Christmas!", "Happy Holidays!", "Ho Ho Hello!", "Season's Greetings!"]
+HEADLINES = ["Merry Christmas!", "Nollaig Shona Duit!", "Happy Christmas!", "Happy Holidays!", "Ho Ho Hello!", "Season's Greetings!", "You've Got This!"]
 
 EMOJI = [
     "🎄", "🎅", "🤶", "🦌", "⛄", "❄️", "⭐", "🌟", "🎁", "🔔",
     "🕯️", "🍪", "🥛", "🧦", "🍷", "🥂", "🍾", "🎶", "🧣", "🧤",
     "☃️", "🍫", "🍬", "🍭", "🎉", "✨", "❤️", "💚", "🤍", "🐧",
-    "🧝", "🛷", "🌲", "🍊", "🥧", "🐑", "☘️", "😀", "😂", "🥰",
+    "🧝", "🛷", "🌲", "🍊", "🥧", "🐑", "☘️", "😀", "😂", "🥰", "☀️",
 ]
 
 # Starter wording the sender can cycle through with one tap
