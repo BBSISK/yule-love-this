@@ -672,3 +672,8 @@ def test_sender_chooses_the_sign_off_wording(app, client):
     t3 = make_card(client).get_json()["url"].rstrip("/").split("/")[-1]
     page3 = client.get(f"/c/{t3}").data
     assert b'"signoff": null' in page3 or b'"signoff":null' in page3
+
+
+def test_static_files_are_always_revalidated(client):
+    r = client.get("/static/js/scene.js")
+    assert r.status_code == 200 and r.headers.get("Cache-Control") == "no-cache"

@@ -82,6 +82,9 @@ def create_app(overrides=None):
         resp.headers["Permissions-Policy"] = "camera=(self), microphone=(self), geolocation=(), payment=(), interest-cohort=()"
         if app.config["IS_PROD"]:
             resp.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        if request.path.startswith("/static/") and "Cache-Control" not in resp.headers:
+            # Always revalidate (cheap 304s): otherwise browsers heuristically reuse a script from before the last deploy.
+            resp.headers["Cache-Control"] = "no-cache"
         if request.path.startswith(("/c/", "/my", "/create", "/account", "/auth", "/login", "/photos", "/api")):
             resp.headers["X-Robots-Tag"] = "noindex, nofollow"
             if "Cache-Control" not in resp.headers:
