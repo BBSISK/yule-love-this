@@ -98,7 +98,7 @@
       paper.append(x);
       if (L.to) paper.append(mk('p', 'letter-salute', 'Dear ' + L.to + ','));
       paper.append(mk('div', 'letter-text', L.text));
-      paper.append(mk('p', 'letter-sign', 'With love, ' + L.from + ' 🎄'));
+      paper.append(mk('p', 'letter-sign', YLT.signOff(L.signoff, L.from) + ' 🎄'));
       dlg.append(paper);
       dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
       document.body.append(dlg);

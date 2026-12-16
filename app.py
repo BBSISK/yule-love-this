@@ -132,6 +132,10 @@ def register_cli(app):
                 with db.engine.begin() as conn:
                     conn.execute(text(f"ALTER TABLE cards ADD COLUMN {name} {ddl}"))
                 click.echo(f"Added cards.{name} column.")
+        if "signoff" not in cols:
+            with db.engine.begin() as conn:
+                conn.execute(text("ALTER TABLE cards ADD COLUMN signoff VARCHAR(60)"))
+            click.echo("Added cards.signoff column.")
         if "letter" not in cols:
             with db.engine.begin() as conn:
                 conn.execute(text("ALTER TABLE cards ADD COLUMN letter TEXT"))

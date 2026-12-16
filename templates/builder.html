@@ -26,6 +26,11 @@
           <div class="field"><label for="from">From</label><input id="from" type="text" maxlength="40" placeholder="Your name" required></div>
         </div>
         <div class="field">
+          <label for="signoff">Sign-off <span class="muted">(the words before your name)</span></label>
+          <div class="chips" id="signoff-chips"></div>
+          <input id="signoff" type="text" maxlength="40" placeholder="Leave empty to show just your name">
+        </div>
+        <div class="field">
           <label for="message">Message</label>
           <textarea id="message" maxlength="400" rows="4" placeholder="Write something lovely…"></textarea>
           <div class="counter"><button type="button" class="chip" id="suggest">✨ Suggest wording</button> <span id="count">0</span>/400</div>

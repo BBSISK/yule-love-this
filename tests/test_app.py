@@ -657,3 +657,18 @@ def test_clone_media_allows_repurposing_card_for_second_recipient(app, client, t
         assert cardsmod.delete_card(card1)
     assert client.get(f"/c/{t2}/photo/0").status_code == 200
     assert client.get(f"/c/{t2}/video").status_code == 200
+
+
+def test_sender_chooses_the_sign_off_wording(app, client):
+    login(client)
+    r = make_card(client, signoff="Best wishes from")
+    assert r.status_code == 201
+    token = r.get_json()["url"].rstrip("/").split("/")[-1]
+    assert b'"signoff": "Best wishes from"' in client.get(f"/c/{token}").data or b'"signoff":"Best wishes from"' in client.get(f"/c/{token}").data
+    # empty means "just my name"; missing means the default wording (stored as null)
+    t2 = make_card(client, signoff="").get_json()["url"].rstrip("/").split("/")[-1]
+    page = client.get(f"/c/{t2}").data
+    assert b'"signoff": ""' in page or b'"signoff":""' in page
+    t3 = make_card(client).get_json()["url"].rstrip("/").split("/")[-1]
+    page3 = client.get(f"/c/{t3}").data
+    assert b'"signoff": null' in page3 or b'"signoff":null' in page3

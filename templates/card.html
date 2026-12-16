@@ -37,7 +37,7 @@
     <p class="tiny-brand">Sent with <a href="{{ url_for('pages.home') }}">Yule Love This</a> · this card is deleted automatically</p>
   </div>
 </div>
-{% if card.letter %}<script type="application/json" id="ylt-letter">{{ {'to': card.to_name or '', 'from': card.from_name, 'text': card.letter} | tojson }}</script>{% endif %}
+{% if card.letter %}<script type="application/json" id="ylt-letter">{{ {'to': card.to_name or '', 'from': card.from_name, 'signoff': card.signoff, 'text': card.letter} | tojson }}</script>{% endif %}
 {% if card.video %}<script type="application/json" id="ylt-video">{{ {'from': card.from_name, 'src': url_for('cards.card_video', token=card.token), 'kind': card.video.kind} | tojson }}</script>{% endif %}
 <script type="application/json" id="ylt-data">{{ {'card': config} | tojson }}</script>
 {% endblock %}

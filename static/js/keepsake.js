@@ -112,13 +112,13 @@
         if (salute) { ly += 52; if (draw) { ctx.font = `italic 600 42px ${DISPLAY}`; ctx.fillStyle = '#3b2a1a'; ctx.fillText(salute, M + lp, ly); } ly += 18; ctx.font = `34px Georgia, 'Times New Roman', serif`; }
         lines.forEach((l) => { ly += lh; if (draw && l) { ctx.fillStyle = '#3b2a1a'; ctx.fillText(l, M + lp, ly); } });
         ly += 62;
-        if (draw) { ctx.textAlign = 'right'; ctx.font = `italic 600 40px ${DISPLAY}`; ctx.fillStyle = '#3b2a1a'; ctx.fillText('With love, ' + data.from + ' 🎄', W - M - lp, ly); }
+        if (draw) { ctx.textAlign = 'right'; ctx.font = `italic 600 40px ${DISPLAY}`; ctx.fillStyle = '#3b2a1a'; ctx.fillText(YLT.signOff(letter && letter.signoff !== undefined ? letter.signoff : data.signoff, data.from) + ' 🎄', W - M - lp, ly); }
         ctx.textAlign = 'center';
         y += bodyH; H(50);
       } else {
         H(30);
         ctx.font = `italic 600 46px ${DISPLAY}`; H(50);
-        if (draw) { ctx.fillStyle = pal.accent; ctx.fillText('With love, ' + data.from, W / 2, y); }
+        if (draw) { ctx.fillStyle = pal.accent; ctx.fillText(YLT.signOff(data.signoff, data.from), W / 2, y); }
         H(30);
       }
       ctx.font = `500 26px ${BODY}`; ctx.textAlign = 'center'; H(40);

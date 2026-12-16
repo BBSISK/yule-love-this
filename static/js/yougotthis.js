@@ -627,7 +627,7 @@
           const frFs = Math.max(10, Math.round(13.8 * s));
           g.fillStyle = '#c46c18';
           g.font = `italic 700 ${frFs}px ${DISPLAY_FONT}`;
-          g.fillText('With love from ' + fromName + ' ☀️', 0, cardH / 2 - 14 * s);
+          g.fillText(YLT.signOff(cfg.signoff, fromName) + ' ☀️', 0, cardH / 2 - 14 * s);
         }
         g.restore();
 

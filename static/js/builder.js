@@ -8,7 +8,7 @@
   const state = {
     template: ids[0],
     headline: data.templates[ids[0]].headline,
-    to: '', from: data.defaultFrom || '',
+    to: '', from: data.defaultFrom || '', signoff: 'With love from',
     message: data.templates[ids[0]].message,
     emoji: [], photos: [], // photos: { tmp: blobURL, id: serverId|null, busy: bool }
   };
@@ -37,7 +37,7 @@
 
   /* ---- live preview ---- */
   const cfg = () => ({
-    template: state.template, headline: state.headline, to: state.to, from: state.from,
+    template: state.template, headline: state.headline, to: state.to, from: state.from, signoff: state.signoff,
     message: state.message, emoji: state.emoji.slice(), photos: state.photos.map((p) => p.tmp),
   });
   const preview = YLT.renderCard($('#preview'), cfg(), { preview: true });
@@ -91,6 +91,16 @@
   function syncChips() { chips.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', b.textContent === state.headline ? 'true' : 'false')); }
   $('#headline').value = state.headline; $('#to').value = state.to; $('#from').value = state.from; $('#message').value = state.message;
   syncChips();
+  /* sign-off wording: quick picks plus a free text box; empty = just the name */
+  const soChips = $('#signoff-chips');
+  ['With love from', 'Best wishes from', 'Warmest wishes,', 'Love,', 'From', 'Merry Christmas from', 'Just my name'].forEach((w) => {
+    const b = el('button', 'chip', w); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => { state.signoff = w === 'Just my name' ? '' : w; $('#signoff').value = state.signoff; syncSo(); reopenForEdit(); refresh(); });
+    soChips.append(b);
+  });
+  function syncSo() { soChips.querySelectorAll('.chip').forEach((b) => { const w = b.textContent === 'Just my name' ? '' : b.textContent; b.setAttribute('aria-pressed', w === state.signoff ? 'true' : 'false'); }); }
+  $('#signoff').value = state.signoff; syncSo();
+  $('#signoff').addEventListener('input', (e) => { state.signoff = e.target.value; syncSo(); reopenForEdit(); refresh(); });
 
   const bind = (sel, key, onTouch) => $(sel).addEventListener('input', (e) => { state[key] = e.target.value; if (onTouch) touched[key] = true; if (key === 'headline') syncChips(); if (key === 'message') counter(); reopenForEdit(); refresh(); });
   bind('#headline', 'headline', true); bind('#to', 'to'); bind('#from', 'from'); bind('#message', 'message', true);
@@ -359,7 +369,7 @@
       const res = await fetch('/api/cards', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
-        body: JSON.stringify({ template: state.template, headline: state.headline, to: state.to, from: state.from, message: state.message, letter: state.letter.trim(), opens_on: opensOn.value || null, notify_open: $('#notify').checked, remind_sender: !!opensOn.value && $('#remind').checked, whatsapp: $('#wa-num').value.trim() || null, video: state.video && state.video.id ? state.video.id : null, emoji: state.emoji, photos: state.photos.map((p) => p.id) }),
+        body: JSON.stringify({ template: state.template, headline: state.headline, to: state.to, from: state.from, signoff: state.signoff, message: state.message, letter: state.letter.trim(), opens_on: opensOn.value || null, notify_open: $('#notify').checked, remind_sender: !!opensOn.value && $('#remind').checked, whatsapp: $('#wa-num').value.trim() || null, video: state.video && state.video.id ? state.video.id : null, emoji: state.emoji, photos: state.photos.map((p) => p.id) }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'Something went wrong. Please try again.');

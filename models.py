@@ -37,6 +37,7 @@ class Card(db.Model):
     headline = db.Column(db.String(80), nullable=False)
     to_name = db.Column(db.String(80))
     from_name = db.Column(db.String(80), nullable=False)
+    signoff = db.Column(db.String(60))  # wording before the sender's name; None = default "With love from", "" = just the name
     message = db.Column(db.Text, nullable=False)
     letter = db.Column(db.Text)  # optional longer letter, opened on tap
     notify_open = db.Column(db.Boolean, default=False, nullable=False)  # sender opted in to emails
@@ -88,6 +89,7 @@ class Card(db.Model):
             "headline": self.headline,
             "to": self.to_name or "",
             "from": self.from_name,
+            "signoff": self.signoff,
             "message": self.message,
             "hasLetter": bool(self.letter),
             "hasVideo": self.video is not None,

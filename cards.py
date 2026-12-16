@@ -294,6 +294,7 @@ def create_card():
     headline = clean(data.get("headline"), cfg["MAX_HEADLINE_CHARS"]) or catalog.TEMPLATES[template]["headline"]
     from_name = clean(data.get("from"), cfg["MAX_NAME_CHARS"])
     to_name = clean(data.get("to"), cfg["MAX_NAME_CHARS"])
+    signoff = clean(data.get("signoff"), 40) if data.get("signoff") is not None else None  # None = default wording; "" = just the name
     message = clean(data.get("message"), cfg["MAX_MESSAGE_CHARS"], multiline=True)
     letter = clean(data.get("letter"), cfg["MAX_LETTER_CHARS"], multiline=True) or None
     opens_at = None
@@ -347,7 +348,7 @@ def create_card():
     import json
     card = Card(
         token=Card.new_token(), user_id=current_user.id, template=template, headline=headline,
-        to_name=to_name or None, from_name=from_name, message=message, letter=letter, opens_at=opens_at, notify_open=notify_open,
+        to_name=to_name or None, from_name=from_name, signoff=signoff, message=message, letter=letter, opens_at=opens_at, notify_open=notify_open,
         remind_sender=remind_sender, sender_phone_enc=phone_enc,
         emoji_json=json.dumps(emoji, ensure_ascii=False), expires_at=Card.default_expiry(),
     )

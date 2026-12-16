@@ -203,7 +203,7 @@
       toEl.textContent = cfg.to ? `Dear ${cfg.to},` : '';
       toEl.hidden = !cfg.to;
       msgEl.textContent = cfg.message || '';
-      fromEl.textContent = cfg.from ? `With love from ${cfg.from}` : '';
+      fromEl.textContent = cfg.from ? YLT.signOff(cfg.signoff, cfg.from) : '';
       const len = (cfg.message || '').length;
       note.dataset.size = len > 280 ? 'xl' : len > 190 ? 'l' : len > 110 ? 'm' : 's';
       tagTo.textContent = cfg.to ? `For ${cfg.to}` : 'For you';
@@ -706,5 +706,7 @@
     return { open, replay, update, destroy, get state() { return state; }, el: stage };
   }
 
-  YLT.renderCard = renderCard;
+  /* "With love from Barry" / "Best wishes from Barry" / just "Barry": the sender chooses the wording; null means the default */
+YLT.signOff = (signoff, from) => { const s = signoff == null ? 'With love from' : String(signoff).trim(); return s ? `${s} ${from}` : from; };
+YLT.renderCard = renderCard;
 })();
