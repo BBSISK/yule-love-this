@@ -465,6 +465,22 @@
     <g transform="translate(690 470)"><circle cy="-25" r="40" fill="#fff"/><circle cy="-80" r="29" fill="#fff"/><circle cy="-120" r="20" fill="#fff"/><rect x="-22" y="-150" width="44" height="22" fill="#16161c"/><rect x="-32" y="-130" width="64" height="6" fill="#16161c"/><path d="M0 -118 l26 4 l-26 4z" fill="#ff7a1a"/><rect x="-24" y="-102" width="48" height="9" fill="#d43a46"/></g>
   </svg>`;
 
+  const wallHomeStretch = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="hssky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f68b4"/><stop offset=".55" stop-color="#f1a98e"/><stop offset="1" stop-color="#ffdca4"/></linearGradient>
+    <radialGradient id="hsglow"><stop offset="0" stop-color="#fff0c0" stop-opacity=".95"/><stop offset="1" stop-color="#ffc888" stop-opacity="0"/></radialGradient></defs>
+    <rect width="920" height="560" fill="url(#hssky)"/>
+    <circle cx="560" cy="330" r="230" fill="url(#hsglow)"/><circle cx="560" cy="340" r="52" fill="#fff4d2"/>
+    <path d="M0 360 L90 250 L170 330 L270 220 L370 330 L470 260 L560 340 L650 240 L760 330 L840 250 L920 330 V400 H0Z" fill="#8e92c6"/>
+    <path d="M0 400 Q230 340 460 390 T920 380 V560 H0Z" fill="#fff5e8"/>
+    <path d="M150 560 C330 500 700 520 660 468 C620 430 300 450 400 420 C470 400 520 410 560 414" fill="none" stroke="#fffdf6" stroke-width="34" stroke-linecap="round"/>
+    <path d="M150 560 C330 500 700 520 660 468 C620 430 300 450 400 420 C470 400 520 410 560 414" fill="none" stroke="#d8b9a8" stroke-opacity=".35" stroke-width="42" stroke-linecap="round" transform="translate(0 2)" opacity=".0"/>
+    <g transform="translate(560 414)"><rect x="-44" y="-96" width="14" height="96" fill="#fff"/><rect x="30" y="-96" width="14" height="96" fill="#fff"/>
+    <path d="M-44 -20 L-30 -34 M-44 -50 L-30 -64 M30 -20 L44 -34 M30 -50 L44 -64" stroke="#d62839" stroke-width="7"/>
+    <rect x="-56" y="-118" width="112" height="26" rx="5" fill="#1f6f4a" stroke="#ffd166" stroke-width="3"/><rect x="-56" y="-96" width="112" height="6" fill="#222436"/></g>
+    <g transform="translate(790 392)"><rect x="-50" y="-58" width="100" height="58" fill="#7a4a2e"/><path d="M-58 -56 L0 -104 L58 -56Z" fill="#3a2430"/><path d="M-62 -54 L0 -108 L62 -54 L52 -54 L0 -96 L-52 -54Z" fill="#f5f8ff"/><rect x="-10" y="-38" width="20" height="38" fill="#7a1f2b"/><rect x="-38" y="-44" width="16" height="16" fill="#ffc15e"/><rect x="22" y="-44" width="16" height="16" fill="#ffc15e"/></g>
+    ${[[110, 470, 1.2], [200, 500, 1], [860, 480, 1.1], [700, 510, 1], [60, 420, .7]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-5" y="-4" width="10" height="16" fill="#4a3326"/><path d="M0 -70 L-30 -4 L30 -4Z" fill="#2f7a5a"/><path d="M0 -70 L-9 -48 Q0 -44 10 -48Z" fill="#fff"/></g>`).join('')}
+  </svg>`;
+
   /* ---------- the designs ---------- */
   YLT.templates = {
     'candle': {
@@ -531,6 +547,12 @@
       name: 'You Got This', emoji: '☀️', youGotThis: true,
       wall: wallCabin,
       palette: { ink: '#f4f8ff', panel: 'rgba(14,34,62,.68)', accent: '#ffd36b', floorA: '#cfe4f8', floorB: '#ffffff', wrap: '#267ec4', ribbon: '#ffd36b', page: '#102c4d', glow: 'rgba(255,222,140,.35)' },
+      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
+    },
+    'home-stretch': {
+      name: 'Home Stretch', emoji: '🏁', homeStretch: true,
+      wall: wallHomeStretch,
+      palette: { ink: '#fff6e8', panel: 'rgba(30,24,70,.66)', accent: '#ffd166', floorA: '#d6def2', floorB: '#ffffff', wrap: '#1f6f4a', ribbon: '#ffd166', page: '#1c2150', glow: 'rgba(255,214,140,.35)' },
       props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
     },
   };

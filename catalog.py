@@ -57,9 +57,14 @@ TEMPLATES = {
         "headline": "You've Got This!",
         "message": "Walk in with your head high — you've put in the work and you're more than ready. I'm cheering for you every step of the way.",
     },
+    "home-stretch": {
+        "name": "Home Stretch",
+        "headline": "Great Job!",
+        "message": "You've come so far. Keep going, the end is in sight! I'm so proud of you and cheering you on every step of the way.",
+    },
 }
 
-HEADLINES = ["Merry Christmas!", "Nollaig Shona Duit!", "Happy Christmas!", "Happy Holidays!", "Ho Ho Hello!", "Season's Greetings!", "You've Got This!"]
+HEADLINES = ["Merry Christmas!", "Nollaig Shona Duit!", "Happy Christmas!", "Happy Holidays!", "Ho Ho Hello!", "Season's Greetings!", "You've Got This!", "Great Job!"]
 
 EMOJI = [
     "🎄", "🎅", "🤶", "🦌", "⛄", "❄️", "⭐", "🌟", "🎁", "🔔",

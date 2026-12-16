@@ -611,7 +611,7 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert client.get("/static/img/sparkler-sky.jpg").status_code == 200
     assert client.get("/static/img/og-sparkler.jpg").status_code == 200
 
-    assert order[-1] == "you-got-this"
+    assert order[-2:] == ["you-got-this", "home-stretch"]
     r3 = make_card(client, template="you-got-this", headline="You've Got This!")
     assert r3.status_code == 201, r3.get_data(as_text=True)
     page3 = client.get(r3.get_json()["url"].replace("http://testserver", ""))
@@ -621,6 +621,15 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert client.get("/static/img/you-got-this-sky.jpg").status_code == 200
     assert client.get("/static/img/you-got-this-storm.jpg").status_code == 200
     assert client.get("/static/img/og-you-got-this.jpg").status_code == 200
+
+    r4 = make_card(client, template="home-stretch", headline="Great Job!", signoff="Best wishes from")
+    assert r4.status_code == 201, r4.get_data(as_text=True)
+    page4 = client.get(r4.get_json()["url"].replace("http://testserver", ""))
+    assert page4.status_code == 200 and b"home-stretch" in page4.data and b"Best wishes from" in page4.data
+    js4 = client.get("/static/js/homestretch.js")
+    assert js4.status_code == 200 and b"YLT.homeStretch" in js4.data
+    assert b"_still" not in js4.data
+    assert client.get("/static/img/og-home-stretch.jpg").status_code == 200
 
 
 def test_clone_media_allows_repurposing_card_for_second_recipient(app, client, tmp_path):
