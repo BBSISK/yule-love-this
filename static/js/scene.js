@@ -708,5 +708,22 @@
 
   /* "With love from Barry" / "Best wishes from Barry" / just "Barry": the sender chooses the wording; null means the default */
 YLT.signOff = (signoff, from) => { const s = signoff == null ? 'With love from' : String(signoff).trim(); return s ? `${s} ${from}` : from; };
+
+// Draw the sign-off so it never spills outside its plaque: shrink to fit (down to ~70%), then wrap onto two lines.
+// Text is drawn with the caller's current textAlign; the LAST line sits on baseline y, an earlier line above it.
+YLT.fillSignOff = (g, text, x, y, maxW, fs, fontFor) => {
+  let size = fs;
+  g.font = fontFor(size);
+  while (g.measureText(text).width > maxW && size > fs * 0.7) { size -= 0.5; g.font = fontFor(size); }
+  if (g.measureText(text).width <= maxW) { g.fillText(text, x, y); return; }
+  const words = text.split(' '); let best = null;
+  for (let k = 1; k < words.length; k++) {
+    const a = words.slice(0, k).join(' '), b = words.slice(k).join(' ');
+    const w = Math.max(g.measureText(a).width, g.measureText(b).width);
+    if (!best || w < best.w) best = { a, b, w };
+  }
+  if (!best) { g.fillText(text, x, y, maxW); return; }
+  g.fillText(best.a, x, y - size * 1.15, maxW); g.fillText(best.b, x, y, maxW);
+};
 YLT.renderCard = renderCard;
 })();

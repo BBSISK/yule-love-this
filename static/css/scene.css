@@ -75,7 +75,7 @@
 .ylt-note[data-size="l"] .ylt-message { font-size: 2.7cqw; line-height: 1.32; }
 .ylt-note[data-size="xl"] .ylt-message { font-size: 2.4cqw; line-height: 1.28; }
 .ylt-note[data-size="l"] .ylt-headline, .ylt-note[data-size="xl"] .ylt-headline { font-size: 5.6cqw; }
-.ylt-from { margin: 1cqw 0 0; font: italic 600 2.9cqw/1.2 var(--font-body, system-ui, sans-serif); color: var(--accent, #ffd36b); }
+.ylt-from { overflow-wrap: anywhere; margin: 1cqw 0 0; font: italic 600 2.9cqw/1.2 var(--font-body, system-ui, sans-serif); color: var(--accent, #ffd36b); }
 
 /* the floor folds out toward the viewer */
 .ylt-floor {

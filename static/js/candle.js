@@ -641,7 +641,7 @@
           const frFs = Math.max(10, Math.round(13.5 * s));
           g.fillStyle = '#ffbe68';
           g.font = `italic 700 ${frFs}px ${DISPLAY_FONT}`;
-          g.fillText(YLT.signOff(cfg.signoff, fromName) + ' 🕯️', 0, cardH / 2 - 12 * s);
+          YLT.fillSignOff(g, YLT.signOff(cfg.signoff, fromName) + ' 🕯️', 0, cardH / 2 - 12 * s, innerW, frFs, (px) => `italic 700 ${px}px ${DISPLAY_FONT}`);
         }
         g.restore();
 
