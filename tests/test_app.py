@@ -624,6 +624,10 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
 
     r4 = make_card(client, template="home-stretch", headline="Great Job!", signoff="Best wishes from")
     assert r4.status_code == 201, r4.get_data(as_text=True)
+    assert "Christmas" not in r4.get_json()["share_text"] and "message for you" in r4.get_json()["share_text"]
+    assert "Christmas" not in make_card(client, template="you-got-this").get_json()["share_text"]
+    assert "pop-up Christmas card" in make_card(client, template="candle").get_json()["share_text"]
+    assert not any(ord(ch) > 0x2000 for ch in r4.get_json()["share_text"])  # no emoji in the WhatsApp text
     page4 = client.get(r4.get_json()["url"].replace("http://testserver", ""))
     assert page4.status_code == 200 and b"home-stretch" in page4.data and b"Best wishes from" in page4.data
     js4 = client.get("/static/js/homestretch.js")

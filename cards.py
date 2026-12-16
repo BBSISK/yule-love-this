@@ -450,7 +450,7 @@ def clone_card_media(card_id):
 def card_payload(card):
     url = f"{current_app.config['BASE_URL']}/c/{card.token}"
     when = f" It unlocks on {_nice_date(card.opens_at)}." if card.opens_at and card.is_locked else ""
-    share_text = f"🎄 {card.from_name} made you a pop-up Christmas card!{when} Open it here 👉 {url}"
+    share_text = f"{catalog.share_line(card.from_name, card.template, when)} Open it here: {url}"
     return {"id": card.id, "url": url, "share_text": share_text, "days_left": card.days_left,
             "opens_label": _nice_date(card.opens_at) if card.opens_at and card.is_locked else None}
 

@@ -3,7 +3,7 @@
 {% block meta %}
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="🎁 {{ card.from_name }} sent you a pop-up Christmas card">
+<meta property="og:title" content="🎁 {{ card.from_name }} {% if card.template in general_designs %}has a message for you{% else %}sent you a pop-up Christmas card{% endif %}">
 <meta property="og:description" content="Tap to open your card.">
 <meta property="og:url" content="{{ og_url }}">
 <meta property="og:image" content="{{ base_url }}{{ url_for('static', filename='img/og-' ~ card.template ~ '.jpg') }}">

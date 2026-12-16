@@ -73,6 +73,18 @@ EMOJI = [
     "🧝", "🛷", "🌲", "🍊", "🥧", "🐑", "☘️", "😀", "😂", "🥰", "☀️",
 ]
 
+# Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
+GENERAL_DESIGNS = {"you-got-this", "home-stretch"}
+
+
+def share_line(from_name, template, when=""):
+    """The opening words of the WhatsApp message. Plain text on purpose: a leading emoji showed up as a
+    broken box in some WhatsApp apps."""
+    if template in GENERAL_DESIGNS:
+        return f"{from_name} has a message for you!{when}"
+    return f"{from_name} made you a pop-up Christmas card!{when}"
+
+
 # Starter wording the sender can cycle through with one tap
 SUGGESTIONS = [
     "Wishing you a cosy, snowy, happy Christmas full of warm lights and good company.",

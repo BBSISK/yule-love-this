@@ -49,7 +49,8 @@ def create_app(overrides=None):
                 "controller": {"name": app.config["CONTROLLER_NAME"],
                                "address": app.config["CONTROLLER_ADDRESS"],
                                "email": app.config["CONTROLLER_EMAIL"]},
-                "base_url": app.config["BASE_URL"]}
+                "base_url": app.config["BASE_URL"],
+                "general_designs": __import__("catalog").GENERAL_DESIGNS}
 
     @app.context_processor
     def versioned_static():

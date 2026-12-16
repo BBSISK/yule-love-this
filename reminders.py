@@ -73,7 +73,8 @@ def send_whatsapp_template(to_e164, content_sid, variables):
 def _email_body(card, url):
     from cards import _nice_date  # local import: cards imports this module
     who = card.to_name or "them"
-    wa = "https://wa.me/?text=" + urllib.parse.quote(f"🎄 {card.from_name} made you a pop-up Christmas card, and it's open now! Tap to see it 👉 {url}")
+    import catalog  # local import, like _nice_date above
+    wa = "https://wa.me/?text=" + urllib.parse.quote(f"{catalog.share_line(card.from_name, card.template)} It's open now, tap to see it: {url}")
     return (f"Your card for {who} is unlocked and open now.\n\n"
             f"Give them a nudge so they open it today:\n{wa}\n\n"
             f"Or copy the link: {url}\n\n"
