@@ -24,6 +24,9 @@
   <meta name="description" content="{% block description %}Make a 3D pop-up Christmas card with your photos and message, and send it on WhatsApp in a minute. Private, and deleted automatically after {{ retention_days }} days.{% endblock %}">
   {% block meta %}{% endblock %}
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+  <meta name="apple-mobile-web-app-title" content="Yule Love This">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/scene.css') }}">
 </head>

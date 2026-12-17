@@ -2,10 +2,11 @@
   const data = JSON.parse(document.getElementById('ylt-data').textContent).card;
   const host = document.getElementById('card-host');
   const after = document.getElementById('after-open');
-  let counted = false;
+  let counted = false, hintArmed = false;
   const card = YLT.renderCard(host, data, {
     onOpen: function () {
       after.classList.add('show'); if (react) react.hidden = false;
+      armPhotoHint();
       if (!counted) {
         counted = true;
         try { navigator.sendBeacon(host.dataset.openedUrl); } catch (e) { /* the counter is a nicety */ }
@@ -105,6 +106,89 @@
       document.addEventListener('keydown', onKey);
       x.focus();
     });
+  }
+  /* ---- "Tap a photo" hint ----
+   * Photos can be tapped to zoom in most designs, but people rarely find that out. Give them about ten seconds after the
+   * card opens to read the message, then fade in a small hint over the card. Any tap on the card (or the hint timing out)
+   * hides it, and it shows at most once per visit. */
+  function armPhotoHint() {
+    const hint = document.getElementById('photo-hint');
+    if (!hint || hintArmed) return;
+    const tpl = (YLT.templates || {})[data.template] || {};
+    const zooms = tpl.candle || tpl.cracker || tpl.frost || tpl.sparkler || tpl.youGotThis || tpl.homeStretch || tpl.gl;
+    if (!zooms || !(data.photos || []).length) return;
+    hintArmed = true;
+    let showT = 0, hideT = 0;
+    const hide = () => {
+      clearTimeout(showT); clearTimeout(hideT);
+      hint.classList.remove('show');
+      setTimeout(() => { hint.hidden = true; }, 500);
+      host.removeEventListener('pointerdown', hide);
+    };
+    host.addEventListener('pointerdown', hide); // tapped something already? then they don't need telling
+    showT = setTimeout(() => {
+      hint.hidden = false;
+      requestAnimationFrame(() => hint.classList.add('show'));
+      hideT = setTimeout(hide, 8000);
+    }, 10000);
+  }
+
+  /* ---- Make your own · Share ----
+   * One button that opens a row of chips in place (no pop-up): the website, add it to the Home Screen, and share a link
+   * to the site. It shares the site, never this card's private link. */
+  const shareToggle = document.getElementById('share-toggle');
+  const chips = document.getElementById('share-chips');
+  if (shareToggle && chips) {
+    const siteUrl = chips.dataset.siteUrl || (location.origin + '/');
+    const shareText = 'Make a 3D pop-up Christmas card with your photos and send it on WhatsApp 🎄';
+    const note = document.getElementById('share-note');
+    const more = document.getElementById('share-more');
+    const say = (t) => { note.textContent = t || ''; };
+    shareToggle.addEventListener('click', function () {
+      const open = chips.hidden;
+      chips.hidden = !open;
+      shareToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (!open) { more.hidden = true; say(''); }
+    });
+
+    const wa = document.getElementById('share-wa');
+    wa.href = 'https://wa.me/?text=' + encodeURIComponent(shareText + '\n' + siteUrl);
+    document.getElementById('share-site').addEventListener('click', async function () {
+      say('');
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Yule Love This', text: shareText, url: siteUrl }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; /* otherwise fall through to the chips */ }
+      }
+      more.hidden = false;
+    });
+    document.getElementById('share-copy').addEventListener('click', async function () {
+      try { await navigator.clipboard.writeText(siteUrl); }
+      catch (err) {
+        const t = document.createElement('textarea'); t.value = siteUrl; document.body.append(t); t.select();
+        try { document.execCommand('copy'); } catch (e2) { /* nothing else to try */ } t.remove();
+      }
+      say('Link copied: ' + siteUrl);
+    });
+
+    const install = document.getElementById('install-app');
+    const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    if (standalone) install.hidden = true;
+    install.addEventListener('click', async function () {
+      say('');
+      const p = YLT.installPrompt;
+      if (p) {
+        YLT.installPrompt = null;
+        try { p.prompt(); const r = await p.userChoice; if (r && r.outcome === 'accepted') { install.hidden = true; say('Added. Look for the gold star on your Home Screen ⭐'); } }
+        catch (e) { /* the browser said no; leave the chip for another go */ }
+        return;
+      }
+      const ua = navigator.userAgent || '';
+      const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      if (ios) say('In Safari, tap the Share button ⬆️ then "Add to Home Screen". (In WhatsApp, open this page in Safari first.)');
+      else if (/Android/.test(ua)) say('Open your browser menu ⋮ and tap "Add to Home screen" or "Install app".');
+      else say('Look for the install icon at the end of the address bar, or "Install" in your browser menu.');
+    });
+    window.addEventListener('appinstalled', function () { install.hidden = true; });
   }
   document.getElementById('replay').addEventListener('click', function () {
     after.classList.remove('show');

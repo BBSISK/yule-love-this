@@ -14,13 +14,26 @@
 {% block content %}
 <div class="recipient">
   <div class="stage-wrap">
-    <div id="card-host" data-opened-url="{{ url_for('cards.card_opened', token=card.token) }}"></div>
+    <div class="host-wrap">
+      <div id="card-host" data-opened-url="{{ url_for('cards.card_opened', token=card.token) }}"></div>
+      <p class="photo-hint" id="photo-hint" aria-live="polite" hidden><span aria-hidden="true">👆</span> Tap a photo to see it bigger</p>
+    </div>
     <div class="after-open" id="after-open" data-react-url="{{ url_for('cards.card_react', token=card.token) }}">
       {% if card.video %}<button class="btn" id="watch-video" type="button" aria-haspopup="dialog">{% if card.video.kind == 'audio' %}🎙️ Play my voice note{% else %}🎥 Watch my video{% endif %}</button>{% endif %}
       {% if card.letter %}<button class="btn" id="read-letter" type="button" aria-haspopup="dialog">💌 Read my letter</button>{% endif %}
       <button class="btn btn-ghost" id="save-pic" type="button">🖼️ Save as picture</button>
       <button class="btn btn-ghost" id="replay" type="button">↻ Watch again</button>
-      <a class="btn" href="{{ url_for('pages.home') }}">Make your own 🎄</a>
+      <button class="btn" id="share-toggle" type="button" aria-expanded="false" aria-controls="share-chips">🎄 Make your own · Share</button>
+      <div class="share-chips" id="share-chips" hidden data-site-url="{{ base_url }}/">
+        <a class="chip" href="{{ url_for('pages.home') }}">🎄 Make your own card</a>
+        <button class="chip" type="button" id="share-site">🔗 Share Yule Love This</button>
+        <button class="chip" type="button" id="install-app">📲 Add to Home Screen</button>
+        <div class="share-more" id="share-more" hidden>
+          <a class="chip" id="share-wa" target="_blank" rel="noopener">💬 WhatsApp</a>
+          <button class="chip" type="button" id="share-copy">📋 Copy link</button>
+        </div>
+        <p class="share-note" id="share-note" role="status"></p>
+      </div>
     </div>
     {% if owner_preview %}<p class="tiny-brand">👀 Sender preview: your recipient sees a countdown until this card unlocks.</p>{% endif %}
     <div class="react" id="react" hidden>
