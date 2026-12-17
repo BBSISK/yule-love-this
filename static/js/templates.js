@@ -465,6 +465,19 @@
     <g transform="translate(690 470)"><circle cy="-25" r="40" fill="#fff"/><circle cy="-80" r="29" fill="#fff"/><circle cy="-120" r="20" fill="#fff"/><rect x="-22" y="-150" width="44" height="22" fill="#16161c"/><rect x="-32" y="-130" width="64" height="6" fill="#16161c"/><path d="M0 -118 l26 4 l-26 4z" fill="#ff7a1a"/><rect x="-24" y="-102" width="48" height="9" fill="#d43a46"/></g>
   </svg>`;
 
+  const wallThankYou = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="tysky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a22"/><stop offset=".55" stop-color="#10285a"/><stop offset="1" stop-color="#2f6b74"/></linearGradient>
+    <radialGradient id="tyglow"><stop offset="0" stop-color="#d8ff82" stop-opacity=".8"/><stop offset="1" stop-color="#78d230" stop-opacity="0"/></radialGradient></defs>
+    <rect width="920" height="560" fill="url(#tysky)"/>
+    <circle cx="790" cy="80" r="26" fill="#f3f6ff"/>
+    <path d="M0 370 Q230 320 460 365 T920 350 V560 H0Z" fill="#0b2447"/>
+    <path d="M0 420 Q230 390 460 415 T920 405 V560 H0Z" fill="#0a2a3a"/>
+    <circle cx="460" cy="330" r="150" fill="url(#tyglow)"/>
+    <path d="M410 250 H510 V268 Q540 292 540 330 V420 Q540 432 528 432 H392 Q380 432 380 420 V330 Q380 292 410 268Z" fill="#cfe8ff" fill-opacity=".22" stroke="#d7f0ff" stroke-opacity=".6" stroke-width="3"/>
+    <rect x="404" y="236" width="112" height="16" rx="4" fill="#d0a84c"/>
+    <ellipse cx="460" cy="440" rx="95" ry="16" fill="#8f6a44"/>
+    <g fill="#e8ff9a"><circle cx="430" cy="350" r="4"/><circle cx="480" cy="320" r="4"/><circle cx="455" cy="385" r="4"/><circle cx="500" cy="365" r="3"/><circle cx="420" cy="310" r="3"/><circle cx="470" cy="290" r="3"/><circle cx="300" cy="200" r="3"/><circle cx="640" cy="240" r="3"/></g>
+  </svg>`;
   const wallHomeStretch = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="hssky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f68b4"/><stop offset=".55" stop-color="#f1a98e"/><stop offset="1" stop-color="#ffdca4"/></linearGradient>
     <radialGradient id="hsglow"><stop offset="0" stop-color="#fff0c0" stop-opacity=".95"/><stop offset="1" stop-color="#ffc888" stop-opacity="0"/></radialGradient></defs>
@@ -553,6 +566,12 @@
       name: 'Home Stretch', emoji: '🏁', homeStretch: true,
       wall: wallHomeStretch,
       palette: { ink: '#fff6e8', panel: 'rgba(30,24,70,.66)', accent: '#ffd166', floorA: '#d6def2', floorB: '#ffffff', wrap: '#1f6f4a', ribbon: '#ffd166', page: '#1c2150', glow: 'rgba(255,214,140,.35)' },
+      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
+    },
+    'thank-you': {
+      name: 'Thank You', emoji: '✨', thankYou: true,
+      wall: wallThankYou,
+      palette: { ink: '#f4f8ff', panel: 'rgba(10,22,52,.72)', accent: '#d2ff7a', floorA: '#16384a', floorB: '#0a2a3a', wrap: '#10285a', ribbon: '#d2ff7a', page: '#0a1634', glow: 'rgba(200,255,120,.35)' },
       props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
     },
   };

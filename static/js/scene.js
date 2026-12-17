@@ -188,7 +188,7 @@
       e.stopPropagation();
       music.setMuted(!music.isMuted());
       paintSound();
-      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch) music.play(0.1);
+      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou) music.play(0.1);
     });
     const crackerHost = el('div', 'ylt-cracker-host');
     stage.append(persp, crackerHost, fx);
@@ -426,6 +426,37 @@
         if (state === 'open' && !opts.preview) hs.open(true);
       }).catch(() => { stage.classList.remove('ylt-hs'); });
     }
+    /* ----- interactive Thank You (designs flagged thankYou:true) ----- */
+    let ty = null, tyToken = 0;
+    function disposeThankYou() { tyToken++; if (ty) { ty.dispose(); ty = null; } crackerHost.textContent = ''; }
+    let tyLoader = window.__yltThankYou;
+    function loadThankYou() {
+      if (YLT.thankYou) return Promise.resolve();
+      if (!tyLoader) {
+        tyLoader = window.__yltThankYou = new Promise((ok, no) => {
+          const m = document.querySelector('meta[name="ylt-ty-js"]');
+          const s = document.createElement('script');
+          s.src = (m && m.content) || '/static/js/thankyou.js'; s.onload = ok; s.onerror = no; document.head.append(s);
+        });
+      }
+      return tyLoader;
+    }
+    function mountThankYou() {
+      const token = ++tyToken;
+      loadThankYou().then(() => {
+        if (token !== tyToken || !stage.isConnected || !YLT.thankYou) return;
+        ty = YLT.thankYou.create(crackerHost, cfg, {
+          preview: opts.preview,
+          reduce: reduceMotion(),
+          onOpen: () => {
+            state = 'open';
+            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            if (opts.onOpen) opts.onOpen();
+          },
+        });
+        if (state === 'open' && !opts.preview) ty.open(true);
+      }).catch(() => { stage.classList.remove('ylt-ty'); });
+    }
     function glStart(instant) {
       if (!gl) return;
       if (instant) gl.start(reduceMotion() ? 0 : -6000); else gl.start(0);
@@ -450,6 +481,7 @@
       disposeSparkler();
       disposeYouGotThis();
       disposeHomeStretch();
+      disposeThankYou();
       const isGL = !!tpl().gl;
       const isCracker = !!tpl().cracker;
       const isFrost = !!tpl().frost;
@@ -457,6 +489,7 @@
       const isSparkler = !!tpl().sparkler;
       const isYgt = !!tpl().youGotThis;
       const isHs = !!tpl().homeStretch;
+      const isTy = !!tpl().thankYou;
       stage.classList.toggle('ylt-gl', isGL);
       stage.classList.toggle('ylt-cracker', isCracker);
       stage.classList.toggle('ylt-frost', isFrost);
@@ -464,6 +497,7 @@
       stage.classList.toggle('ylt-sparkler', isSparkler);
       stage.classList.toggle('ylt-ygt', isYgt);
       stage.classList.toggle('ylt-hs', isHs);
+      stage.classList.toggle('ylt-ty', isTy);
       stage.style.touchAction = isGL ? 'pan-y' : '';
       if (isCracker) {
         patchText();
@@ -493,6 +527,11 @@
       if (isHs) {
         patchText();
         mountHomeStretch();
+        return;
+      }
+      if (isTy) {
+        patchText();
+        mountThankYou();
         return;
       }
       wallArt.innerHTML = tpl().wall();
@@ -621,6 +660,10 @@
         if (hs) hs.open(false);
         return;
       }
+      if (tpl().thankYou) {
+        if (ty) ty.open(false);
+        return;
+      }
       if (state !== 'closed') return;
       state = 'opening';
       if (!opts.preview) { music.unlock(); music.play(1.2); }
@@ -647,6 +690,7 @@
       if (sp) sp.reset();
       if (ygt) ygt.reset();
       if (hs) hs.reset();
+      if (ty) ty.reset();
       stage.classList.remove('is-lifting', 'is-open', 'is-settled');
       state = 'closed';
     }
@@ -682,6 +726,11 @@
         if (opts.preview && hs) hs.previewReveal(950);
         return;
       }
+      if (tpl().thankYou) {
+        reset();
+        if (opts.preview && ty) ty.previewReveal(950);
+        return;
+      }
       reset();
       stage.classList.add('is-replaying');
       void stage.offsetWidth;
@@ -711,10 +760,13 @@
       } else if (tpl().homeStretch && !tplChanged) {
         patchText();
         if (hs) hs.update(cfg);
+      } else if (tpl().thankYou && !tplChanged) {
+        patchText();
+        if (ty) ty.update(cfg);
       } else if (tplChanged) {
         timers.forEach(clearTimeout); timers = [];
         buildScene();
-        if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch) {
+        if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou) {
           stage.classList.remove('is-lifting', 'is-open', 'is-settled');
           state = 'closed';
           later(() => { if (stage.isConnected) open(); }, 950);
@@ -731,7 +783,7 @@
       if (emojiChanged) buildFloaters();
     }
 
-    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); disposeCandle(); disposeSparkler(); disposeYouGotThis(); disposeHomeStretch(); host.textContent = ''; }
+    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); disposeCandle(); disposeSparkler(); disposeYouGotThis(); disposeHomeStretch(); disposeThankYou(); host.textContent = ''; }
 
     /* ----- pointer tilt: move your mouse or finger and the whole card leans with you ----- */
     stage.addEventListener('pointermove', (e) => {
@@ -753,7 +805,7 @@
 
     buildScene();
     buildFloaters();
-    if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch) { settleOpen(true); }
+    if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou) { settleOpen(true); }
 
     return { open, replay, update, destroy, get state() { return state; }, el: stage };
   }

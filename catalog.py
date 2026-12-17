@@ -62,9 +62,14 @@ TEMPLATES = {
         "headline": "Great Job!",
         "message": "You've come so far. Keep going, the end is in sight! I'm so proud of you and cheering you on every step of the way.",
     },
+    "thank-you": {
+        "name": "Thank You",
+        "headline": "Thank You!",
+        "message": "Thank you so much. You made a real difference, and I'm truly grateful for everything you did.",
+    },
 }
 
-HEADLINES = ["Merry Christmas!", "Nollaig Shona Duit!", "Happy Christmas!", "Happy Holidays!", "Ho Ho Hello!", "Season's Greetings!", "You've Got This!", "Great Job!"]
+HEADLINES = ["Merry Christmas!", "Nollaig Shona Duit!", "Happy Christmas!", "Happy Holidays!", "Ho Ho Hello!", "Season's Greetings!", "You've Got This!", "Great Job!", "Thank You!"]
 
 EMOJI = [
     "🎄", "🎅", "🤶", "🦌", "⛄", "❄️", "⭐", "🌟", "🎁", "🔔",
@@ -74,7 +79,7 @@ EMOJI = [
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
-GENERAL_DESIGNS = {"you-got-this", "home-stretch"}
+GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you"}
 
 
 def share_line(from_name, template, when=""):
