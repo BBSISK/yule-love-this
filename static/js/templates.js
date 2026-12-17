@@ -465,6 +465,14 @@
     <g transform="translate(690 470)"><circle cy="-25" r="40" fill="#fff"/><circle cy="-80" r="29" fill="#fff"/><circle cy="-120" r="20" fill="#fff"/><rect x="-22" y="-150" width="44" height="22" fill="#16161c"/><rect x="-32" y="-130" width="64" height="6" fill="#16161c"/><path d="M0 -118 l26 4 l-26 4z" fill="#ff7a1a"/><rect x="-24" y="-102" width="48" height="9" fill="#d43a46"/></g>
   </svg>`;
 
+  const wallCongratulations = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="cgsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060c18"/><stop offset=".6" stop-color="#111d36"/><stop offset="1" stop-color="#282018"/></linearGradient>
+    <radialGradient id="cgglow"><stop offset="0" stop-color="#ffd86e" stop-opacity=".55"/><stop offset="1" stop-color="#ffd86e" stop-opacity="0"/></radialGradient></defs>
+    <rect width="920" height="560" fill="url(#cgsky)"/>
+    <circle cx="460" cy="290" r="240" fill="url(#cgglow)"/>
+    <g fill="#ffe29a" opacity=".7"><circle cx="180" cy="140" r="4"/><circle cx="720" cy="120" r="5"/><circle cx="310" cy="220" r="3"/><circle cx="620" cy="240" r="4"/><circle cx="460" cy="120" r="6"/></g>
+    <path d="M400 440 L435 280 L452 280 L422 440 Z M520 440 L485 280 L468 280 L498 440 Z" fill="#ffd97a" opacity=".75"/>
+  </svg>`;
   const wallNewYear = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="nysky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04071a"/><stop offset=".6" stop-color="#0d1b46"/><stop offset="1" stop-color="#4a3478"/></linearGradient>
     <radialGradient id="nyglow"><stop offset="0" stop-color="#ffd66e" stop-opacity=".55"/><stop offset="1" stop-color="#ffd66e" stop-opacity="0"/></radialGradient>
@@ -591,6 +599,12 @@
       name: 'New Year', emoji: '🎆', newYear: true,
       wall: wallNewYear,
       palette: { ink: '#f4f8ff', panel: 'rgba(10,16,44,.72)', accent: '#ffd76b', floorA: '#1a1f4d', floorB: '#0a0e28', wrap: '#0d1b46', ribbon: '#ffd76b', page: '#080d28', glow: 'rgba(255,214,110,.35)' },
+      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
+    },
+    'congratulations': {
+      name: 'Congratulations', emoji: '🍾', congratulations: true,
+      wall: wallCongratulations,
+      palette: { ink: '#f8f5ec', panel: 'rgba(10,14,28,.78)', accent: '#ffd86e', floorA: '#18243a', floorB: '#080d18', wrap: '#183d2b', ribbon: '#ffd86e', page: '#070c18', glow: 'rgba(255,216,110,.38)' },
       props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
     },
   };

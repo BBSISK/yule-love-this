@@ -265,17 +265,17 @@
 
 /* ---- Interactive full-canvas cards (Christmas Cracker, Frosty Window, Christmas Candle, Sparkler Sky & You Got This) ---- */
 .ylt-cracker-host { display: none; }
-.ylt-cracker .ylt-persp, .ylt-frost .ylt-persp, .ylt-candle .ylt-persp, .ylt-sparkler .ylt-persp, .ylt-ygt .ylt-persp, .ylt-hs .ylt-persp, .ylt-ty .ylt-persp, .ylt-ny .ylt-persp { display: none; }
-.ylt-cracker .ylt-cracker-host, .ylt-frost .ylt-cracker-host, .ylt-candle .ylt-cracker-host, .ylt-sparkler .ylt-cracker-host, .ylt-ygt .ylt-cracker-host, .ylt-hs .ylt-cracker-host, .ylt-ty .ylt-cracker-host, .ylt-ny .ylt-cracker-host {
+.ylt-cracker .ylt-persp, .ylt-frost .ylt-persp, .ylt-candle .ylt-persp, .ylt-sparkler .ylt-persp, .ylt-ygt .ylt-persp, .ylt-hs .ylt-persp, .ylt-ty .ylt-persp, .ylt-ny .ylt-persp, .ylt-cg .ylt-persp { display: none; }
+.ylt-cracker .ylt-cracker-host, .ylt-frost .ylt-cracker-host, .ylt-candle .ylt-cracker-host, .ylt-sparkler .ylt-cracker-host, .ylt-ygt .ylt-cracker-host, .ylt-hs .ylt-cracker-host, .ylt-ty .ylt-cracker-host, .ylt-ny .ylt-cracker-host, .ylt-cg .ylt-cracker-host {
   display: block; position: absolute; inset: 2cqw 3cqw 4cqw; border-radius: 2.8cqw; overflow: hidden;
   box-shadow: 0 3cqw 7cqw rgba(0,0,0,.45), 0 0 0 .35cqw rgba(255,255,255,.32) inset;
   z-index: 3;
 }
-.ylt-cracker .ylt-sound, .ylt-frost .ylt-sound, .ylt-candle .ylt-sound, .ylt-sparkler .ylt-sound, .ylt-ygt .ylt-sound, .ylt-hs .ylt-sound, .ylt-ty .ylt-sound, .ylt-ny .ylt-sound { display: grid; right: 4.5cqw; top: 4cqw; }
-.ylt-cr-root, .ylt-fr-root, .ylt-cd-root, .ylt-sp-root, .ylt-ygt-root, .ylt-hs-root, .ylt-ty-root, .ylt-ny-root { position: relative; width: 100%; height: 100%; touch-action: none; }
-.ylt-cr-canvas, .ylt-fr-canvas, .ylt-cd-canvas, .ylt-sp-canvas, .ylt-ygt-canvas, .ylt-hs-canvas, .ylt-ty-canvas, .ylt-ny-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+.ylt-cracker .ylt-sound, .ylt-frost .ylt-sound, .ylt-candle .ylt-sound, .ylt-sparkler .ylt-sound, .ylt-ygt .ylt-sound, .ylt-hs .ylt-sound, .ylt-ty .ylt-sound, .ylt-ny .ylt-sound, .ylt-cg .ylt-sound { display: grid; right: 4.5cqw; top: 4cqw; }
+.ylt-cr-root, .ylt-fr-root, .ylt-cd-root, .ylt-sp-root, .ylt-ygt-root, .ylt-hs-root, .ylt-ty-root, .ylt-ny-root, .ylt-cg-root { position: relative; width: 100%; height: 100%; touch-action: none; }
+.ylt-cr-canvas, .ylt-fr-canvas, .ylt-cd-canvas, .ylt-sp-canvas, .ylt-ygt-canvas, .ylt-hs-canvas, .ylt-ty-canvas, .ylt-ny-canvas, .ylt-cg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
 .ylt-sp-canvas { cursor: pointer; }
-.ylt-cr-canvas:active, .ylt-fr-canvas:active, .ylt-cd-canvas:active, .ylt-ygt-canvas:active, .ylt-hs-canvas:active, .ylt-ty-canvas:active, .ylt-ny-canvas:active { cursor: grabbing; }
+.ylt-cr-canvas:active, .ylt-fr-canvas:active, .ylt-cd-canvas:active, .ylt-ygt-canvas:active, .ylt-hs-canvas:active, .ylt-ty-canvas:active, .ylt-ny-canvas:active, .ylt-cg-canvas:active { cursor: grabbing; }
 .ylt-sp-btn { background: linear-gradient(180deg, #ffe28a, #e8a735); color: #2b1300; border-color: rgba(255, 240, 190, .65); }
 .ylt-sp-btn:hover { background: linear-gradient(180deg, #ffeaad, #f0b443); }
 .ylt-cr-btn {

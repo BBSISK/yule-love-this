@@ -611,7 +611,7 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert client.get("/static/img/sparkler-sky.jpg").status_code == 200
     assert client.get("/static/img/og-sparkler.jpg").status_code == 200
 
-    assert order[-4:] == ["you-got-this", "home-stretch", "thank-you", "new-year"]
+    assert order[-5:] == ["you-got-this", "home-stretch", "thank-you", "new-year", "congratulations"]
     r3 = make_card(client, template="you-got-this", headline="You've Got This!")
     assert r3.status_code == 201, r3.get_data(as_text=True)
     page3 = client.get(r3.get_json()["url"].replace("http://testserver", ""))
@@ -656,6 +656,19 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert client.get("/static/img/og-new-year.jpg").status_code == 200
     assert b"ylt-ny-clock" in page6.data and b"ylt-ny-fw" in page6.data
     assert client.get("/static/img/ny-clock-night.jpg").status_code == 200 and client.get("/static/img/ny-fireworks.jpg").status_code == 200
+
+    r7 = make_card(client, template="congratulations", headline="Congratulations!")
+    assert r7.status_code == 201, r7.get_data(as_text=True)
+    assert "Christmas" not in r7.get_json()["share_text"] and "message for you" in r7.get_json()["share_text"]
+    page7 = client.get(r7.get_json()["url"].replace("http://testserver", ""))
+    assert page7.status_code == 200 and b"congratulations" in page7.data and b"ylt-cg-js" in page7.data
+    js7 = client.get("/static/js/congratulations.js")
+    assert js7.status_code == 200 and b"YLT.congratulations" in js7.data
+    assert client.get("/static/img/og-congratulations.jpg").status_code == 200
+    assert b"ylt-cg-bottle" in page7.data and b"ylt-cg-cork" in page7.data and b"ylt-cg-toast" in page7.data
+    assert client.get("/static/img/cg-bottle.jpg").status_code == 200
+    assert client.get("/static/img/cg-cork.png").status_code == 200
+    assert client.get("/static/img/cg-toast.jpg").status_code == 200
 
 
 def test_clone_media_allows_repurposing_card_for_second_recipient(app, client, tmp_path):
