@@ -188,7 +188,7 @@
       e.stopPropagation();
       music.setMuted(!music.isMuted());
       paintSound();
-      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations) music.play(0.1);
+      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck) music.play(0.1);
     });
     const crackerHost = el('div', 'ylt-cracker-host');
     stage.append(persp, crackerHost, fx);
@@ -519,6 +519,68 @@
         if (state === 'open' && !opts.preview) cg.open(true);
       }).catch(() => { stage.classList.remove('ylt-cg'); });
     }
+    /* ----- interactive Birthday (designs flagged birthday:true) ----- */
+    let bd = null, bdToken = 0;
+    function disposeBirthday() { bdToken++; if (bd) { bd.dispose(); bd = null; } crackerHost.textContent = ''; }
+    let bdLoader = window.__yltBirthday;
+    function loadBirthday() {
+      if (YLT.birthday) return Promise.resolve();
+      if (!bdLoader) {
+        bdLoader = window.__yltBirthday = new Promise((ok, no) => {
+          const m = document.querySelector('meta[name="ylt-bd-js"]');
+          const s = document.createElement('script');
+          s.src = (m && m.content) || '/static/js/birthday.js'; s.onload = ok; s.onerror = no; document.head.append(s);
+        });
+      }
+      return bdLoader;
+    }
+    function mountBirthday() {
+      const token = ++bdToken;
+      loadBirthday().then(() => {
+        if (token !== bdToken || !stage.isConnected || !YLT.birthday) return;
+        bd = YLT.birthday.create(crackerHost, cfg, {
+          preview: opts.preview,
+          reduce: reduceMotion(),
+          onOpen: () => {
+            state = 'open';
+            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            if (opts.onOpen) opts.onOpen();
+          },
+        });
+        if (state === 'open' && !opts.preview) bd.open(true);
+      }).catch(() => { stage.classList.remove('ylt-bd'); });
+    }
+    /* ----- interactive Good Luck (designs flagged goodLuck:true) ----- */
+    let glk = null, glkToken = 0;
+    function disposeGoodLuck() { glkToken++; if (glk) { glk.dispose(); glk = null; } crackerHost.textContent = ''; }
+    let glkLoader = window.__yltGoodLuck;
+    function loadGoodLuck() {
+      if (YLT.goodLuck) return Promise.resolve();
+      if (!glkLoader) {
+        glkLoader = window.__yltGoodLuck = new Promise((ok, no) => {
+          const m = document.querySelector('meta[name="ylt-gl-js"]');
+          const s = document.createElement('script');
+          s.src = (m && m.content) || '/static/js/goodluck.js'; s.onload = ok; s.onerror = no; document.head.append(s);
+        });
+      }
+      return glkLoader;
+    }
+    function mountGoodLuck() {
+      const token = ++glkToken;
+      loadGoodLuck().then(() => {
+        if (token !== glkToken || !stage.isConnected || !YLT.goodLuck) return;
+        glk = YLT.goodLuck.create(crackerHost, cfg, {
+          preview: opts.preview,
+          reduce: reduceMotion(),
+          onOpen: () => {
+            state = 'open';
+            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            if (opts.onOpen) opts.onOpen();
+          },
+        });
+        if (state === 'open' && !opts.preview) glk.open(true);
+      }).catch(() => { stage.classList.remove('ylt-glk'); });
+    }
     function glStart(instant) {
       if (!gl) return;
       if (instant) gl.start(reduceMotion() ? 0 : -6000); else gl.start(0);
@@ -546,6 +608,8 @@
       disposeThankYou();
       disposeNewYear();
       disposeCongratulations();
+      disposeBirthday();
+      disposeGoodLuck();
       const isGL = !!tpl().gl;
       const isCracker = !!tpl().cracker;
       const isFrost = !!tpl().frost;
@@ -556,6 +620,8 @@
       const isTy = !!tpl().thankYou;
       const isNy = !!tpl().newYear;
       const isCg = !!tpl().congratulations;
+      const isBd = !!tpl().birthday;
+      const isGlk = !!tpl().goodLuck;
       stage.classList.toggle('ylt-gl', isGL);
       stage.classList.toggle('ylt-cracker', isCracker);
       stage.classList.toggle('ylt-frost', isFrost);
@@ -566,6 +632,8 @@
       stage.classList.toggle('ylt-ty', isTy);
       stage.classList.toggle('ylt-ny', isNy);
       stage.classList.toggle('ylt-cg', isCg);
+      stage.classList.toggle('ylt-bd', isBd);
+      stage.classList.toggle('ylt-glk', isGlk);
       stage.style.touchAction = isGL ? 'pan-y' : '';
       if (isCracker) {
         patchText();
@@ -610,6 +678,16 @@
       if (isCg) {
         patchText();
         mountCongratulations();
+        return;
+      }
+      if (isBd) {
+        patchText();
+        mountBirthday();
+        return;
+      }
+      if (isGlk) {
+        patchText();
+        mountGoodLuck();
         return;
       }
       wallArt.innerHTML = tpl().wall();
@@ -750,6 +828,14 @@
         if (cg) cg.open(false);
         return;
       }
+      if (tpl().birthday) {
+        if (bd) bd.open(false);
+        return;
+      }
+      if (tpl().goodLuck) {
+        if (glk) glk.open(false);
+        return;
+      }
       if (state !== 'closed') return;
       state = 'opening';
       if (!opts.preview) { music.unlock(); music.play(1.2); }
@@ -779,6 +865,8 @@
       if (ty) ty.reset();
       if (ny) ny.reset();
       if (cg) cg.reset();
+      if (bd) bd.reset();
+      if (glk) glk.reset();
       stage.classList.remove('is-lifting', 'is-open', 'is-settled');
       state = 'closed';
     }
@@ -829,6 +917,16 @@
         if (opts.preview && cg) cg.previewReveal(950);
         return;
       }
+      if (tpl().birthday) {
+        reset();
+        if (opts.preview && bd) bd.previewReveal(950);
+        return;
+      }
+      if (tpl().goodLuck) {
+        reset();
+        if (opts.preview && glk) glk.previewReveal(950);
+        return;
+      }
       reset();
       stage.classList.add('is-replaying');
       void stage.offsetWidth;
@@ -867,10 +965,16 @@
       } else if (tpl().congratulations && !tplChanged) {
         patchText();
         if (cg) cg.update(cfg);
+      } else if (tpl().birthday && !tplChanged) {
+        patchText();
+        if (bd) bd.update(cfg);
+      } else if (tpl().goodLuck && !tplChanged) {
+        patchText();
+        if (glk) glk.update(cfg);
       } else if (tplChanged) {
         timers.forEach(clearTimeout); timers = [];
         buildScene();
-        if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations) {
+        if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck) {
           stage.classList.remove('is-lifting', 'is-open', 'is-settled');
           state = 'closed';
           later(() => { if (stage.isConnected) open(); }, 950);
@@ -887,7 +991,7 @@
       if (emojiChanged) buildFloaters();
     }
 
-    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); disposeCandle(); disposeSparkler(); disposeYouGotThis(); disposeHomeStretch(); disposeThankYou(); disposeNewYear(); disposeCongratulations(); host.textContent = ''; }
+    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); disposeCandle(); disposeSparkler(); disposeYouGotThis(); disposeHomeStretch(); disposeThankYou(); disposeNewYear(); disposeCongratulations(); disposeBirthday(); disposeGoodLuck(); host.textContent = ''; }
 
     /* ----- pointer tilt: move your mouse or finger and the whole card leans with you ----- */
     stage.addEventListener('pointermove', (e) => {
@@ -909,7 +1013,7 @@
 
     buildScene();
     buildFloaters();
-    if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations) { settleOpen(true); }
+    if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck) { settleOpen(true); }
 
     return { open, replay, update, destroy, get state() { return state; }, el: stage };
   }

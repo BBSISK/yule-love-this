@@ -12,11 +12,18 @@
     message: data.templates[ids[0]].message,
     emoji: [], photos: [], // photos: { tmp: blobURL, id: serverId|null, busy: bool }
   };
-  const touched = { headline: false, message: false };
+  const touched = { headline: false, message: false, emoji: false };
   let suggestIdx = -1;
+  const catOf = (id) => (data.templateCategory && data.templateCategory[id]) || 'christmas';
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const status = (msg, isErr) => { const s = $('#status'); s.textContent = msg || ''; s.className = 'status' + (isErr ? ' error' : ''); };
+  const mediaStatus = (msg, isErr) => {
+    const s = $('#media-status');
+    if (!s) { status(msg, isErr); return; }
+    s.textContent = msg || '';
+    s.className = 'status' + (isErr ? ' error' : '');
+  };
 
   let lastSent = null; // { id, url, share_text }
   function reopenForEdit(opts) {
@@ -45,13 +52,24 @@
   const refresh = () => { clearTimeout(timer); timer = setTimeout(() => preview.update(cfg()), 120); };
   $('#replay-preview').addEventListener('click', () => preview.replay());
 
+  /* mobile preview collapse toggle so the form gets full height while typing */
+  const previewWrap = $('#builder-preview'), builderEl = $('#builder'), toggleBtn = $('#toggle-preview');
+  if (toggleBtn && previewWrap && builderEl) {
+    toggleBtn.addEventListener('click', () => {
+      const collapsed = previewWrap.classList.toggle('is-collapsed');
+      builderEl.classList.toggle('preview-collapsed', collapsed);
+      toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      toggleBtn.textContent = collapsed ? '▾ Show preview' : '▴ Hide';
+    });
+  }
+
   /* full-size preview: the same card at full size, opening with the real animation */
   const overlay = $('#full'); let big = null;
   $('#full-preview').addEventListener('click', () => {
     overlay.hidden = false; document.body.style.overflow = 'hidden';
     big = YLT.renderCard($('#full-host'), cfg(), {});
     const curTpl = YLT.templates[state.template];
-    if (!(curTpl && (curTpl.cracker || curTpl.frost || curTpl.candle || curTpl.sparkler || curTpl.youGotThis || curTpl.homeStretch || curTpl.thankYou || curTpl.newYear || curTpl.congratulations))) {
+    if (!(curTpl && (curTpl.cracker || curTpl.frost || curTpl.candle || curTpl.sparkler || curTpl.youGotThis || curTpl.homeStretch || curTpl.thankYou || curTpl.newYear || curTpl.congratulations || curTpl.birthday || curTpl.goodLuck))) {
       setTimeout(() => big && big.open(), 500);
     }
     $('#full-close').focus();
@@ -60,8 +78,49 @@
   $('#full-close').addEventListener('click', closeFull);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !overlay.hidden) closeFull(); });
 
-  /* ---- 1. design tiles ---- */
+  /* ---- 1. category pills + design tiles ---- */
   const tiles = $('#tiles');
+  const tileMap = new Map();
+  const DEFAULT_EMOJI_BY_TPL = {
+    birthday: ['🎂', '🎉', '✨'],
+    'good-luck': ['🍀', '✨', '🌟'],
+    congratulations: ['🥂', '🎉', '✨'],
+    'new-year': ['🥂', '🎉', '✨'],
+    'thank-you': ['💐', '✨', '❤️'],
+  };
+  const DEFAULT_EMOJI_BY_CAT = {
+    celebrations: ['🥂', '🎉', '✨'],
+    everyday: ['✨', '🌟', '☀️'],
+    christmas: ['❄️', '🎄', '⭐'],
+  };
+  function defaultEmojiFor(id) {
+    const pick = DEFAULT_EMOJI_BY_TPL[id] || DEFAULT_EMOJI_BY_CAT[catOf(id)] || DEFAULT_EMOJI_BY_CAT.christmas;
+    return pick.filter((e) => data.emoji.includes(e));
+  }
+
+  let syncEmojiButtons = () => {};
+  let renderHeadlineChips = () => {};
+  let renderSignoffChips = () => {};
+
+  function selectTemplate(id) {
+    const prev = data.templates[state.template];
+    const next = data.templates[id];
+    const prevCat = catOf(state.template);
+    const nextCat = catOf(id);
+    if (!touched.headline || state.headline === prev.headline) { state.headline = next.headline; $('#headline').value = state.headline; touched.headline = false; }
+    if (!touched.message || state.message === prev.message) { state.message = next.message; $('#message').value = state.message; touched.message = false; counter(); }
+    state.template = id;
+    if (prevCat !== nextCat) suggestIdx = -1;
+    if (!touched.emoji) {
+      state.emoji = defaultEmojiFor(id);
+      syncEmojiButtons();
+    }
+    renderHeadlineChips();
+    renderSignoffChips();
+    reopenForEdit();
+    refresh();
+  }
+
   ids.forEach((id, i) => {
     const t = YLT.templates[id];
     const label = el('label', 'tile');
@@ -69,48 +128,105 @@
     const face = el('span', 'tile-face', t.emoji);
     face.style.background = `linear-gradient(160deg, ${t.palette.page}, ${t.palette.wrap})`;
     label.append(input, face, el('span', 'tile-name', t.name));
-    input.addEventListener('change', () => {
-      const prev = data.templates[state.template];
-      const next = data.templates[id];
-      if (!touched.headline || state.headline === prev.headline) { state.headline = next.headline; $('#headline').value = state.headline; touched.headline = false; syncChips(); }
-      if (!touched.message || state.message === prev.message) { state.message = next.message; $('#message').value = state.message; touched.message = false; counter(); }
-      state.template = id;
-      reopenForEdit();
-      refresh();
-    });
+    input.addEventListener('change', () => selectTemplate(id));
+    tileMap.set(id, { label, input });
     tiles.append(label);
   });
 
+  const catPills = $('#cat-pills');
+  const categories = data.categories || [{ id: 'all', label: 'All' }];
+  let activeCat = 'all';
+  if (catPills) {
+    categories.forEach((c) => {
+      const btn = el('button', 'cat-pill', c.label);
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', c.id === activeCat ? 'true' : 'false');
+      btn.addEventListener('click', () => {
+        activeCat = c.id;
+        catPills.querySelectorAll('.cat-pill').forEach((p, idx) => {
+          p.setAttribute('aria-selected', categories[idx].id === activeCat ? 'true' : 'false');
+        });
+        let firstVisible = null;
+        ids.forEach((id) => {
+          const vis = activeCat === 'all' || catOf(id) === activeCat;
+          tileMap.get(id).label.hidden = !vis;
+          if (vis && !firstVisible) firstVisible = id;
+        });
+        tiles.scrollLeft = 0;
+        if (firstVisible && tileMap.get(state.template).label.hidden) {
+          tileMap.get(firstVisible).input.checked = true;
+          selectTemplate(firstVisible);
+        }
+      });
+      catPills.append(btn);
+    });
+  }
+
   /* ---- 2. words ---- */
   const chips = $('#headline-chips');
-  data.headlines.forEach((h) => {
-    const b = el('button', 'chip', h); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', () => { state.headline = h; touched.headline = true; $('#headline').value = h; syncChips(); reopenForEdit(); refresh(); });
-    chips.append(b);
-  });
-  function syncChips() { chips.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', b.textContent === state.headline ? 'true' : 'false')); }
+  const HEADLINES_BY_CAT = {
+    christmas: ['Merry Christmas!', 'Nollaig Shona Duit!', 'Happy Christmas!', 'Happy Holidays!', 'Ho Ho Hello!', "Season's Greetings!"],
+    celebrations: ['Happy Birthday!', 'Congratulations!', 'Happy New Year!'],
+    everyday: ['Good Luck!', 'Thank You!', "You've Got This!", 'Great Job!'],
+  };
+  let showAllHeadlines = false;
+  function syncChips() { chips.querySelectorAll('.chip').forEach((b) => { if (b.dataset.hl) b.setAttribute('aria-pressed', b.dataset.hl === state.headline ? 'true' : 'false'); }); }
+  renderHeadlineChips = function () {
+    chips.textContent = '';
+    const cat = catOf(state.template);
+    const base = showAllHeadlines ? data.headlines : (HEADLINES_BY_CAT[cat] || data.headlines).filter((h) => data.headlines.includes(h));
+    const list = base.slice();
+    if (!showAllHeadlines && data.headlines.includes(state.headline) && !list.includes(state.headline)) list.push(state.headline);
+    list.forEach((h) => {
+      const b = el('button', 'chip', h); b.type = 'button'; b.dataset.hl = h; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => { state.headline = h; touched.headline = true; $('#headline').value = h; syncChips(); reopenForEdit(); refresh(); });
+      chips.append(b);
+    });
+    if (!showAllHeadlines && list.length < data.headlines.length) {
+      const more = el('button', 'chip', '+ All'); more.type = 'button';
+      more.addEventListener('click', () => { showAllHeadlines = true; renderHeadlineChips(); });
+      chips.append(more);
+    }
+    syncChips();
+  };
   $('#headline').value = state.headline; $('#to').value = state.to; $('#from').value = state.from; $('#message').value = state.message;
-  syncChips();
+  renderHeadlineChips();
+
   /* sign-off wording: quick picks plus a free text box; empty = just the name */
   const soChips = $('#signoff-chips');
-  ['With love from', 'Best wishes from', 'Warmest wishes,', 'Love,', 'From', 'Merry Christmas from', 'Just my name'].forEach((w) => {
-    const b = el('button', 'chip', w); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', () => { state.signoff = w === 'Just my name' ? '' : w; $('#signoff').value = state.signoff; syncSo(); reopenForEdit(); refresh(); });
-    soChips.append(b);
-  });
+  const SIGNOFFS_BY_CAT = {
+    christmas: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Love,', 'From', 'Merry Christmas from', 'Just my name'],
+    celebrations: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Cheers from', 'Love,', 'From', 'Just my name'],
+    everyday: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Love,', 'From', 'Just my name'],
+  };
   function syncSo() { soChips.querySelectorAll('.chip').forEach((b) => { const w = b.textContent === 'Just my name' ? '' : b.textContent; b.setAttribute('aria-pressed', w === state.signoff ? 'true' : 'false'); }); }
-  $('#signoff').value = state.signoff; syncSo();
+  renderSignoffChips = function () {
+    soChips.textContent = '';
+    const list = SIGNOFFS_BY_CAT[catOf(state.template)] || SIGNOFFS_BY_CAT.christmas;
+    list.forEach((w) => {
+      const b = el('button', 'chip', w); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => { state.signoff = w === 'Just my name' ? '' : w; $('#signoff').value = state.signoff; syncSo(); reopenForEdit(); refresh(); });
+      soChips.append(b);
+    });
+    syncSo();
+  };
+  $('#signoff').value = state.signoff; renderSignoffChips();
   $('#signoff').addEventListener('input', (e) => { state.signoff = e.target.value; syncSo(); reopenForEdit(); refresh(); });
 
-  const bind = (sel, key, onTouch) => $(sel).addEventListener('input', (e) => { state[key] = e.target.value; if (onTouch) touched[key] = true; if (key === 'headline') syncChips(); if (key === 'message') counter(); reopenForEdit(); refresh(); });
+  const bind = (sel, key, onTouch) => $(sel).addEventListener('input', (e) => {
+    if (e.target.setCustomValidity) e.target.setCustomValidity('');
+    state[key] = e.target.value; if (onTouch) touched[key] = true; if (key === 'headline') syncChips(); if (key === 'message') counter(); reopenForEdit(); refresh();
+  });
   bind('#headline', 'headline', true); bind('#to', 'to'); bind('#from', 'from'); bind('#message', 'message', true);
   function counter() { $('#count').textContent = state.message.length; }
   counter();
   state.letter = '';
   $('#letter').addEventListener('input', (e) => { state.letter = e.target.value; $('#letter-count').textContent = state.letter.length; reopenForEdit(); });
   $('#suggest').addEventListener('click', () => {
-    suggestIdx = (suggestIdx + 1) % data.suggestions.length;
-    state.message = data.suggestions[suggestIdx]; touched.message = true;
+    const pool = (data.suggestionsByCat && data.suggestionsByCat[catOf(state.template)]) || data.suggestions;
+    suggestIdx = (suggestIdx + 1) % pool.length;
+    state.message = pool[suggestIdx]; touched.message = true;
     $('#message').value = state.message; counter(); reopenForEdit(); refresh();
   });
 
@@ -136,16 +252,17 @@
       reopenForEdit();
       const p = { tmp: URL.createObjectURL(f), id: null, busy: true, fromCardId: null };
       state.photos.push(p); renderPhotos(); refresh();
+      mediaStatus('⏳ Uploading photo…');
       try {
         const fd = new FormData(); fd.append('file', f);
         const res = await fetch('/api/photos', { method: 'POST', body: fd, headers: { 'X-CSRFToken': YLT.csrf() }, credentials: 'same-origin' });
         const body = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(body.error || 'That photo didn\'t upload. Please try another.');
         p.id = body.id; p.busy = false;
-        status('');
+        mediaStatus('');
       } catch (err) {
         state.photos = state.photos.filter((x) => x !== p);
-        status(err.message, true);
+        mediaStatus(err.message, true);
       }
       renderPhotos(); refresh();
     }
@@ -173,18 +290,18 @@
     const audio = state.video.kind === 'audio';
     vPrev.hidden = audio; aPrev.hidden = !audio;
     (audio ? aPrev : vPrev).src = audio ? body.url : body.url + '#t=0.1';  // #t shows a still frame as the poster
-    vReady.hidden = false; actions.hidden = true; status('');
+    vReady.hidden = false; actions.hidden = true; mediaStatus(''); status('');
   }
   async function uploadMedia(url, fd, busyText) {
     state.video = { id: null, busy: true };
-    actions.hidden = true; status(busyText);
+    actions.hidden = true; mediaStatus(busyText);
     try {
       const res = await fetch(url, { method: 'POST', body: fd, headers: { 'X-CSRFToken': YLT.csrf() }, credentials: 'same-origin' });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'That didn\'t upload. Please try again.');
       showReady(body);
     } catch (err) {
-      state.video = null; actions.hidden = false; status(err.message, true);
+      state.video = null; actions.hidden = false; mediaStatus(err.message, true);
     }
   }
 
@@ -200,9 +317,9 @@
   vFile.addEventListener('change', async () => {
     const f = vFile.files[0]; vFile.value = '';
     if (!f) return;
-    if (f.size > maxMb * 1024 * 1024) { status('That video is over ' + maxMb + ' MB. Please trim it or pick a shorter one.', true); return; }
+    if (f.size > maxMb * 1024 * 1024) { mediaStatus('That video is over ' + maxMb + ' MB. Please trim it or pick a shorter one.', true); return; }
     const len = await videoLength(f);
-    if (len != null && len > maxSec + 0.5) { status('Videos can be up to ' + maxSec + ' seconds, and that one is about ' + Math.round(len) + '. Trim it in your Photos app and try again.', true); return; }
+    if (len != null && len > maxSec + 0.5) { mediaStatus('Videos can be up to ' + maxSec + ' seconds, and that one is about ' + Math.round(len) + '. Trim it in your Photos app and try again.', true); return; }
     const fd = new FormData(); fd.append('file', f);
     uploadMedia('/api/videos', fd, '⏳ Uploading your video…');
   });
@@ -225,14 +342,14 @@
   }
   function closeRecorder() { endStream(); rec = null; recBox.hidden = true; actions.hidden = false; }
   async function openRecorder(kind) {
-    status('');
+    mediaStatus('');
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia(kind === 'video'
         ? { video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true }
         : { audio: true });
     } catch (e) {
-      status(e && e.name === 'NotAllowedError'
+      mediaStatus(e && e.name === 'NotAllowedError'
         ? 'Camera or microphone access was blocked. Allow it in your browser settings, then try again.'
         : 'We couldn\'t find a camera or microphone on this device.', true);
       return;
@@ -250,7 +367,7 @@
     let mr;
     try {
       mr = new MediaRecorder(rec.stream, Object.assign(mime ? { mimeType: mime } : {}, rec.kind === 'video' ? { videoBitsPerSecond: 1500000, audioBitsPerSecond: 96000 } : { audioBitsPerSecond: 96000 }));
-    } catch (e) { status('This browser can\'t record here. Try uploading a video instead.', true); closeRecorder(); return; }
+    } catch (e) { mediaStatus('This browser can\'t record here. Try uploading a video instead.', true); closeRecorder(); return; }
     rec.mr = mr; rec.chunks = [];
     mr.ondataavailable = (e) => { if (e.data && e.data.size) rec.chunks.push(e.data); };
     mr.onstop = () => {
@@ -259,7 +376,7 @@
       const blob = new Blob(r.chunks, { type: mr.mimeType || mime || (r.kind === 'video' ? 'video/webm' : 'audio/webm') });
       endStream(); rec = null; recBox.hidden = true;
       if (r.cancelled) { actions.hidden = false; return; }
-      if (secs < 1 || !blob.size) { actions.hidden = false; status('That was too short. Please try again.', true); return; }
+      if (secs < 1 || !blob.size) { actions.hidden = false; mediaStatus('That was too short. Please try again.', true); return; }
       const fd = new FormData(); fd.append('file', blob, 'recording'); fd.append('kind', r.kind);
       uploadMedia('/api/recordings', fd, '⏳ Getting your ' + (r.kind === 'video' ? 'video' : 'voice note') + ' ready…');
     };
@@ -284,6 +401,7 @@
 
   $('#remove-video').addEventListener('click', () => {
     reopenForEdit();
+    mediaStatus('');
     const v = state.video; state.video = null;
     vPrev.removeAttribute('src'); vPrev.load(); aPrev.removeAttribute('src'); aPrev.load();
     vReady.hidden = true; actions.hidden = false;
@@ -292,6 +410,9 @@
 
   /* ---- 4. emoji ---- */
   const grid = $('#emoji-grid');
+  syncEmojiButtons = function () {
+    grid.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', state.emoji.includes(x.textContent) ? 'true' : 'false'));
+  };
   data.emoji.forEach((e) => {
     const b = el('button', null, e); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Emoji ' + e);
     b.addEventListener('click', () => {
@@ -299,15 +420,16 @@
       if (i >= 0) state.emoji.splice(i, 1);
       else if (state.emoji.length < L.emoji) state.emoji.push(e);
       else { status('You can pick up to ' + L.emoji + ' emoji.', true); return; }
+      touched.emoji = true;
       status('');
-      grid.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', state.emoji.includes(x.textContent) ? 'true' : 'false'));
+      syncEmojiButtons();
       reopenForEdit();
       refresh();
     });
     grid.append(b);
   });
-  state.emoji = ['❄️', '🎄', '⭐'].filter((e) => data.emoji.includes(e));
-  grid.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', state.emoji.includes(x.textContent) ? 'true' : 'false'));
+  state.emoji = defaultEmojiFor(state.template);
+  syncEmojiButtons();
   preview.update(cfg());
 
   /* ---- 5. options + create + send ---- */
@@ -319,7 +441,9 @@
   })();
   const remindBox = $('#remind-box');
   if (data.limits.whatsapp) $('#wa-num-wrap').hidden = false;
-  opensOn.addEventListener('input', () => { remindBox.hidden = !opensOn.value; });
+  const syncRemind = () => { remindBox.hidden = !opensOn.value; };
+  opensOn.addEventListener('input', syncRemind);
+  opensOn.addEventListener('change', syncRemind);
   /* ---- create + send ---- */
   async function cloneReusedMediaIfNeeded() {
     const byCard = new Map();
@@ -356,11 +480,22 @@
     }
   }
 
+  function focusField(sel, msg) {
+    const target = $(sel);
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target.focus({ preventScroll: true });
+    if (msg && target.setCustomValidity && target.reportValidity) {
+      target.setCustomValidity(msg);
+      setTimeout(() => target.reportValidity(), 220);
+    }
+  }
+
   $('#card-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (data.atCardLimit) { status('You have the maximum number of active cards. Delete one from My cards first.', true); return; }
-    if (!state.from.trim()) { status('Add your name so they know who it\'s from.', true); $('#from').focus(); return; }
-    if (!state.message.trim()) { status('Write a little message first.', true); $('#message').focus(); return; }
+    if (!state.from.trim()) { const m = 'Add your name so they know who it\'s from.'; status(m, true); focusField('#from', m); return; }
+    if (!state.message.trim()) { const m = 'Write a little message first.'; status(m, true); focusField('#message', m); return; }
     if (state.video && state.video.busy) { status('Hang on, your recording is still getting ready…', true); return; }
     if (state.photos.some((p) => p.busy)) { status('Hang on, your photos are still uploading…', true); return; }
     const btn = $('#create'); btn.disabled = true; status('Wrapping it up…');

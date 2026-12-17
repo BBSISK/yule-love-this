@@ -3,14 +3,19 @@
 {% block content %}
 <div class="wrap">
   <div class="builder" id="builder">
-    <div class="builder-preview">
+    <div class="builder-preview" id="builder-preview">
       <div class="preview-box"><div id="preview"></div></div>
-      <div class="preview-tools"><button class="btn btn-ghost" type="button" id="replay-preview">↻ Replay</button><button class="btn btn-ghost" type="button" id="full-preview">⤢ Full size</button></div>
+      <div class="preview-tools">
+        <button class="btn btn-ghost" type="button" id="replay-preview">↻ Replay</button>
+        <button class="btn btn-ghost" type="button" id="full-preview">⤢ Full size</button>
+        <button class="btn btn-ghost mobile-only" type="button" id="toggle-preview" aria-expanded="true">▴ Hide</button>
+      </div>
     </div>
 
     <form id="card-form" class="builder-form" autocomplete="off" novalidate>
       <section class="panel" aria-labelledby="s1">
         <h2 class="step-title" id="s1"><span>1</span> Pick a design</h2>
+        <div class="cat-pills" id="cat-pills" role="tablist" aria-label="Card categories"></div>
         <div class="tiles" id="tiles" role="radiogroup" aria-label="Card design"></div>
       </section>
 
@@ -72,6 +77,7 @@
             <audio id="audio-prev" controls preload="metadata" hidden></audio>
             <button type="button" class="chip" id="remove-video">Remove</button>
           </div>
+          <p class="status" id="media-status" role="status" aria-live="polite"></p>
           <p class="hint">Record up to 30 seconds, or upload a video. They tap to play it. Your camera and microphone are only used while you're recording, and nothing is saved until you finish. Location details are removed. It's deleted with the card.</p>
         </div>
       </section>

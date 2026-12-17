@@ -611,7 +611,7 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert client.get("/static/img/sparkler-sky.jpg").status_code == 200
     assert client.get("/static/img/og-sparkler.jpg").status_code == 200
 
-    assert order[-5:] == ["you-got-this", "home-stretch", "thank-you", "new-year", "congratulations"]
+    assert order[-7:] == ["you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck"]
     r3 = make_card(client, template="you-got-this", headline="You've Got This!")
     assert r3.status_code == 201, r3.get_data(as_text=True)
     page3 = client.get(r3.get_json()["url"].replace("http://testserver", ""))
@@ -669,6 +669,27 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert client.get("/static/img/cg-bottle.jpg").status_code == 200
     assert client.get("/static/img/cg-cork.png").status_code == 200
     assert client.get("/static/img/cg-toast.jpg").status_code == 200
+
+    r8 = make_card(client, template="birthday", headline="Happy Birthday!")
+    assert r8.status_code == 201, r8.get_data(as_text=True)
+    assert "Christmas" not in r8.get_json()["share_text"] and "message for you" in r8.get_json()["share_text"]
+    page8 = client.get(r8.get_json()["url"].replace("http://testserver", ""))
+    assert page8.status_code == 200 and b"birthday" in page8.data and b"ylt-bd-js" in page8.data
+    js8 = client.get("/static/js/birthday.js")
+    assert js8.status_code == 200 and b"YLT.birthday" in js8.data
+    assert client.get("/static/img/bd-cake.jpg").status_code == 200
+    assert client.get("/static/img/bd-party.jpg").status_code == 200
+    assert client.get("/static/img/og-birthday.jpg").status_code == 200
+
+    r9 = make_card(client, template="good-luck", headline="Good Luck!")
+    assert r9.status_code == 201, r9.get_data(as_text=True)
+    assert "Christmas" not in r9.get_json()["share_text"] and "message for you" in r9.get_json()["share_text"]
+    page9 = client.get(r9.get_json()["url"].replace("http://testserver", ""))
+    assert page9.status_code == 200 and b"good-luck" in page9.data and b"ylt-gl-js" in page9.data
+    js9 = client.get("/static/js/goodluck.js")
+    assert js9.status_code == 200 and b"YLT.goodLuck" in js9.data
+    assert client.get("/static/img/gl-clover.jpg").status_code == 200
+    assert client.get("/static/img/og-good-luck.jpg").status_code == 200
 
 
 def test_clone_media_allows_repurposing_card_for_second_recipient(app, client, tmp_path):

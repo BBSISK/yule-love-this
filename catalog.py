@@ -77,19 +77,60 @@ TEMPLATES = {
         "headline": "Congratulations!",
         "message": "So thrilled for you — every bit of hard work paid off in style. Raising a glass to you and everything brilliant still to come!",
     },
+    "birthday": {
+        "name": "Birthday",
+        "headline": "Happy Birthday!",
+        "message": "Make a big wish and blow out the candles! Wishing you a brilliant birthday filled with laughter, cake, and your favourite people.",
+    },
+    "good-luck": {
+        "name": "Good Luck",
+        "headline": "Good Luck!",
+        "message": "Sending you all the luck in the world! You've got everything it takes — go smash it and enjoy every moment.",
+    },
 }
 
-HEADLINES = ["Merry Christmas!", "Nollaig Shona Duit!", "Happy Christmas!", "Happy Holidays!", "Ho Ho Hello!", "Season's Greetings!", "You've Got This!", "Great Job!", "Thank You!", "Happy New Year!", "Congratulations!"]
+HEADLINES = [
+    "Merry Christmas!", "Nollaig Shona Duit!", "Happy Christmas!", "Happy Holidays!", "Ho Ho Hello!", "Season's Greetings!",
+    "You've Got This!", "Great Job!", "Thank You!", "Happy New Year!", "Congratulations!", "Happy Birthday!", "Good Luck!",
+]
 
 EMOJI = [
     "🎄", "🎅", "🤶", "🦌", "⛄", "❄️", "⭐", "🌟", "🎁", "🔔",
     "🕯️", "🍪", "🥛", "🧦", "🍷", "🥂", "🍾", "🎶", "🧣", "🧤",
     "☃️", "🍫", "🍬", "🍭", "🎉", "✨", "❤️", "💚", "🤍", "🐧",
-    "🧝", "🛷", "🌲", "🍊", "🥧", "🐑", "☘️", "😀", "😂", "🥰", "☀️",
+    "🧝", "🛷", "🌲", "🍊", "🥧", "🐑", "☘️", "😀", "😂", "🥰",
+    "☀️", "🎂", "🎈", "🍀", "🏆", "👏", "💐",
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
-GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations"}
+GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck"}
+
+CATEGORIES = [
+    {"id": "all", "label": "All"},
+    {"id": "celebrations", "label": "🎉 Celebrations"},
+    {"id": "everyday", "label": "💛 Everyday & Luck"},
+    {"id": "christmas", "label": "🎄 Christmas"},
+]
+
+TEMPLATE_CATEGORY = {
+    "candle": "christmas",
+    "cracker": "christmas",
+    "frost": "christmas",
+    "sparkler": "christmas",
+    "cabin-3d": "christmas",
+    "snowy-village": "christmas",
+    "christmas-tree": "christmas",
+    "fireside": "christmas",
+    "northern-lights": "christmas",
+    "gingerbread": "christmas",
+    "you-got-this": "everyday",
+    "home-stretch": "everyday",
+    "thank-you": "everyday",
+    "good-luck": "everyday",
+    "new-year": "celebrations",
+    "congratulations": "celebrations",
+    "birthday": "celebrations",
+}
 
 
 def share_line(from_name, template, when=""):
@@ -108,6 +149,22 @@ SUGGESTIONS = [
     "Nollaig Shona! Sending love, mince pies and a very merry pop-up hug.",
     "May your Christmas be merry, your wine be mulled and your Wi-Fi hold out.",
 ]
+
+SUGGESTIONS_BY_CAT = {
+    "christmas": SUGGESTIONS,
+    "celebrations": [
+        "So thrilled for you — every bit of hard work paid off in style. Raising a glass to you!",
+        "Make a big wish and enjoy every single second of your special day. Here's to a brilliant year ahead!",
+        "Huge congratulations! Couldn't be prouder of you — time to celebrate properly!",
+        "Wishing you laughter, cake, good company, and a year packed with great memories.",
+    ],
+    "everyday": [
+        "Sending you all the luck in the world! Trust yourself, take a deep breath, and go smash it.",
+        "Just wanted to say a huge thank you — you made a real difference and I'm so grateful.",
+        "You've put in the hard yards and you're more than ready. Cheering for you every step of the way!",
+        "Fingers crossed for you today! Remember how capable and brilliant you are.",
+    ],
+}
 
 
 REACTIONS = ["❤️", "😂", "🥹", "🎄", "👏", "🙏"]

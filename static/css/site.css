@@ -70,9 +70,9 @@ main { flex: 1; }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.2rem; backdrop-filter: blur(6px); }
 .panel + .panel { margin-top: 1rem; }
 label { display: block; font-weight: 600; margin: 0 0 .35rem; }
-input[type=text], input[type=email], textarea {
+input[type=text], input[type=email], input[type=date], input[type=tel], textarea {
   width: 100%; font: 400 1rem var(--font-body); color: var(--ink); background: rgba(0,0,0,.28); border: 1px solid var(--line);
-  border-radius: 12px; padding: .75rem .9rem;
+  border-radius: 12px; padding: .75rem .9rem; color-scheme: dark;
 }
 textarea { resize: vertical; min-height: 7.5rem; line-height: 1.45; }
 input::placeholder, textarea::placeholder { color: #9b8bb8; }
@@ -109,13 +109,23 @@ input::placeholder, textarea::placeholder { color: #9b8bb8; }
 /* builder */
 .builder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; padding-bottom: 3rem; }
 .builder > * { min-width: 0; }
-.builder-preview { position: sticky; top: 0; z-index: 5; padding: .5rem 0 .6rem; background: var(--bg1); box-shadow: 0 .8rem .8rem -.4rem var(--bg1); }
-.preview-box { width: min(54vw, 230px); margin: 0 auto; }
-.preview-tools { display: flex; justify-content: center; gap: .6rem; margin-top: .2rem; }
-.preview-tools .btn { padding: .45rem 1rem; font-size: .9rem; }
+.builder-preview { position: sticky; top: 0; z-index: 5; padding: .45rem 0 .55rem; background: var(--bg1); box-shadow: 0 .8rem .8rem -.4rem var(--bg1); }
+.builder-preview.is-collapsed .preview-box { display: none; }
+.builder-preview.is-collapsed #replay-preview { display: none; }
+.preview-box { width: min(46vw, 195px); margin: 0 auto; }
+.preview-tools { display: flex; justify-content: center; gap: .5rem; margin-top: .25rem; flex-wrap: wrap; }
+.preview-tools .btn { padding: .42rem .9rem; font-size: .88rem; }
+.builder-form input, .builder-form textarea, .builder-form section { scroll-margin-top: 16.5rem; }
+.builder.preview-collapsed .builder-form input, .builder.preview-collapsed .builder-form textarea, .builder.preview-collapsed .builder-form section { scroll-margin-top: 4.5rem; }
 .step-title { display: flex; align-items: center; gap: .6rem; font: 700 1.1rem var(--font-body); margin: 0 0 .8rem; }
 .step-title span { width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--gold); color: #2b1200; display: grid; place-items: center; font-size: .9rem; flex: none; }
-.tiles { display: flex; gap: .7rem; overflow-x: auto; padding: .2rem .1rem .6rem; scroll-snap-type: x proximity; margin: 0 -.2rem; }
+.cat-pills { display: flex; gap: .45rem; overflow-x: auto; padding: .15rem .1rem .55rem; margin: 0 -.15rem .25rem; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.cat-pills::-webkit-scrollbar { display: none; }
+.cat-pill { flex: none; font: 600 .88rem var(--font-body); padding: .42rem .9rem; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.cat-pill:hover { background: rgba(255,255,255,.14); }
+.cat-pill[aria-selected="true"] { background: var(--gold); color: #2b1200; border-color: var(--gold); }
+.cat-pill:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.tiles { display: flex; gap: .7rem; overflow-x: auto; padding: .2rem .1rem .6rem; scroll-snap-type: x proximity; margin: 0 -.2rem; -webkit-overflow-scrolling: touch; }
 .tile { flex: none; width: 6.6rem; scroll-snap-align: start; position: relative; }
 .tile input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
 .tile-face { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; height: 5.4rem; border-radius: 14px; border: 2px solid transparent; font-size: 2rem; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
@@ -146,7 +156,11 @@ input::placeholder, textarea::placeholder { color: #9b8bb8; }
 @media (min-width: 940px) {
   .builder { grid-template-columns: 1fr 380px; align-items: start; gap: 2rem; }
   .builder-preview { order: 2; top: 1rem; background: none; box-shadow: none; padding: 0; }
+  .builder-preview.is-collapsed .preview-box { display: block; }
+  .builder-preview.is-collapsed #replay-preview { display: inline-flex; }
   .preview-box { width: 100%; }
+  .mobile-only { display: none !important; }
+  .builder-form input, .builder-form textarea, .builder-form section { scroll-margin-top: 2rem; }
 }
 
 /* my cards */

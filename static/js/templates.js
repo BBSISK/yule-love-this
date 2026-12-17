@@ -465,6 +465,19 @@
     <g transform="translate(690 470)"><circle cy="-25" r="40" fill="#fff"/><circle cy="-80" r="29" fill="#fff"/><circle cy="-120" r="20" fill="#fff"/><rect x="-22" y="-150" width="44" height="22" fill="#16161c"/><rect x="-32" y="-130" width="64" height="6" fill="#16161c"/><path d="M0 -118 l26 4 l-26 4z" fill="#ff7a1a"/><rect x="-24" y="-102" width="48" height="9" fill="#d43a46"/></g>
   </svg>`;
 
+  const wallBirthday = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="bdsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b081c"/><stop offset=".6" stop-color="#221436"/><stop offset="1" stop-color="#48291d"/></linearGradient>
+    <radialGradient id="bdglow"><stop offset="0" stop-color="#ffd66e" stop-opacity=".6"/><stop offset="1" stop-color="#ffd66e" stop-opacity="0"/></radialGradient></defs>
+    <rect width="920" height="560" fill="url(#bdsky)"/>
+    <circle cx="460" cy="280" r="240" fill="url(#bdglow)"/>
+    <g fill="#ffe29a" opacity=".8"><circle cx="160" cy="140" r="4"/><circle cx="740" cy="130" r="5"/><circle cx="290" cy="230" r="3"/><circle cx="640" cy="220" r="4"/></g>
+  </svg>`;
+  const wallGoodLuck = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="glsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#072416"/><stop offset=".6" stop-color="#12442a"/><stop offset="1" stop-color="#24643c"/></linearGradient>
+    <radialGradient id="glglow"><stop offset="0" stop-color="#ffe47a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe47a" stop-opacity="0"/></radialGradient></defs>
+    <rect width="920" height="560" fill="url(#glsky)"/>
+    <circle cx="460" cy="280" r="240" fill="url(#glglow)"/>
+  </svg>`;
   const wallCongratulations = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="cgsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060c18"/><stop offset=".6" stop-color="#111d36"/><stop offset="1" stop-color="#282018"/></linearGradient>
     <radialGradient id="cgglow"><stop offset="0" stop-color="#ffd86e" stop-opacity=".55"/><stop offset="1" stop-color="#ffd86e" stop-opacity="0"/></radialGradient></defs>
@@ -605,6 +618,18 @@
       name: 'Congratulations', emoji: '🍾', congratulations: true,
       wall: wallCongratulations,
       palette: { ink: '#f8f5ec', panel: 'rgba(10,14,28,.78)', accent: '#ffd86e', floorA: '#18243a', floorB: '#080d18', wrap: '#183d2b', ribbon: '#ffd86e', page: '#070c18', glow: 'rgba(255,216,110,.38)' },
+      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
+    },
+    'birthday': {
+      name: 'Birthday', emoji: '🎂', birthday: true,
+      wall: wallBirthday,
+      palette: { ink: '#f8f2fa', panel: 'rgba(18,12,32,.78)', accent: '#ffd76b', floorA: '#301b3a', floorB: '#120a1e', wrap: '#5a2248', ribbon: '#ffd76b', page: '#100a1d', glow: 'rgba(255,214,118,.42)' },
+      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
+    },
+    'good-luck': {
+      name: 'Good Luck', emoji: '🍀', goodLuck: true,
+      wall: wallGoodLuck,
+      palette: { ink: '#eefaf2', panel: 'rgba(8,30,18,.78)', accent: '#ffd76b', floorA: '#164d2e', floorB: '#082415', wrap: '#1f6e3f', ribbon: '#f4d26a', page: '#072214', glow: 'rgba(255,224,118,.38)' },
       props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
     },
   };

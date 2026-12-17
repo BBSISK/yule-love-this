@@ -98,11 +98,14 @@ def create():
         "builder.html",
         builder_config={
             "order": list(catalog.TEMPLATES.keys()),
+            "categories": catalog.CATEGORIES,
+            "templateCategory": catalog.TEMPLATE_CATEGORY,
             "templates": {k: {"name": v["name"], "headline": v["headline"], "message": v["message"]}
                           for k, v in catalog.TEMPLATES.items()},
             "headlines": catalog.HEADLINES,
             "emoji": catalog.EMOJI,
             "suggestions": catalog.SUGGESTIONS,
+            "suggestionsByCat": catalog.SUGGESTIONS_BY_CAT,
             "limits": {
                 "maxHoldDays": cfg["MAX_HOLD_DAYS"], "whatsapp": whatsapp_enabled(), "video": {"seconds": cfg["MAX_VIDEO_SECONDS"], "mb": cfg["MAX_VIDEO_MB"]},
                 "message": cfg["MAX_MESSAGE_CHARS"], "letter": cfg["MAX_LETTER_CHARS"], "name": cfg["MAX_NAME_CHARS"],
