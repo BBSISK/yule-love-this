@@ -4,6 +4,12 @@
   window.YLT = window.YLT || {};
   window.YLT.csrf = csrf;
 
+  // Home Screen app: keep the browser's install offer so the "Add to Home Screen" chip can show it when tapped.
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.YLT.installPrompt = e; });
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () { /* the site works without it */ }); });
+  }
+
   document.addEventListener('submit', function (e) {
     const msg = e.target.getAttribute && e.target.getAttribute('data-confirm');
     if (msg && !window.confirm(msg)) e.preventDefault();

@@ -564,7 +564,7 @@ def test_cracker_design_is_offered_assets_served_and_cta_wording(app, client):
     page = client.get(r.get_json()["url"].replace("http://testserver", ""))
     assert page.status_code == 200
     assert b"cracker" in page.data
-    assert "Make your own 🎄".encode("utf-8") in page.data
+    assert "🎄 Make your own · Share".encode("utf-8") in page.data
     assert b"Make one back" not in page.data
     js = client.get("/static/js/cracker.js")
     assert js.status_code == 200 and b"YLT.cracker" in js.data
@@ -690,3 +690,18 @@ def test_sender_chooses_the_sign_off_wording(app, client):
 def test_static_files_are_always_revalidated(client):
     r = client.get("/static/js/scene.js")
     assert r.status_code == 200 and r.headers.get("Cache-Control") == "no-cache"
+
+
+def test_home_screen_app_files_and_share_chips(app, client):
+    sw = client.get("/sw.js")
+    assert sw.status_code == 200 and "javascript" in sw.headers["Content-Type"]
+    assert b"caches.open" not in sw.data and b"cache.put" not in sw.data  # private cards must never be stored on the phone
+    m = client.get("/manifest.webmanifest")
+    assert m.status_code == 200 and m.headers["Content-Type"].startswith("application/manifest+json")
+    for icon in m.get_json()["icons"]:
+        assert client.get(icon["src"]).status_code == 200
+    assert b'rel="manifest"' in client.get("/").data
+    login(client)
+    r = make_card(client, template="candle")
+    page = client.get(r.get_json()["url"].replace("http://testserver", "")).get_data(as_text=True)
+    assert 'id="share-chips"' in page and 'data-site-url="http://testserver/"' in page and 'id="photo-hint"' in page

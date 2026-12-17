@@ -1,7 +1,7 @@
 """Landing page, legal pages and account (GDPR export + delete)."""
 import json
 
-from flask import Blueprint, Response, current_app, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, Response, current_app, send_from_directory, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, logout_user
 
 import catalog
@@ -41,6 +41,23 @@ def terms():
 def health():
     db.session.execute(db.text("select 1"))
     return {"ok": True}
+
+
+# ---- Home Screen app (PWA) -----------------------------------------------------------------------
+# The service worker must be served from the root so it may control the whole site. It caches nothing (see the file).
+@bp.get("/sw.js")
+def service_worker():
+    resp = send_from_directory(current_app.static_folder + "/pwa", "sw.js", mimetype="text/javascript", max_age=0)
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+@bp.get("/manifest.webmanifest")
+def manifest():
+    resp = send_from_directory(current_app.static_folder + "/pwa", "manifest.webmanifest",
+                               mimetype="application/manifest+json", max_age=0)
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
 
 
 @bp.get("/robots.txt")
