@@ -16,7 +16,7 @@
   <div class="stage-wrap">
     <div class="host-wrap">
       <div id="card-host" data-opened-url="{{ url_for('cards.card_opened', token=card.token) }}"></div>
-      <p class="photo-hint" id="photo-hint" aria-live="polite" hidden><span aria-hidden="true">👆</span> Tap a photo to see it bigger</p>
+      <p class="photo-hint" id="photo-hint" aria-live="polite" hidden><span class="tw tw1" aria-hidden="true">✦</span><span class="tw tw2" aria-hidden="true">✧</span><span class="tw tw3" aria-hidden="true">✦</span><span class="ph-text">Psst… tap a photo for a closer look</span></p>
     </div>
     <div class="after-open" id="after-open" data-react-url="{{ url_for('cards.card_react', token=card.token) }}">
       {% if card.video %}<button class="btn" id="watch-video" type="button" aria-haspopup="dialog">{% if card.video.kind == 'audio' %}🎙️ Play my voice note{% else %}🎥 Watch my video{% endif %}</button>{% endif %}
