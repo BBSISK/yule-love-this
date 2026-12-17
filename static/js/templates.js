@@ -465,6 +465,19 @@
     <g transform="translate(690 470)"><circle cy="-25" r="40" fill="#fff"/><circle cy="-80" r="29" fill="#fff"/><circle cy="-120" r="20" fill="#fff"/><rect x="-22" y="-150" width="44" height="22" fill="#16161c"/><rect x="-32" y="-130" width="64" height="6" fill="#16161c"/><path d="M0 -118 l26 4 l-26 4z" fill="#ff7a1a"/><rect x="-24" y="-102" width="48" height="9" fill="#d43a46"/></g>
   </svg>`;
 
+  const wallNewYear = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="nysky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#04071a"/><stop offset=".6" stop-color="#0d1b46"/><stop offset="1" stop-color="#4a3478"/></linearGradient>
+    <radialGradient id="nyglow"><stop offset="0" stop-color="#ffd66e" stop-opacity=".55"/><stop offset="1" stop-color="#ffd66e" stop-opacity="0"/></radialGradient>
+    <linearGradient id="nyrim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".5" stop-color="#d9a93d"/><stop offset="1" stop-color="#8a6218"/></linearGradient></defs>
+    <rect width="920" height="560" fill="url(#nysky)"/>
+    <circle cx="460" cy="270" r="230" fill="url(#nyglow)"/>
+    <g fill="#e8ffff" opacity=".8"><circle cx="120" cy="80" r="2"/><circle cx="300" cy="140" r="2"/><circle cx="700" cy="90" r="2"/><circle cx="820" cy="200" r="2"/><circle cx="560" cy="60" r="2"/></g>
+    <g fill="#0a0e28"><rect x="40" y="400" width="70" height="160"/><rect x="130" y="360" width="90" height="200"/><rect x="250" y="420" width="60" height="140"/><rect x="620" y="380" width="80" height="180"/><rect x="720" y="340" width="100" height="220"/><rect x="840" y="410" width="80" height="150"/></g>
+    <circle cx="460" cy="270" r="150" fill="url(#nyrim)"/><circle cx="460" cy="270" r="128" fill="#0d1838"/>
+    <g stroke="#f3d98a" stroke-width="4"><path d="M460 160 V185 M460 355 V380 M350 270 H375 M545 270 H570"/></g>
+    <path d="M460 270 V185" stroke="#f6dc8a" stroke-width="7" stroke-linecap="round"/><path d="M460 270 L460 215" stroke="#e6bd55" stroke-width="10" stroke-linecap="round"/><circle cx="460" cy="270" r="9" fill="#c89a30"/>
+    <g fill="#ffd66e"><circle cx="250" cy="150" r="5"/><circle cx="215" cy="175" r="3"/><circle cx="280" cy="180" r="3"/><circle cx="680" cy="130" r="5"/><circle cx="715" cy="155" r="3"/><circle cx="650" cy="160" r="3"/></g>
+  </svg>`;
   const wallThankYou = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="tysky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050a22"/><stop offset=".55" stop-color="#10285a"/><stop offset="1" stop-color="#2f6b74"/></linearGradient>
     <radialGradient id="tyglow"><stop offset="0" stop-color="#d8ff82" stop-opacity=".8"/><stop offset="1" stop-color="#78d230" stop-opacity="0"/></radialGradient></defs>
@@ -572,6 +585,12 @@
       name: 'Thank You', emoji: '✨', thankYou: true,
       wall: wallThankYou,
       palette: { ink: '#f4f8ff', panel: 'rgba(10,22,52,.72)', accent: '#d2ff7a', floorA: '#16384a', floorB: '#0a2a3a', wrap: '#10285a', ribbon: '#d2ff7a', page: '#0a1634', glow: 'rgba(200,255,120,.35)' },
+      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
+    },
+    'new-year': {
+      name: 'New Year', emoji: '🎆', newYear: true,
+      wall: wallNewYear,
+      palette: { ink: '#f4f8ff', panel: 'rgba(10,16,44,.72)', accent: '#ffd76b', floorA: '#1a1f4d', floorB: '#0a0e28', wrap: '#0d1b46', ribbon: '#ffd76b', page: '#080d28', glow: 'rgba(255,214,110,.35)' },
       props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
     },
   };
