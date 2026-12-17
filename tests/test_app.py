@@ -654,6 +654,8 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert js6.status_code == 200 and b"YLT.newYear" in js6.data
     assert b"@test-begin" not in js6.data and b"_t =" not in js6.data
     assert client.get("/static/img/og-new-year.jpg").status_code == 200
+    assert b"ylt-ny-clock" in page6.data and b"ylt-ny-fw" in page6.data
+    assert client.get("/static/img/ny-clock-night.jpg").status_code == 200 and client.get("/static/img/ny-fireworks.jpg").status_code == 200
 
 
 def test_clone_media_allows_repurposing_card_for_second_recipient(app, client, tmp_path):

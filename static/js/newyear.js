@@ -5,7 +5,10 @@
  * sky and burst: the sparks then fly together and write the headline in points of light. The message card
  * fades in beneath, with optional tap-to-zoom polaroids.
  *
- * Everything is drawn in code on one canvas: no image files, no external requests, strict-CSP safe.
+ * Two real photographs carry the look (a floodlit Big Ben dial at night, and a harbour firework display): the dial is
+ * a photo with animated hands drawn over it, and at midnight the fireworks photo fades up behind the sparks that
+ * write the headline. If the photos have not loaded, the whole scene falls back to a code-drawn clock and skyline.
+ * Photo credits: Ryan van Rij (clock), Andreas Rasmussen (fireworks), both on Unsplash.
  */
 (function () {
   const YLT = (window.YLT = window.YLT || {});
@@ -100,6 +103,22 @@
     g.fillStyle = gr; g.fillRect(0, 0, 48, 48);
     return c;
   });
+  function assetUrl(metaName, fallback) {
+    try { const m = document.querySelector('meta[name="' + metaName + '"]'); return (m && m.content) || fallback; } catch (e) { return fallback; }
+  }
+  const shared = { clock: { img: null, ready: false }, fw: { img: null, ready: false } };
+  function loadShared(key, meta, fb) {
+    if (typeof Image === 'undefined') return;
+    const im = new Image();
+    im.onload = () => { shared[key].ready = true; };
+    im.src = assetUrl(meta, fb);
+    shared[key].img = im;
+  }
+  loadShared('clock', 'ylt-ny-clock', '/static/img/ny-clock-night.jpg');
+  loadShared('fw', 'ylt-ny-fw', '/static/img/ny-fireworks.jpg');
+  // geometry of the dial inside ny-clock-night.jpg (960x1132): hub pivot, the dial's unit-circle -> pixel matrix, and where XII sits
+  const PH = { w: 960, h: 1132, px: 470, py: 505.4, A: [[-257.08, -324.87], [279.57, -298.74]], a12: 139.5 * Math.PI / 180 };
+  const RAD = Math.PI / 180;
   const ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
 
   /* =========================================================================
@@ -145,7 +164,13 @@
       });
     }
 
-    const clock = () => { const s = W / 380; return { s, cx: W / 2, cy: H * 0.52, r: W * 0.33 }; };
+    const photosReady = () => shared.clock.ready && shared.fw.ready;
+    const clock = () => {
+      const s = W / 380;
+      if (!photosReady()) return { s, cx: W / 2, cy: H * 0.52, r: W * 0.33, photo: false };
+      const k = Math.max(W / PH.w, H / PH.h), x = (W - PH.w * k) / 2, y = (H - PH.h * k) / 2;
+      return { s, k, x, y, cx: x + PH.px * k, cy: y + PH.py * k, r: 330 * k, photo: true };
+    };
 
     /* ---- headline -> target points (sampled from real text so it always reads as the headline) ---- */
     function buildTargets() {
@@ -217,7 +242,7 @@
       clearTimeout(previewTimer);
       openedNotified = false; bits = []; lastTickStep = -1;
       st = { u: finished ? 1 : 0, target: finished ? 1 : 0, auto: false, autoSpeed: 0.4, released: !!finished, releasedAt: 0, formed: !!finished, formedAt: 0, formStart: 0, reveal: finished ? 1 : 0,
-        flash: 0, interacted: !!finished, now: 0, zoomPhoto: -1, photoRects: [], ripples: [], shimmer: 0, nextAmbient: 0, shake: 0 };
+        flash: 0, fwStart: finished ? -1e9 : 1e12, interacted: !!finished, now: 0, zoomPhoto: -1, photoRects: [], ripples: [], shimmer: 0, nextAmbient: 0, shake: 0 };
       rebuild(false);
       if (finished) parts.forEach((p) => { p.x = p.t.x; p.y = p.t.y; p.state = 'set'; });
       openBtn.hidden = !!(opts.preview || finished);
@@ -225,7 +250,7 @@
 
     function release(now, instant) {
       if (st.released) return;
-      st.released = true; st.u = 1; st.target = 1; st.releasedAt = now;
+      st.released = true; st.u = 1; st.target = 1; st.releasedAt = now; st.fwStart = instant || opts.reduce ? -1e9 : now + 250;
       openBtn.hidden = true;
       if (instant || opts.reduce) {
         parts.forEach((p) => { p.x = p.t.x; p.y = p.t.y; p.state = 'set'; });
@@ -371,11 +396,70 @@
       g.fillStyle = '#fff3c0'; g.beginPath(); g.arc(0, 0, r * 0.025, 0, TAU); g.fill();
     }
 
+    function dialHand(g, len, tail, w, ang, kind) {
+      g.save(); g.rotate(ang);
+      g.beginPath();
+      if (kind === 'min') {
+        g.moveTo(-tail, -w * 0.9); g.lineTo(0, -w); g.lineTo(len * 0.62, -w * 0.5); g.lineTo(len * 0.7, -w * 1.9); g.lineTo(len * 0.8, -w * 0.5); g.lineTo(len, 0);
+        g.lineTo(len * 0.8, w * 0.5); g.lineTo(len * 0.7, w * 1.9); g.lineTo(len * 0.62, w * 0.5); g.lineTo(0, w); g.lineTo(-tail, w * 0.9);
+      } else {
+        g.moveTo(-tail, -w * 0.7); g.lineTo(0, -w * 0.9); g.lineTo(len * 0.5, -w * 0.45); g.lineTo(len * 0.6, -w * 1.5); g.lineTo(len * 0.8, -w * 0.5); g.lineTo(len, 0);
+        g.lineTo(len * 0.8, w * 0.5); g.lineTo(len * 0.6, w * 1.5); g.lineTo(len * 0.5, w * 0.45); g.lineTo(0, w * 0.9); g.lineTo(-tail, w * 0.7);
+      }
+      g.closePath(); g.fillStyle = '#0f1a38'; g.fill();
+      g.lineWidth = 0.006; g.strokeStyle = 'rgba(226,182,70,.85)'; g.stroke();
+      g.restore();
+    }
+    function drawDialPhoto(g, T, now, alpha) {
+      const im = shared.clock.img;
+      g.save(); g.globalAlpha = alpha;
+      const shake = st.shake > 0 && !opts.reduce ? Math.sin(now * 0.06) * 3 * T.s * st.shake : 0;
+      g.translate(shake, 0);
+      g.drawImage(im, T.x, T.y, PH.w * T.k, PH.h * T.k);
+      // hands live in the dial's own (tilted, elliptical) space so they sit on the face like the numerals do
+      g.save();
+      g.translate(T.x, T.y); g.scale(T.k, T.k);
+      g.transform(PH.A[0][0], PH.A[1][0], PH.A[0][1], PH.A[1][1], PH.px, PH.py);
+      g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 5 * DPR; g.shadowOffsetX = -1.5 * DPR; g.shadowOffsetY = 2.5 * DPR;
+      const u = st.u;
+      dialHand(g, 0.5, 0.08, 0.05, PH.a12 + (352.5 + 7.5 * u) * RAD, 'hr');
+      dialHand(g, 0.8, 0.12, 0.024, PH.a12 + (270 + 90 * u) * RAD, 'min');
+      g.restore();
+      // the dial glows warmer and warmer as midnight nears
+      g.save(); g.globalCompositeOperation = 'lighter';
+      const gl = g.createRadialGradient(T.cx, T.cy, T.r * 0.2, T.cx, T.cy, T.r * 1.7);
+      const ga = 0.03 + 0.34 * u * u * u;
+      gl.addColorStop(0, `rgba(255,214,120,${ga})`); gl.addColorStop(1, 'rgba(255,214,120,0)');
+      g.fillStyle = gl; g.fillRect(0, 0, W, H); g.restore();
+      // shade the top so the prompt reads against the stonework
+      const tg = g.createLinearGradient(0, 0, 0, H * 0.26); tg.addColorStop(0, 'rgba(2,3,12,.8)'); tg.addColorStop(1, 'rgba(2,3,12,0)');
+      g.fillStyle = tg; g.fillRect(0, 0, W, H * 0.26);
+      g.restore();
+    }
+    function drawFireworksPhoto(g, now, alpha) {
+      const im = shared.fw.img, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+      if (!iw || !ih) return;
+      const dy = H * 0.09, kb = opts.reduce ? 1 : clamp((now - st.fwStart) / 9000, 0, 1);
+      const k = Math.max(W / iw, (H - dy) / ih) * (1 + 0.04 * kb), dw = iw * k, dh = ih * k, x = (W - dw) / 2, y = dy - dh * 0.0;
+      g.save(); g.globalAlpha = alpha;
+      g.fillStyle = '#0a0510'; g.fillRect(0, 0, W, H);
+      g.drawImage(im, x, y, dw, dh);
+      const tg = g.createLinearGradient(0, 0, 0, H * 0.3); tg.addColorStop(0, 'rgba(6,3,14,1)'); tg.addColorStop(0.35, 'rgba(6,3,14,.72)'); tg.addColorStop(1, 'rgba(6,3,14,0)');
+      g.fillStyle = tg; g.fillRect(0, 0, W, H * 0.3);
+      g.restore();
+    }
+
     function draw(now, dt) {
       const g = ctx, s = W / 380, c = clock();
       const toName = (cfg.to || '').trim(), fromName = (cfg.from || '').trim(), message = (cfg.message || '').trim();
       g.save(); g.scale(DPR, DPR); g.clearRect(0, 0, W, H);
 
+      const usePhotos = photosReady();
+      const fw = !usePhotos || !st.released ? 0 : easeInOut((now - st.fwStart) / 1300);
+      if (usePhotos) {
+        if (fw < 1) drawDialPhoto(g, c, now, 1 - fw * fw);
+        if (fw > 0) drawFireworksPhoto(g, now, fw);
+      } else {
       // 1. midnight sky
       const sky = g.createLinearGradient(0, 0, 0, H);
       sky.addColorStop(0, '#04071a'); sky.addColorStop(0.55, '#0d1b46'); sky.addColorStop(0.85, '#2c2c6c'); sky.addColorStop(1, '#4a3478');
@@ -413,6 +497,7 @@
       g.save(); g.globalAlpha = lerp(1, 0.32, st.releasedAt || st.formed ? (st.releasedAt ? rel : 1) : 0);
       g.translate(c.cx + shake, cy); g.scale(kScale, kScale); drawClock(g, c, now); g.restore();
       void fin;
+      }
 
       // 4. rockets + sparks (additive)
       g.save(); g.globalCompositeOperation = 'lighter';
@@ -444,8 +529,8 @@
         const ease = easeOut(clamp((st.reveal - 0.05) / 0.75, 0, 1));
         const hasPhotos = photoImgs.length > 0;
         const padX = Math.max(12, W * 0.06), cardW = W - padX * 2;
-        const maxH = hasPhotos ? Math.min(H * 0.33, 152 * s) : Math.min(H * 0.4, 184 * s);
-        const cardY = H * 0.27, innerW = cardW - 32 * s;
+        const maxH = hasPhotos ? Math.min(H * 0.31, 150 * s) : Math.min(H * 0.38, 184 * s);
+        const cardY = photosReady() ? H * 0.46 : H * 0.27, innerW = cardW - 32 * s;
         const fsT = Math.max(11, Math.round(15 * s));
         const msgFs = Math.max(9, Math.round((message.length > 260 ? 10 : message.length > 160 ? 11.2 : 12.5) * s));
         const lineH = msgFs * 1.38;
@@ -456,7 +541,7 @@
         const cardH = clamp(topPad + lines.length * lineH + botPad - 6 * s, 96 * s, maxH);
         g.save(); g.globalAlpha = ease; g.translate(W / 2, cardY + cardH / 2 + (1 - ease) * 14 * s);
         g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 22; g.shadowOffsetY = 8;
-        const cg = g.createLinearGradient(0, -cardH / 2, 0, cardH / 2); cg.addColorStop(0, 'rgba(10,16,44,.9)'); cg.addColorStop(1, 'rgba(6,10,30,.93)');
+        const cg = g.createLinearGradient(0, -cardH / 2, 0, cardH / 2); cg.addColorStop(0, photosReady() ? 'rgba(10,12,34,.8)' : 'rgba(10,16,44,.9)'); cg.addColorStop(1, photosReady() ? 'rgba(6,8,26,.86)' : 'rgba(6,10,30,.93)');
         g.fillStyle = cg; g.beginPath(); g.roundRect(-cardW / 2, -cardH / 2, cardW, cardH, 16 * s); g.fill(); g.shadowColor = 'transparent';
         g.strokeStyle = 'rgba(240,200,100,.55)'; g.lineWidth = 1.4; g.beginPath(); g.roundRect(-cardW / 2 + 6 * s, -cardH / 2 + 6 * s, cardW - 12 * s, cardH - 12 * s, 11 * s); g.stroke();
         g.textAlign = 'center';
