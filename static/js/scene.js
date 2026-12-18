@@ -188,7 +188,7 @@
       e.stopPropagation();
       music.setMuted(!music.isMuted());
       paintSound();
-      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck) music.play(0.1);
+      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage) music.play(0.1);
     });
     const crackerHost = el('div', 'ylt-cracker-host');
     stage.append(persp, crackerHost, fx);
@@ -581,6 +581,68 @@
         if (state === 'open' && !opts.preview) glk.open(true);
       }).catch(() => { stage.classList.remove('ylt-glk'); });
     }
+    /* ----- interactive Sky Lantern (designs flagged skyLantern:true) ----- */
+    let sl = null, slToken = 0;
+    function disposeSkyLantern() { slToken++; if (sl) { sl.dispose(); sl = null; } crackerHost.textContent = ''; }
+    let slLoader = window.__yltSkyLantern;
+    function loadSkyLantern() {
+      if (YLT.skyLantern) return Promise.resolve();
+      if (!slLoader) {
+        slLoader = window.__yltSkyLantern = new Promise((ok, no) => {
+          const m = document.querySelector('meta[name="ylt-sl-js"]');
+          const s = document.createElement('script');
+          s.src = (m && m.content) || '/static/js/skylantern.js'; s.onload = ok; s.onerror = no; document.head.append(s);
+        });
+      }
+      return slLoader;
+    }
+    function mountSkyLantern() {
+      const token = ++slToken;
+      loadSkyLantern().then(() => {
+        if (token !== slToken || !stage.isConnected || !YLT.skyLantern) return;
+        sl = YLT.skyLantern.create(crackerHost, cfg, {
+          preview: opts.preview,
+          reduce: reduceMotion(),
+          onOpen: () => {
+            state = 'open';
+            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            if (opts.onOpen) opts.onOpen();
+          },
+        });
+        if (state === 'open' && !opts.preview) sl.open(true);
+      }).catch(() => { stage.classList.remove('ylt-sl'); });
+    }
+    /* ----- interactive Turn the Page (designs flagged turnThePage:true) ----- */
+    let tp = null, tpToken = 0;
+    function disposeTurnThePage() { tpToken++; if (tp) { tp.dispose(); tp = null; } crackerHost.textContent = ''; }
+    let tpLoader = window.__yltTurnThePage;
+    function loadTurnThePage() {
+      if (YLT.turnThePage) return Promise.resolve();
+      if (!tpLoader) {
+        tpLoader = window.__yltTurnThePage = new Promise((ok, no) => {
+          const m = document.querySelector('meta[name="ylt-tp-js"]');
+          const s = document.createElement('script');
+          s.src = (m && m.content) || '/static/js/turnthepage.js'; s.onload = ok; s.onerror = no; document.head.append(s);
+        });
+      }
+      return tpLoader;
+    }
+    function mountTurnThePage() {
+      const token = ++tpToken;
+      loadTurnThePage().then(() => {
+        if (token !== tpToken || !stage.isConnected || !YLT.turnThePage) return;
+        tp = YLT.turnThePage.create(crackerHost, cfg, {
+          preview: opts.preview,
+          reduce: reduceMotion(),
+          onOpen: () => {
+            state = 'open';
+            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            if (opts.onOpen) opts.onOpen();
+          },
+        });
+        if (state === 'open' && !opts.preview) tp.open(true);
+      }).catch(() => { stage.classList.remove('ylt-tp'); });
+    }
     function glStart(instant) {
       if (!gl) return;
       if (instant) gl.start(reduceMotion() ? 0 : -6000); else gl.start(0);
@@ -610,6 +672,8 @@
       disposeCongratulations();
       disposeBirthday();
       disposeGoodLuck();
+      disposeSkyLantern();
+      disposeTurnThePage();
       const isGL = !!tpl().gl;
       const isCracker = !!tpl().cracker;
       const isFrost = !!tpl().frost;
@@ -622,6 +686,8 @@
       const isCg = !!tpl().congratulations;
       const isBd = !!tpl().birthday;
       const isGlk = !!tpl().goodLuck;
+      const isSl = !!tpl().skyLantern;
+      const isTp = !!tpl().turnThePage;
       stage.classList.toggle('ylt-gl', isGL);
       stage.classList.toggle('ylt-cracker', isCracker);
       stage.classList.toggle('ylt-frost', isFrost);
@@ -634,6 +700,8 @@
       stage.classList.toggle('ylt-cg', isCg);
       stage.classList.toggle('ylt-bd', isBd);
       stage.classList.toggle('ylt-glk', isGlk);
+      stage.classList.toggle('ylt-sl', isSl);
+      stage.classList.toggle('ylt-tp', isTp);
       stage.style.touchAction = isGL ? 'pan-y' : '';
       if (isCracker) {
         patchText();
@@ -688,6 +756,16 @@
       if (isGlk) {
         patchText();
         mountGoodLuck();
+        return;
+      }
+      if (isSl) {
+        patchText();
+        mountSkyLantern();
+        return;
+      }
+      if (isTp) {
+        patchText();
+        mountTurnThePage();
         return;
       }
       wallArt.innerHTML = tpl().wall();
@@ -836,6 +914,14 @@
         if (glk) glk.open(false);
         return;
       }
+      if (tpl().skyLantern) {
+        if (sl) sl.open(false);
+        return;
+      }
+      if (tpl().turnThePage) {
+        if (tp) tp.open(false);
+        return;
+      }
       if (state !== 'closed') return;
       state = 'opening';
       if (!opts.preview) { music.unlock(); music.play(1.2); }
@@ -867,6 +953,8 @@
       if (cg) cg.reset();
       if (bd) bd.reset();
       if (glk) glk.reset();
+      if (sl) sl.reset();
+      if (tp) tp.reset();
       stage.classList.remove('is-lifting', 'is-open', 'is-settled');
       state = 'closed';
     }
@@ -927,6 +1015,16 @@
         if (opts.preview && glk) glk.previewReveal(950);
         return;
       }
+      if (tpl().skyLantern) {
+        reset();
+        if (opts.preview && sl) sl.previewReveal(950);
+        return;
+      }
+      if (tpl().turnThePage) {
+        reset();
+        if (opts.preview && tp) tp.previewReveal(950);
+        return;
+      }
       reset();
       stage.classList.add('is-replaying');
       void stage.offsetWidth;
@@ -971,10 +1069,16 @@
       } else if (tpl().goodLuck && !tplChanged) {
         patchText();
         if (glk) glk.update(cfg);
+      } else if (tpl().skyLantern && !tplChanged) {
+        patchText();
+        if (sl) sl.update(cfg);
+      } else if (tpl().turnThePage && !tplChanged) {
+        patchText();
+        if (tp) tp.update(cfg);
       } else if (tplChanged) {
         timers.forEach(clearTimeout); timers = [];
         buildScene();
-        if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck) {
+        if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage) {
           stage.classList.remove('is-lifting', 'is-open', 'is-settled');
           state = 'closed';
           later(() => { if (stage.isConnected) open(); }, 950);
@@ -991,7 +1095,7 @@
       if (emojiChanged) buildFloaters();
     }
 
-    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); disposeCandle(); disposeSparkler(); disposeYouGotThis(); disposeHomeStretch(); disposeThankYou(); disposeNewYear(); disposeCongratulations(); disposeBirthday(); disposeGoodLuck(); host.textContent = ''; }
+    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); disposeCandle(); disposeSparkler(); disposeYouGotThis(); disposeHomeStretch(); disposeThankYou(); disposeNewYear(); disposeCongratulations(); disposeBirthday(); disposeGoodLuck(); disposeSkyLantern(); disposeTurnThePage(); host.textContent = ''; }
 
     /* ----- pointer tilt: move your mouse or finger and the whole card leans with you ----- */
     stage.addEventListener('pointermove', (e) => {
@@ -1013,7 +1117,7 @@
 
     buildScene();
     buildFloaters();
-    if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck) { settleOpen(true); }
+    if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage) { settleOpen(true); }
 
     return { open, replay, update, destroy, get state() { return state; }, el: stage };
   }

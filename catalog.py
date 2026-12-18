@@ -87,6 +87,16 @@ TEMPLATES = {
         "headline": "Good Luck!",
         "message": "Sending you all the luck in the world! You've got everything it takes — go smash it and enjoy every moment.",
     },
+    "sky-lantern": {
+        "name": "Sky Lantern",
+        "headline": "Happy New Year!",
+        "message": "Send a wish up into the night sky! Wishing you peace, bright moments, and everything good in the year ahead.",
+    },
+    "turn-the-page": {
+        "name": "Turn the Page",
+        "headline": "Happy New Year!",
+        "message": "Tear off the old year and welcome a brand-new chapter! Here's to fresh starts, big laughs, and brilliant days ahead.",
+    },
 }
 
 HEADLINES = [
@@ -99,11 +109,11 @@ EMOJI = [
     "🕯️", "🍪", "🥛", "🧦", "🍷", "🥂", "🍾", "🎶", "🧣", "🧤",
     "☃️", "🍫", "🍬", "🍭", "🎉", "✨", "❤️", "💚", "🤍", "🐧",
     "🧝", "🛷", "🌲", "🍊", "🥧", "🐑", "☘️", "😀", "😂", "🥰",
-    "☀️", "🎂", "🎈", "🍀", "🏆", "👏", "💐",
+    "☀️", "🎂", "🎈", "🍀", "🏆", "👏", "💐", "🏮", "🗓️",
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
-GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck"}
+GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page"}
 
 CATEGORIES = [
     {"id": "all", "label": "All"},
@@ -128,6 +138,8 @@ TEMPLATE_CATEGORY = {
     "thank-you": "everyday",
     "good-luck": "everyday",
     "new-year": "celebrations",
+    "sky-lantern": "celebrations",
+    "turn-the-page": "celebrations",
     "congratulations": "celebrations",
     "birthday": "celebrations",
 }

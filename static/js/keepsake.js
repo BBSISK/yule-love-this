@@ -43,6 +43,8 @@
     const cgMeta = document.querySelector('meta[name="ylt-cg-toast"]');
     const bdMeta = document.querySelector('meta[name="ylt-bd-party"]');
     const glMeta = document.querySelector('meta[name="ylt-gl-clover"]');
+    const slMeta = document.querySelector('meta[name="ylt-sl-sky"]');
+    const tpMeta = document.querySelector('meta[name="ylt-tp-dawn"]');
     const wallPromise = tpl.cracker
       ? loadImg((bgMeta && bgMeta.content) || '/static/img/cracker-bg.jpg')
       : tpl.frost
@@ -61,7 +63,11 @@
                     ? loadImg((bdMeta && bdMeta.content) || '/static/img/bd-party.jpg')
                     : tpl.goodLuck
                       ? loadImg((glMeta && glMeta.content) || '/static/img/gl-clover.jpg')
-                      : svgImg(tpl.wall());
+                      : tpl.skyLantern
+                        ? loadImg((slMeta && slMeta.content) || '/static/img/sl-sky.jpg')
+                        : tpl.turnThePage
+                          ? loadImg((tpMeta && tpMeta.content) || '/static/img/tp-dawn.jpg')
+                          : svgImg(tpl.wall());
     const [scene, ...photos] = await Promise.all([wallPromise, ...data.photos.slice(0, 3).map(loadImg)]);
     const pics = photos.filter(Boolean);
 

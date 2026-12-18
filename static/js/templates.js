@@ -478,6 +478,18 @@
     <rect width="920" height="560" fill="url(#glsky)"/>
     <circle cx="460" cy="280" r="240" fill="url(#glglow)"/>
   </svg>`;
+  const wallSkyLantern = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="slsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d20"/><stop offset=".62" stop-color="#142246"/><stop offset="1" stop-color="#0a1226"/></linearGradient>
+    <radialGradient id="slglow"><stop offset="0" stop-color="#ffc96e" stop-opacity=".68"/><stop offset="1" stop-color="#ffc96e" stop-opacity="0"/></radialGradient></defs>
+    <rect width="920" height="560" fill="url(#slsky)"/>
+    <circle cx="460" cy="280" r="220" fill="url(#slglow)"/>
+  </svg>`;
+  const wallTurnThePage = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="tpsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120c18"/><stop offset=".55" stop-color="#4c2c16"/><stop offset="1" stop-color="#d89d48"/></linearGradient>
+    <radialGradient id="tpglow"><stop offset="0" stop-color="#ffe6a2" stop-opacity=".65"/><stop offset="1" stop-color="#ffe6a2" stop-opacity="0"/></radialGradient></defs>
+    <rect width="920" height="560" fill="url(#tpsky)"/>
+    <circle cx="460" cy="340" r="240" fill="url(#tpglow)"/>
+  </svg>`;
   const wallCongratulations = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="cgsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060c18"/><stop offset=".6" stop-color="#111d36"/><stop offset="1" stop-color="#282018"/></linearGradient>
     <radialGradient id="cgglow"><stop offset="0" stop-color="#ffd86e" stop-opacity=".55"/><stop offset="1" stop-color="#ffd86e" stop-opacity="0"/></radialGradient></defs>
@@ -630,6 +642,18 @@
       name: 'Good Luck', emoji: '🍀', goodLuck: true,
       wall: wallGoodLuck,
       palette: { ink: '#eefaf2', panel: 'rgba(8,30,18,.78)', accent: '#ffd76b', floorA: '#164d2e', floorB: '#082415', wrap: '#1f6e3f', ribbon: '#f4d26a', page: '#072214', glow: 'rgba(255,224,118,.38)' },
+      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
+    },
+    'sky-lantern': {
+      name: 'Sky Lantern', emoji: '🏮', skyLantern: true,
+      wall: wallSkyLantern,
+      palette: { ink: '#f5f6fc', panel: 'rgba(10,15,34,.78)', accent: '#ffd670', floorA: '#142246', floorB: '#070d20', wrap: '#182b5c', ribbon: '#ffc96e', page: '#091024', glow: 'rgba(255,200,104,.42)' },
+      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
+    },
+    'turn-the-page': {
+      name: 'Turn the Page', emoji: '🗓️', turnThePage: true,
+      wall: wallTurnThePage,
+      palette: { ink: '#fbf5ec', panel: 'rgba(26,16,12,.80)', accent: '#ffd76b', floorA: '#4c2c16', floorB: '#18100c', wrap: '#5a361f', ribbon: '#e8b94d', page: '#20130c', glow: 'rgba(255,214,122,.40)' },
       props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
     },
   };

@@ -611,7 +611,7 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert client.get("/static/img/sparkler-sky.jpg").status_code == 200
     assert client.get("/static/img/og-sparkler.jpg").status_code == 200
 
-    assert order[-7:] == ["you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck"]
+    assert order[-9:] == ["you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page"]
     r3 = make_card(client, template="you-got-this", headline="You've Got This!")
     assert r3.status_code == 201, r3.get_data(as_text=True)
     page3 = client.get(r3.get_json()["url"].replace("http://testserver", ""))
@@ -690,6 +690,28 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert js9.status_code == 200 and b"YLT.goodLuck" in js9.data
     assert client.get("/static/img/gl-clover.jpg").status_code == 200
     assert client.get("/static/img/og-good-luck.jpg").status_code == 200
+
+    r10 = make_card(client, template="sky-lantern", headline="Happy New Year!")
+    assert r10.status_code == 201, r10.get_data(as_text=True)
+    assert "Christmas" not in r10.get_json()["share_text"] and "message for you" in r10.get_json()["share_text"]
+    page10 = client.get(r10.get_json()["url"].replace("http://testserver", ""))
+    assert page10.status_code == 200 and b"sky-lantern" in page10.data and b"ylt-sl-js" in page10.data
+    js10 = client.get("/static/js/skylantern.js")
+    assert js10.status_code == 200 and b"YLT.skyLantern" in js10.data
+    assert client.get("/static/img/sl-sky.jpg").status_code == 200
+    assert client.get("/static/img/sl-lantern.png").status_code == 200
+    assert client.get("/static/img/og-sky-lantern.jpg").status_code == 200
+
+    r11 = make_card(client, template="turn-the-page", headline="Happy New Year!")
+    assert r11.status_code == 201, r11.get_data(as_text=True)
+    assert "Christmas" not in r11.get_json()["share_text"] and "message for you" in r11.get_json()["share_text"]
+    page11 = client.get(r11.get_json()["url"].replace("http://testserver", ""))
+    assert page11.status_code == 200 and b"turn-the-page" in page11.data and b"ylt-tp-js" in page11.data
+    js11 = client.get("/static/js/turnthepage.js")
+    assert js11.status_code == 200 and b"YLT.turnThePage" in js11.data
+    assert client.get("/static/img/tp-dec31.jpg").status_code == 200
+    assert client.get("/static/img/tp-dawn.jpg").status_code == 200
+    assert client.get("/static/img/og-turn-the-page.jpg").status_code == 200
 
 
 def test_clone_media_allows_repurposing_card_for_second_recipient(app, client, tmp_path):

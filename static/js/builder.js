@@ -69,7 +69,7 @@
     overlay.hidden = false; document.body.style.overflow = 'hidden';
     big = YLT.renderCard($('#full-host'), cfg(), {});
     const curTpl = YLT.templates[state.template];
-    if (!(curTpl && (curTpl.cracker || curTpl.frost || curTpl.candle || curTpl.sparkler || curTpl.youGotThis || curTpl.homeStretch || curTpl.thankYou || curTpl.newYear || curTpl.congratulations || curTpl.birthday || curTpl.goodLuck))) {
+    if (!(curTpl && (curTpl.cracker || curTpl.frost || curTpl.candle || curTpl.sparkler || curTpl.youGotThis || curTpl.homeStretch || curTpl.thankYou || curTpl.newYear || curTpl.congratulations || curTpl.birthday || curTpl.goodLuck || curTpl.skyLantern || curTpl.turnThePage))) {
       setTimeout(() => big && big.open(), 500);
     }
     $('#full-close').focus();
@@ -86,6 +86,8 @@
     'good-luck': ['🍀', '✨', '🌟'],
     congratulations: ['🥂', '🎉', '✨'],
     'new-year': ['🥂', '🎉', '✨'],
+    'sky-lantern': ['🏮', '✨', '🌟'],
+    'turn-the-page': ['🎉', '✨', '🥂'],
     'thank-you': ['💐', '✨', '❤️'],
   };
   const DEFAULT_EMOJI_BY_CAT = {
