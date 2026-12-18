@@ -17,6 +17,11 @@ TEMPLATES = {
         "headline": "Merry Christmas!",
         "message": "Rub the frosty glass to peek inside! Sending you a warm fire, a cosy mug of cocoa and all the Christmas cheer.",
     },
+    "snow-globe": {
+        "name": "Snow Globe",
+        "headline": "Merry Christmas!",
+        "message": "Swirl the snow globe to step inside! Wishing you a cosy, sparkling Christmas wrapped in warmth and magic.",
+    },
     "sparkler": {
         "name": "Sparkler Sky",
         "headline": "Merry Christmas!",
@@ -126,6 +131,7 @@ TEMPLATE_CATEGORY = {
     "candle": "christmas",
     "cracker": "christmas",
     "frost": "christmas",
+    "snow-globe": "christmas",
     "sparkler": "christmas",
     "cabin-3d": "christmas",
     "snowy-village": "christmas",

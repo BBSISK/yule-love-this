@@ -69,7 +69,7 @@
     overlay.hidden = false; document.body.style.overflow = 'hidden';
     big = YLT.renderCard($('#full-host'), cfg(), {});
     const curTpl = YLT.templates[state.template];
-    if (!(curTpl && (curTpl.cracker || curTpl.frost || curTpl.candle || curTpl.sparkler || curTpl.youGotThis || curTpl.homeStretch || curTpl.thankYou || curTpl.newYear || curTpl.congratulations || curTpl.birthday || curTpl.goodLuck || curTpl.skyLantern || curTpl.turnThePage))) {
+    if (!(curTpl && (curTpl.cracker || curTpl.frost || curTpl.candle || curTpl.sparkler || curTpl.youGotThis || curTpl.homeStretch || curTpl.thankYou || curTpl.newYear || curTpl.congratulations || curTpl.birthday || curTpl.goodLuck || curTpl.skyLantern || curTpl.turnThePage || curTpl.snowGlobe))) {
       setTimeout(() => big && big.open(), 500);
     }
     $('#full-close').focus();

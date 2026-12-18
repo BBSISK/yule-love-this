@@ -576,7 +576,7 @@ def test_cracker_design_is_offered_assets_served_and_cta_wording(app, client):
 def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     import catalog
     order = list(catalog.TEMPLATES.keys())
-    assert order[:5] == ["candle", "cracker", "frost", "sparkler", "cabin-3d"]
+    assert order[:6] == ["candle", "cracker", "frost", "snow-globe", "sparkler", "cabin-3d"]
 
     home = client.get("/")
     assert home.status_code == 200
@@ -601,6 +601,17 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert client.get("/static/img/candle-lit.jpg").status_code == 200
     assert client.get("/static/img/candle-unlit.jpg").status_code == 200
     assert client.get("/static/img/og-candle.jpg").status_code == 200
+
+    rsg = make_card(client, template="snow-globe")
+    assert rsg.status_code == 201, rsg.get_data(as_text=True)
+    assert "pop-up Christmas card" in rsg.get_json()["share_text"]
+    pagesg = client.get(rsg.get_json()["url"].replace("http://testserver", ""))
+    assert pagesg.status_code == 200 and b"snow-globe" in pagesg.data and b"ylt-sg-js" in pagesg.data
+    jssg = client.get("/static/js/snowglobe.js")
+    assert jssg.status_code == 200 and b"YLT.snowGlobe" in jssg.data
+    assert client.get("/static/img/sg-globe.jpg").status_code == 200
+    assert client.get("/static/img/sg-wonderland.jpg").status_code == 200
+    assert client.get("/static/img/og-snow-globe.jpg").status_code == 200
 
     r2 = make_card(client, template="sparkler")
     assert r2.status_code == 201, r2.get_data(as_text=True)

@@ -188,7 +188,7 @@
       e.stopPropagation();
       music.setMuted(!music.isMuted());
       paintSound();
-      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage) music.play(0.1);
+      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage && !tpl().snowGlobe) music.play(0.1);
     });
     const crackerHost = el('div', 'ylt-cracker-host');
     stage.append(persp, crackerHost, fx);
@@ -643,6 +643,37 @@
         if (state === 'open' && !opts.preview) tp.open(true);
       }).catch(() => { stage.classList.remove('ylt-tp'); });
     }
+    /* ----- interactive Snow Globe (designs flagged snowGlobe:true) ----- */
+    let sg = null, sgToken = 0;
+    function disposeSnowGlobe() { sgToken++; if (sg) { sg.dispose(); sg = null; } crackerHost.textContent = ''; }
+    let sgLoader = window.__yltSnowGlobe;
+    function loadSnowGlobe() {
+      if (YLT.snowGlobe) return Promise.resolve();
+      if (!sgLoader) {
+        sgLoader = window.__yltSnowGlobe = new Promise((ok, no) => {
+          const m = document.querySelector('meta[name="ylt-sg-js"]');
+          const s = document.createElement('script');
+          s.src = (m && m.content) || '/static/js/snowglobe.js'; s.onload = ok; s.onerror = no; document.head.append(s);
+        });
+      }
+      return sgLoader;
+    }
+    function mountSnowGlobe() {
+      const token = ++sgToken;
+      loadSnowGlobe().then(() => {
+        if (token !== sgToken || !stage.isConnected || !YLT.snowGlobe) return;
+        sg = YLT.snowGlobe.create(crackerHost, cfg, {
+          preview: opts.preview,
+          reduce: reduceMotion(),
+          onOpen: () => {
+            state = 'open';
+            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            if (opts.onOpen) opts.onOpen();
+          },
+        });
+        if (state === 'open' && !opts.preview) sg.open(true);
+      }).catch(() => { stage.classList.remove('ylt-sg'); });
+    }
     function glStart(instant) {
       if (!gl) return;
       if (instant) gl.start(reduceMotion() ? 0 : -6000); else gl.start(0);
@@ -674,6 +705,7 @@
       disposeGoodLuck();
       disposeSkyLantern();
       disposeTurnThePage();
+      disposeSnowGlobe();
       const isGL = !!tpl().gl;
       const isCracker = !!tpl().cracker;
       const isFrost = !!tpl().frost;
@@ -688,6 +720,7 @@
       const isGlk = !!tpl().goodLuck;
       const isSl = !!tpl().skyLantern;
       const isTp = !!tpl().turnThePage;
+      const isSg = !!tpl().snowGlobe;
       stage.classList.toggle('ylt-gl', isGL);
       stage.classList.toggle('ylt-cracker', isCracker);
       stage.classList.toggle('ylt-frost', isFrost);
@@ -702,6 +735,7 @@
       stage.classList.toggle('ylt-glk', isGlk);
       stage.classList.toggle('ylt-sl', isSl);
       stage.classList.toggle('ylt-tp', isTp);
+      stage.classList.toggle('ylt-sg', isSg);
       stage.style.touchAction = isGL ? 'pan-y' : '';
       if (isCracker) {
         patchText();
@@ -766,6 +800,11 @@
       if (isTp) {
         patchText();
         mountTurnThePage();
+        return;
+      }
+      if (isSg) {
+        patchText();
+        mountSnowGlobe();
         return;
       }
       wallArt.innerHTML = tpl().wall();
@@ -922,6 +961,10 @@
         if (tp) tp.open(false);
         return;
       }
+      if (tpl().snowGlobe) {
+        if (sg) sg.open(false);
+        return;
+      }
       if (state !== 'closed') return;
       state = 'opening';
       if (!opts.preview) { music.unlock(); music.play(1.2); }
@@ -955,6 +998,7 @@
       if (glk) glk.reset();
       if (sl) sl.reset();
       if (tp) tp.reset();
+      if (sg) sg.reset();
       stage.classList.remove('is-lifting', 'is-open', 'is-settled');
       state = 'closed';
     }
@@ -1025,6 +1069,11 @@
         if (opts.preview && tp) tp.previewReveal(950);
         return;
       }
+      if (tpl().snowGlobe) {
+        reset();
+        if (opts.preview && sg) sg.previewReveal(950);
+        return;
+      }
       reset();
       stage.classList.add('is-replaying');
       void stage.offsetWidth;
@@ -1075,10 +1124,13 @@
       } else if (tpl().turnThePage && !tplChanged) {
         patchText();
         if (tp) tp.update(cfg);
+      } else if (tpl().snowGlobe && !tplChanged) {
+        patchText();
+        if (sg) sg.update(cfg);
       } else if (tplChanged) {
         timers.forEach(clearTimeout); timers = [];
         buildScene();
-        if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage) {
+        if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage && !tpl().snowGlobe) {
           stage.classList.remove('is-lifting', 'is-open', 'is-settled');
           state = 'closed';
           later(() => { if (stage.isConnected) open(); }, 950);
@@ -1095,7 +1147,7 @@
       if (emojiChanged) buildFloaters();
     }
 
-    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); disposeCandle(); disposeSparkler(); disposeYouGotThis(); disposeHomeStretch(); disposeThankYou(); disposeNewYear(); disposeCongratulations(); disposeBirthday(); disposeGoodLuck(); disposeSkyLantern(); disposeTurnThePage(); host.textContent = ''; }
+    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); disposeCandle(); disposeSparkler(); disposeYouGotThis(); disposeHomeStretch(); disposeThankYou(); disposeNewYear(); disposeCongratulations(); disposeBirthday(); disposeGoodLuck(); disposeSkyLantern(); disposeTurnThePage(); disposeSnowGlobe(); host.textContent = ''; }
 
     /* ----- pointer tilt: move your mouse or finger and the whole card leans with you ----- */
     stage.addEventListener('pointermove', (e) => {
@@ -1117,7 +1169,7 @@
 
     buildScene();
     buildFloaters();
-    if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage) { settleOpen(true); }
+    if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage && !tpl().snowGlobe) { settleOpen(true); }
 
     return { open, replay, update, destroy, get state() { return state; }, el: stage };
   }
