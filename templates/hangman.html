@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Hangman · {{ payload.myName }} vs {{ payload.oppName }}{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🔤 Hangman: {{ payload.myName }} vs {{ payload.oppName }}">
+<meta property="og:description" content="{% if payload.isMyTurn %}Guess the secret word! Clue: {{ payload.hint }}{% elif payload.status == 'active' %}Watching {{ payload.oppName }} try to solve it!{% else %}Round complete! Tap to see the word or play a rematch.{% endif %}">
+<meta property="og:url" content="{{ og_url }}">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="recipient game-wrap is-gaming">
+  <div class="narrow game-shell chess-shell">
+    <div class="game-top">
+      <p class="game-kicker">🔤 1:1 WHATSAPP HANGMAN</p>
+      <div class="game-status" id="hm-status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="game-series" id="hm-series" aria-label="Series score"></div>
+    <div id="game-end-host" hidden></div>
+    <div class="game-last" id="hm-last" hidden></div>
+
+    <div class="panel hm-panel">
+      <div class="hm-hint-row">
+        <span class="badge" id="hm-hint">Clue</span>
+        <span class="small muted" id="hm-lives">6 left</span>
+      </div>
+      <div class="hm-figure" id="hm-figure" aria-hidden="true"></div>
+      <div class="hm-word" id="hm-word" aria-label="Secret word progress"></div>
+      <p class="small muted hm-secret-note" id="hm-secret-note" hidden></p>
+    </div>
+
+    <div class="panel hm-kb-panel" id="hm-kb-panel" hidden>
+      <div class="hm-kb" id="hm-kb" role="group" aria-label="Pick a letter"></div>
+      <p class="react-err" id="hm-err" role="alert"></p>
+    </div>
+
+    <div class="panel game-handoff" id="hm-handoff" hidden>
+      <div class="rsvp-check" aria-hidden="true">✓</div>
+      <h3 class="rsvp-confirm-title" id="hm-handoff-title">Challenge ready!</h3>
+      <p class="small muted" id="hm-handoff-sub" style="margin:0"></p>
+      <a class="btn btn-wa btn-lg btn-block" id="hm-wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+      <div class="linkbox" style="width:100%;margin:.2rem 0 0">
+        <input id="hm-opp-link" type="text" readonly aria-label="Opponent link">
+        <button class="btn btn-ghost" type="button" id="hm-copy">Copy</button>
+      </div>
+    </div>
+
+    <div id="game-actions-host" hidden></div>
+    <div class="game-finish" id="hm-finish" hidden>
+      <button type="button" class="btn btn-lg btn-block" id="hm-rematch">🔁 Play rematch</button>
+      <p class="react-err" id="hm-rematch-err" role="alert"></p>
+    </div>
+
+    <p class="tiny-brand">
+      Played on <a href="{{ url_for('pages.home') }}">Yule Love This</a> ·
+      <a href="{{ url_for('cards.create') }}?cat=games">New game</a> ·
+      deletes in {{ payload.daysLeft }} day{{ '' if payload.daysLeft == 1 else 's' }}
+    </p>
+  </div>
+</div>
+<script type="application/json" id="ylt-hm">{{ payload | tojson }}</script>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/game-end.js') }}"></script>
+<script src="{{ url_for('static', filename='js/hangman.js') }}"></script>
+{% endblock %}

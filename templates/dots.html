@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Dots &amp; Boxes · {{ payload.myName }} vs {{ payload.oppName }}{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="◻️ Dots &amp; Boxes: {{ payload.myName }} vs {{ payload.oppName }}">
+<meta property="og:description" content="{% if payload.isMyTurn %}Your turn! Connect two dots — close a box to score and go again.{% elif payload.status == 'active' %}Waiting for {{ payload.oppName }}'s line.{% else %}Game finished! Tap to see the final grid or play a rematch.{% endif %}">
+<meta property="og:url" content="{{ og_url }}">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="recipient game-wrap is-gaming">
+  <div class="narrow game-shell chess-shell">
+    <div class="game-top">
+      <p class="game-kicker">◻️ 1:1 WHATSAPP DOTS &amp; BOXES</p>
+      <div class="game-status" id="dt-status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="game-series" id="dt-series" aria-label="Series score"></div>
+    <div id="game-end-host" hidden></div>
+    <div class="game-last" id="dt-last" hidden></div>
+
+    <div class="game-controls" id="dt-controls" hidden>
+      <button type="button" class="btn btn-lg btn-block" id="dt-send" disabled>Tap a line between two dots</button>
+      <input type="text" id="dt-note" maxlength="140" placeholder="Optional banter note" aria-label="Optional banter note">
+      <p class="react-err" id="dt-err" role="alert"></p>
+    </div>
+
+    <div class="panel game-handoff" id="dt-handoff" hidden>
+      <div class="rsvp-check" aria-hidden="true">✓</div>
+      <h3 class="rsvp-confirm-title" id="dt-handoff-title">Move sent!</h3>
+      <p class="small muted" id="dt-handoff-sub" style="margin:0"></p>
+      <a class="btn btn-wa btn-lg btn-block" id="dt-wa" href="#" target="_blank" rel="noopener">Send move on WhatsApp</a>
+      <div class="linkbox" style="width:100%;margin:.2rem 0 0">
+        <input id="dt-opp-link" type="text" readonly aria-label="Opponent link">
+        <button class="btn btn-ghost" type="button" id="dt-copy">Copy</button>
+      </div>
+    </div>
+
+    <div class="panel dt-board-panel">
+      <div class="dt-scoreboard">
+        <span class="dt-score is-a" id="dt-score-a"></span>
+        <span class="dt-score is-b" id="dt-score-b"></span>
+      </div>
+      <div class="dt-board" id="dt-board" role="group" aria-label="Dots and Boxes grid"></div>
+    </div>
+
+    <div id="game-actions-host" hidden></div>
+    <div class="game-finish" id="dt-finish" hidden>
+      <button type="button" class="btn btn-lg btn-block" id="dt-rematch">🔁 Play rematch</button>
+      <p class="react-err" id="dt-rematch-err" role="alert"></p>
+    </div>
+
+    <p class="tiny-brand">
+      Played on <a href="{{ url_for('pages.home') }}">Yule Love This</a> ·
+      <a href="{{ url_for('cards.create') }}?cat=games">New game</a> ·
+      deletes in {{ payload.daysLeft }} day{{ '' if payload.daysLeft == 1 else 's' }}
+    </p>
+  </div>
+</div>
+<script type="application/json" id="ylt-dt">{{ payload | tojson }}</script>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/game-end.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dots.js') }}"></script>
+{% endblock %}

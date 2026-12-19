@@ -7,7 +7,9 @@ from flask_login import current_user, login_required
 import battleship_rules
 import catalog
 import chess_rules
+import dots_rules
 import draughts_rules
+import hangman_rules
 from cards import clean
 from extensions import csrf, limiter
 from mailer import send_email
@@ -64,6 +66,10 @@ def _game_label(game_type):
         return "Draughts"
     if game_type == "battleship":
         return "Battleships"
+    if game_type == "hangman":
+        return "Hangman"
+    if game_type == "dots":
+        return "Dots & Boxes"
     return "X's & O's"
 
 
@@ -296,6 +302,8 @@ def game_payload_for(game, role):
     is_c4 = game.game_type == "connect4"
     is_dr = game.game_type == "draughts"
     is_bs = game.game_type == "battleship"
+    is_hm = game.game_type == "hangman"
+    is_dt = game.game_type == "dots"
     if is_chess:
         my_mark, opp_mark = ("White", "Black") if role == "a" else ("Black", "White")
     elif is_c4:
@@ -304,6 +312,10 @@ def game_payload_for(game, role):
         my_mark, opp_mark = ("Gold", "Red") if role == "a" else ("Red", "Gold")
     elif is_bs:
         my_mark, opp_mark = "Admiral", "Admiral"
+    elif is_hm:
+        my_mark, opp_mark = ("Setter", "Guesser") if role == "a" else ("Guesser", "Setter")
+    elif is_dt:
+        my_mark, opp_mark = ("Gold", "Teal") if role == "a" else ("Teal", "Gold")
     else:
         my_mark, opp_mark = ("X", "O") if role == "a" else ("O", "X")
     my_tok = game.token_a if role == "a" else game.token_b
@@ -358,6 +370,10 @@ def game_payload_for(game, role):
         base["captured"] = st.get("captured") or {"a": 0, "b": 0}
     elif is_bs:
         base.update(battleship_rules.public_view(st, role))
+    elif is_hm:
+        base.update(hangman_rules.public_view(st, role))
+    elif is_dt:
+        base.update(dots_rules.public_view(st))
     return base
 
 
@@ -368,7 +384,7 @@ def create_game():
     cfg = current_app.config
     data = request.get_json(silent=True) or {}
     game_type = str(data.get("game_type") or "tictactoe").strip()
-    if game_type not in ("tictactoe", "chess", "connect4", "draughts", "battleship"):
+    if game_type not in ("tictactoe", "chess", "connect4", "draughts", "battleship", "hangman", "dots"):
         return jsonify(error="Pick a valid game."), 400
     player_a = clean(data.get("from"), cfg["MAX_NAME_CHARS"])
     player_b = clean(data.get("to"), cfg["MAX_NAME_CHARS"])
@@ -379,7 +395,31 @@ def create_game():
 
     note = clean(data.get("note"), 140) or None
 
-    if game_type == "chess":
+    if game_type == "hangman":
+        quick_start = bool(data.get("quick_start"))
+        secret = clean(data.get("secret_word"), 28)
+        hint = clean(data.get("secret_hint"), 60)
+        if not quick_start and secret:
+            valid, err = hangman_rules.validate_secret(secret)
+            if err:
+                return jsonify(error=err), 400
+            secret = valid
+        else:
+            secret = None
+            quick_start = True
+        state = hangman_rules.initial_state(secret=secret, hint=hint, quick_start=quick_start)
+        if note:
+            state["last_move"] = {"by": "a", "note": note}
+        move_count = 0
+        turn = "b"
+    elif game_type == "dots":
+        quick_start = bool(data.get("quick_start"))
+        state = dots_rules.initial_state(quick_start=quick_start)
+        if note:
+            state["last_move"] = {"by": "a", "note": note}
+        move_count = 0
+        turn = "b"
+    elif game_type == "chess":
         quick_start = bool(data.get("quick_start"))
         state = chess_rules.initial_state()
         if quick_start:
@@ -508,6 +548,8 @@ def view_game(token):
         "connect4": "connect4.html",
         "draughts": "draughts.html",
         "battleship": "battleship.html",
+        "hangman": "hangman.html",
+        "dots": "dots.html",
     }.get(game.game_type, "game.html")
     return render_template(
         tpl_name,
@@ -563,6 +605,38 @@ def make_move(token):
         _record_lifetime_result(game)
         db.session.commit()
         _notify_opponent_move(game, role, note)
+        return jsonify(game_payload_for(game, role))
+
+    if game.game_type == "hangman":
+        letter = str(data.get("letter") or "").strip().upper()
+        next_state, err = hangman_rules.apply_guess(game.state, role, letter, note=note)
+        if err:
+            return jsonify(error=err), 400
+        game.move_count += 1
+        game.status = next_state["status"]
+        # Guesser keeps guessing until game ends (or setter watches live)
+        game.turn = role if game.status == "active" else ("b" if role == "a" else "a")
+        game.set_state(next_state)
+        game.updated_at = utcnow()
+        _record_lifetime_result(game)
+        db.session.commit()
+        if game.status != "active":
+            _notify_opponent_move(game, role, note)
+        return jsonify(game_payload_for(game, role))
+
+    if game.game_type == "dots":
+        next_state, next_turn, err = dots_rules.apply_move(game.state, role, data.get("edge"), note=note)
+        if err:
+            return jsonify(error=err), 400
+        game.move_count += 1
+        game.status = next_state["status"]
+        game.turn = next_turn
+        game.set_state(next_state)
+        game.updated_at = utcnow()
+        _record_lifetime_result(game)
+        db.session.commit()
+        if next_turn != role or game.status != "active":
+            _notify_opponent_move(game, role, note)
         return jsonify(game_payload_for(game, role))
 
     if game.game_type == "battleship":
@@ -721,6 +795,10 @@ def _spawn_rematch(game, starter):
         next_game.set_state(draughts_rules.initial_state())
     elif game.game_type == "battleship":
         next_game.set_state(battleship_rules.initial_state())
+    elif game.game_type == "hangman":
+        next_game.set_state(hangman_rules.initial_state(quick_start=True))
+    elif game.game_type == "dots":
+        next_game.set_state(dots_rules.initial_state(quick_start=bool(game.state.get("quick_start"))))
     elif game.game_type == "connect4":
         next_game.set_state({"board": [""] * 42, "last_move": None, "history": [], "win_line": None})
     else:

@@ -767,6 +767,18 @@
       palette: { ink: '#e8faf7', panel: 'rgba(8,28,38,.88)', accent: '#7dffc3', floorA: '#0f2c3a', floorB: '#071923', wrap: '#123a4c', ribbon: '#7dffc3', page: '#091f2a', glow: 'rgba(125,255,195,.28)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
+    'game-hangman': {
+      name: 'Hangman', emoji: '🔤', isGame: true,
+      wall: wallBattleship,
+      palette: { ink: '#fdf6e7', panel: 'rgba(22,20,34,.88)', accent: '#ffd76b', floorA: '#222138', floorB: '#121120', wrap: '#2d2a4a', ribbon: '#ffd76b', page: '#151326', glow: 'rgba(255,215,107,.28)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'game-dots': {
+      name: 'Dots & Boxes', emoji: '◻️', isGame: true,
+      wall: wallDraughts,
+      palette: { ink: '#eefbf8', panel: 'rgba(12,26,30,.88)', accent: '#62e0c4', floorA: '#132f33', floorB: '#09181b', wrap: '#1a3f44', ribbon: '#62e0c4', page: '#0b1e21', glow: 'rgba(98,224,196,.28)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
   };
   YLT.templateIds = Object.keys(YLT.templates);
 })();

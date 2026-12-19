@@ -128,22 +128,27 @@
     const isC4 = id === 'game-connect4';
     const isDr = id === 'game-draughts';
     const isBs = id === 'game-battleship';
+    const isHm = id === 'game-hangman';
+    const isDt = id === 'game-dots';
     if (gameBox) gameBox.hidden = !gameOn;
     const tttWrap = $('#ttt-mini'), tttLabel = tttWrap && tttWrap.previousElementSibling;
-    if (tttWrap) tttWrap.hidden = isChess || isC4 || isDr || isBs;
-    if (tttLabel) tttLabel.hidden = isChess || isC4 || isDr || isBs;
+    if (tttWrap) tttWrap.hidden = isChess || isC4 || isDr || isBs || isHm || isDt;
+    if (tttLabel) tttLabel.hidden = isChess || isC4 || isDr || isBs || isHm || isDt;
     const qsWrap = $('#quick-start-wrap'), qsHint = $('#quick-start-hint');
-    if (qsWrap) qsWrap.hidden = !(isChess || isC4 || isDr);
+    if (qsWrap) qsWrap.hidden = !(isChess || isC4 || isDr || isDt);
+    const hmWrap = $('#hm-custom-wrap');
+    if (hmWrap) hmWrap.hidden = !isHm;
     const clkWrap = $('#chess-clock-wrap');
     if (clkWrap) clkWrap.hidden = !isChess;
     if (qsHint) qsHint.textContent = isChess
       ? 'Quick start opens at the classic Italian Game (1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5) — ready for castling and tactics.'
       : (isC4 ? 'Quick start drops 6 balanced discs (3 Yellow, 3 Red) in the center so the action starts right away.'
-        : (isDr ? 'Quick start skips the first 2 moves per side so pieces meet in the middle right away.' : ''));
+        : (isDr ? 'Quick start skips the first 2 moves per side so pieces meet in the middle right away.'
+          : (isDt ? 'Quick start pre-draws 8 balanced corner lines so box captures start sooner.' : '')));
     const mediaSec = $('#step-media'), emojiSec = $('#step-emoji'), createBtn = $('#create');
     if (mediaSec) mediaSec.hidden = gameOn;
     if (emojiSec) emojiSec.hidden = gameOn;
-    if (createBtn) createBtn.textContent = isChess ? 'Start Chess' : (isC4 ? 'Start Connect Four' : (isDr ? 'Start Draughts' : (isBs ? 'Start Battleships' : (gameOn ? 'Start game & send invite' : 'Create my card'))));
+    if (createBtn) createBtn.textContent = isChess ? 'Start Chess' : (isC4 ? 'Start Connect Four' : (isDr ? 'Start Draughts' : (isBs ? 'Start Battleships' : (isHm ? 'Start Hangman' : (isDt ? 'Start Dots & Boxes' : (gameOn ? 'Start game & send invite' : 'Create my card'))))));
     const msgField = $('#message') && $('#message').closest('.field');
     const soField = $('#signoff') && $('#signoff').closest('.field');
     const hlField = $('#headline') && $('#headline').closest('.field');
@@ -605,11 +610,13 @@
           method: 'POST', credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
           body: JSON.stringify({
-            game_type: state.template === 'game-chess' ? 'chess' : (state.template === 'game-connect4' ? 'connect4' : (state.template === 'game-draughts' ? 'draughts' : (state.template === 'game-battleship' ? 'battleship' : 'tictactoe'))),
+            game_type: state.template === 'game-chess' ? 'chess' : (state.template === 'game-connect4' ? 'connect4' : (state.template === 'game-draughts' ? 'draughts' : (state.template === 'game-battleship' ? 'battleship' : (state.template === 'game-hangman' ? 'hangman' : (state.template === 'game-dots' ? 'dots' : 'tictactoe'))))),
             from: state.from.trim(),
             to: state.to.trim(),
             first_move: state.template === 'game-tictactoe' ? state.gameFirstMove : null,
-            quick_start: (state.template === 'game-chess' || state.template === 'game-connect4' || state.template === 'game-draughts') && state.gameQuickStart,
+            quick_start: (state.template === 'game-chess' || state.template === 'game-connect4' || state.template === 'game-draughts' || state.template === 'game-dots') && state.gameQuickStart,
+            secret_word: state.template === 'game-hangman' ? (($('#hm-word') && $('#hm-word').value.trim()) || null) : null,
+            secret_hint: state.template === 'game-hangman' ? (($('#hm-hint') && $('#hm-hint').value.trim()) || null) : null,
             clock_minutes: state.template === 'game-chess' ? (parseInt(($('#chess-clock') && $('#chess-clock').value) || '0', 10) || 0) : 0,
             note: state.gameNote.trim() || null,
             notify_turn: $('#notify').checked,
