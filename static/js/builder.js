@@ -11,7 +11,7 @@
     to: '', from: data.defaultFrom || '', signoff: 'With love from',
     message: data.templates[ids[0]].message,
     eventDate: '', eventTime: '', eventLocation: '',
-    gameFirstMove: null, gameNote: '',
+    gameFirstMove: null, gameNote: '', gameQuickStart: false,
     emoji: [], photos: [], // photos: { tmp: blobURL, id: serverId|null, busy: bool }
   };
   const isInviteTpl = (id) => (data.inviteDesigns || []).includes(id);
@@ -130,6 +130,11 @@
     const tttWrap = $('#ttt-mini'), tttLabel = tttWrap && tttWrap.previousElementSibling;
     if (tttWrap) tttWrap.hidden = isChess || isC4;
     if (tttLabel) tttLabel.hidden = isChess || isC4;
+    const qsWrap = $('#quick-start-wrap'), qsHint = $('#quick-start-hint');
+    if (qsWrap) qsWrap.hidden = !(isChess || isC4);
+    if (qsHint) qsHint.textContent = isChess
+      ? 'Quick start opens at the classic Italian Game (1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5) — ready for castling and tactics.'
+      : (isC4 ? 'Quick start drops 6 balanced discs (3 Yellow, 3 Red) in the center so the action starts right away.' : '');
     const mediaSec = $('#step-media'), emojiSec = $('#step-emoji'), createBtn = $('#create');
     if (mediaSec) mediaSec.hidden = gameOn;
     if (emojiSec) emojiSec.hidden = gameOn;
@@ -297,6 +302,13 @@
     }
   }
   if (gameNoteEl) gameNoteEl.addEventListener('input', (e) => { state.gameNote = e.target.value; reopenForEdit(); });
+  document.querySelectorAll('.qs-btn').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.gameQuickStart = b.dataset.qs === '1';
+      document.querySelectorAll('.qs-btn').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      reopenForEdit();
+    });
+  });
   function counter() { $('#count').textContent = state.message.length; }
   counter();
   state.letter = '';
@@ -584,6 +596,7 @@
             from: state.from.trim(),
             to: state.to.trim(),
             first_move: state.template === 'game-tictactoe' ? state.gameFirstMove : null,
+            quick_start: (state.template === 'game-chess' || state.template === 'game-connect4') && state.gameQuickStart,
             note: state.gameNote.trim() || null,
             notify_turn: $('#notify').checked,
           }),

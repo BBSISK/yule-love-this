@@ -37,6 +37,14 @@
         <div class="game-fields" id="game-fields" hidden>
           <p class="small" style="margin:0 0 .5rem;font-weight:700">Tap a square to make Move #1 (optional) as <span style="color:var(--gold)">X</span></p>
           <div class="ttt-mini" id="ttt-mini" role="group" aria-label="Optional opening move"></div>
+          <div class="field" id="quick-start-wrap" hidden>
+            <label for="quick-start">Starting position</label>
+            <div class="chips" role="group" aria-label="Starting position">
+              <button type="button" class="chip qs-btn" data-qs="0" aria-pressed="true">Fresh board</button>
+              <button type="button" class="chip qs-btn" data-qs="1" aria-pressed="false">⚡ Quick start (skip opening moves)</button>
+            </div>
+            <p class="hint" id="quick-start-hint" style="margin:0"></p>
+          </div>
           <div class="field" style="margin-top:.7rem">
             <label for="game-note">Opening banter <span class="muted">(optional)</span></label>
             <input id="game-note" type="text" maxlength="140" placeholder="e.g. Your move! Watch out for my fork">

@@ -192,14 +192,45 @@ def create_game():
     note = clean(data.get("note"), 140) or None
 
     if game_type == "chess":
+        quick_start = bool(data.get("quick_start"))
         state = chess_rules.initial_state()
-        if note:
-            state["last_move"] = {"from": None, "to": None, "san": None, "by": "a", "note": note}
-        move_count = 0
+        if quick_start:
+            def _sq(name):
+                return (8 - int(name[1])) * 8 + "abcdefgh".index(name[0])
+            for role, frm, to in (
+                ("a", "e2", "e4"), ("b", "e7", "e5"),
+                ("a", "g1", "f3"), ("b", "b8", "c6"),
+                ("a", "f1", "c4"), ("b", "f8", "c5"),
+            ):
+                state, _ = chess_rules.apply_move(state, role, _sq(frm), _sq(to))
+            move_count = 6
+            if note and state.get("last_move"):
+                state["last_move"]["note"] = note
+        else:
+            move_count = 0
+            if note:
+                state["last_move"] = {"from": None, "to": None, "san": None, "by": "a", "note": note}
         turn = "a"
     elif game_type == "connect4":
-        state = {"board": [""] * 42, "last_move": {"col": None, "idx": None, "by": "a", "note": note} if note else None, "history": [], "win_line": None}
+        quick_start = bool(data.get("quick_start"))
+        board = [""] * 42
+        history = []
         move_count = 0
+        last_move = {"col": None, "idx": None, "by": "a", "note": note} if note else None
+        if quick_start:
+            # Balanced 6-disc opening (3 Yellow, 3 Red) with immediate tactical play
+            for role, col in (("a", 3), ("b", 3), ("a", 2), ("b", 4), ("a", 4), ("b", 2)):
+                for r in range(5, -1, -1):
+                    if not board[r * 7 + col]:
+                        idx = r * 7 + col
+                        board[idx] = role
+                        last_move = {"col": col, "idx": idx, "by": role, "note": None}
+                        history.append(last_move)
+                        move_count += 1
+                        break
+            if note and last_move:
+                last_move["note"] = note
+        state = {"board": board, "last_move": last_move, "history": history, "win_line": None}
         turn = "a"
     else:
         board = [""] * 9
