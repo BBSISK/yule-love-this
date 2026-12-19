@@ -167,6 +167,36 @@ def register_cli(app):
                 g.pair_key = Game.make_pair_key(g.user_id, g.player_b_name)
             db.session.commit()
             click.echo(f"Backfilled pair_key for {len(missing)} games.")
+        # Backfill lifetime rivalry_stats from existing finished games (only for pairs not yet seeded)
+        from models import RivalryStat
+        finished = Game.query.filter(Game.status.in_(("won_a", "won_b", "draw"))).all()
+        existing_keys = {(r.pair_key, r.game_type) for r in RivalryStat.query.all()}
+        grouped = {}
+        for g in finished:
+            pk = g.pair_key or Game.make_pair_key(g.user_id, g.player_b_name)
+            k = (pk, g.game_type)
+            if k in existing_keys:
+                continue
+            entry = grouped.setdefault(k, {"user_id": g.user_id, "opp_name": g.player_b_name, "a": 0, "b": 0, "d": 0})
+            if g.status == "won_a":
+                entry["a"] += 1
+            elif g.status == "won_b":
+                entry["b"] += 1
+            elif g.status == "draw":
+                entry["d"] += 1
+        if grouped:
+            for (pk, gt), vals in grouped.items():
+                db.session.add(RivalryStat(
+                    user_id=vals["user_id"],
+                    pair_key=pk,
+                    opp_name=vals["opp_name"],
+                    game_type=gt,
+                    wins_a=vals["a"],
+                    wins_b=vals["b"],
+                    draws=vals["d"],
+                ))
+            db.session.commit()
+            click.echo(f"Backfilled {len(grouped)} lifetime rivalry stat rows.")
         click.echo("Database ready.")
 
     @app.cli.command("send-reminders")

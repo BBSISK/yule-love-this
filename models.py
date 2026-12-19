@@ -250,3 +250,21 @@ class Game(db.Model):
         if token == self.token_b:
             return "b"
         return None
+
+
+class RivalryStat(db.Model):
+    """Lifetime head-to-head record per (user, opponent, game_type). Never expires with 30-day game cleanup."""
+    __tablename__ = "rivalry_stats"
+    __table_args__ = (
+        db.UniqueConstraint("pair_key", "game_type", name="uq_rivalry_pair_game"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    pair_key = db.Column(db.String(120), nullable=False, index=True)
+    opp_name = db.Column(db.String(80), nullable=False)
+    game_type = db.Column(db.String(24), nullable=False)
+    wins_a = db.Column(db.Integer, nullable=False, default=0)
+    wins_b = db.Column(db.Integer, nullable=False, default=0)
+    draws = db.Column(db.Integer, nullable=False, default=0)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow, nullable=False)

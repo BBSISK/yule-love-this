@@ -11,7 +11,7 @@ import draughts_rules
 from cards import clean
 from extensions import csrf, limiter
 from mailer import send_email
-from models import Game, User, db, utcnow
+from models import Game, RivalryStat, User, db, utcnow
 
 bp = Blueprint("games", __name__)
 
@@ -77,62 +77,77 @@ def _series_score(series_id):
     }
 
 
-def _rivalry_stats(game):
-    """Persistent head-to-head record between these two players (this game type + overall)."""
+def _record_lifetime_result(game):
+    """Persist a finished game's outcome into the lifetime rivalry_stats table."""
+    if game.status not in ("won_a", "won_b", "draw"):
+        return
     pk = game.pair_key or Game.make_pair_key(game.user_id, game.player_b_name)
-    rows = Game.query.filter(
-        Game.pair_key == pk,
-        Game.status.in_(("won_a", "won_b", "draw")),
-    ).all()
+    row = RivalryStat.query.filter_by(pair_key=pk, game_type=game.game_type).first()
+    if not row:
+        row = RivalryStat(
+            user_id=game.user_id,
+            pair_key=pk,
+            opp_name=game.player_b_name,
+            game_type=game.game_type,
+            wins_a=0,
+            wins_b=0,
+            draws=0,
+        )
+        db.session.add(row)
+    else:
+        row.opp_name = game.player_b_name
+    if game.status == "won_a":
+        row.wins_a += 1
+    elif game.status == "won_b":
+        row.wins_b += 1
+    elif game.status == "draw":
+        row.draws += 1
+
+
+def _rivalry_stats(game):
+    """Lifetime head-to-head record between these two players (this game type + overall)."""
+    pk = game.pair_key or Game.make_pair_key(game.user_id, game.player_b_name)
+    rows = RivalryStat.query.filter_by(pair_key=pk).all()
     overall = {"a": 0, "b": 0, "draw": 0, "total": 0}
     by_game = {}
-    for g in rows:
-        gt = g.game_type
-        rec = by_game.setdefault(gt, {"label": _game_label(gt), "a": 0, "b": 0, "draw": 0, "total": 0})
-        if g.status == "won_a":
-            overall["a"] += 1
-            rec["a"] += 1
-        elif g.status == "won_b":
-            overall["b"] += 1
-            rec["b"] += 1
-        elif g.status == "draw":
-            overall["draw"] += 1
-            rec["draw"] += 1
-        overall["total"] += 1
-        rec["total"] += 1
+    for r in rows:
+        gt = r.game_type
+        total = r.wins_a + r.wins_b + r.draws
+        rec = {
+            "label": _game_label(gt),
+            "a": r.wins_a,
+            "b": r.wins_b,
+            "draw": r.draws,
+            "total": total,
+        }
+        by_game[gt] = rec
+        overall["a"] += r.wins_a
+        overall["b"] += r.wins_b
+        overall["draw"] += r.draws
+        overall["total"] += total
     this_game = by_game.get(game.game_type, {"label": _game_label(game.game_type), "a": 0, "b": 0, "draw": 0, "total": 0})
     return {"overall": overall, "thisGame": this_game, "byGame": list(by_game.values())}
 
 
 def rivalry_leaderboard(user_id):
-    """Overall head-to-head summary per opponent for the My Cards dashboard."""
-    rows = Game.query.filter(
-        Game.user_id == user_id,
-        Game.status.in_(("won_a", "won_b", "draw")),
-    ).order_by(Game.updated_at.desc()).all()
+    """Lifetime head-to-head summary per opponent for the My Cards dashboard."""
+    rows = RivalryStat.query.filter_by(user_id=user_id).order_by(RivalryStat.updated_at.desc()).all()
     by_opp = {}
-    for g in rows:
-        pk = g.pair_key or Game.make_pair_key(g.user_id, g.player_b_name)
-        entry = by_opp.setdefault(pk, {
-            "oppName": g.player_b_name,
+    for r in rows:
+        total = r.wins_a + r.wins_b + r.draws
+        if total <= 0:
+            continue
+        entry = by_opp.setdefault(r.pair_key, {
+            "oppName": r.opp_name,
             "wins": 0, "losses": 0, "draws": 0, "total": 0,
             "games": {},
         })
-        if g.status == "won_a":
-            entry["wins"] += 1
-        elif g.status == "won_b":
-            entry["losses"] += 1
-        elif g.status == "draw":
-            entry["draws"] += 1
-        entry["total"] += 1
-        lbl = _game_label(g.game_type)
-        g_rec = entry["games"].setdefault(lbl, {"w": 0, "l": 0, "d": 0})
-        if g.status == "won_a":
-            g_rec["w"] += 1
-        elif g.status == "won_b":
-            g_rec["l"] += 1
-        else:
-            g_rec["d"] += 1
+        entry["wins"] += r.wins_a
+        entry["losses"] += r.wins_b
+        entry["draws"] += r.draws
+        entry["total"] += total
+        lbl = _game_label(r.game_type)
+        entry["games"][lbl] = {"w": r.wins_a, "l": r.wins_b, "d": r.draws}
     return sorted(by_opp.values(), key=lambda x: x["total"], reverse=True)
 
 
@@ -179,6 +194,7 @@ def _sync_clock(game, commit=True):
             st["clock"] = clk
             st["status"] = game.status
             game.set_state(st)
+            _record_lifetime_result(game)
             if commit:
                 db.session.commit()
             elapsed = 0.0
@@ -544,6 +560,7 @@ def make_move(token):
         game.turn = "b" if role == "a" else "a"
         game.set_state(next_state)
         game.updated_at = utcnow()
+        _record_lifetime_result(game)
         db.session.commit()
         _notify_opponent_move(game, role, note)
         return jsonify(game_payload_for(game, role))
@@ -561,6 +578,7 @@ def make_move(token):
         game.turn = "b" if role == "a" else "a"
         game.set_state(next_state)
         game.updated_at = utcnow()
+        _record_lifetime_result(game)
         db.session.commit()
         _notify_opponent_move(game, role, note)
         return jsonify(game_payload_for(game, role))
@@ -579,6 +597,7 @@ def make_move(token):
         game.turn = next_turn
         game.set_state(next_state)
         game.updated_at = utcnow()
+        _record_lifetime_result(game)
         db.session.commit()
         if next_turn != role or game.status != "active":
             _notify_opponent_move(game, role, note)
@@ -610,6 +629,7 @@ def make_move(token):
         history.append(last_move)
         game.set_state({"board": board, "last_move": last_move, "history": history, "win_line": win_line})
         game.updated_at = utcnow()
+        _record_lifetime_result(game)
         db.session.commit()
         _notify_opponent_move(game, role, note)
         return jsonify(game_payload_for(game, role))
@@ -636,6 +656,7 @@ def make_move(token):
     history.append(last_move)
     game.set_state({"board": board, "last_move": last_move, "history": history, "win_line": win_line})
     game.updated_at = utcnow()
+    _record_lifetime_result(game)
     db.session.commit()
 
     _notify_opponent_move(game, role, note)
@@ -779,6 +800,7 @@ def resign_game(token):
         clk["turn_started_at"] = None
     game.status = "won_b" if role == "a" else "won_a"
     game.set_state(st)
+    _record_lifetime_result(game)
     db.session.commit()
     return jsonify(game_payload_for(game, role))
 
