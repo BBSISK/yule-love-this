@@ -251,8 +251,26 @@ input[type=time], select {
   margin: .2rem 0 .9rem; padding: .85rem .9rem; border-radius: 14px;
   background: rgba(255, 214, 118, .08); border: 1px solid rgba(255, 214, 118, .28);
 }
-.rsvp-box { margin: 1rem 0 .4rem; display: flex; flex-direction: column; gap: .65rem; }
+.rsvp-box { margin: .8rem 0 .9rem; }
 .rsvp-box[hidden] { display: none; }
+#rsvp-form-view { display: flex; flex-direction: column; gap: .65rem; }
+#rsvp-form-view[hidden] { display: none; }
+.rsvp-confirm { text-align: center; display: flex; flex-direction: column; align-items: center; gap: .55rem; padding: .4rem 0; }
+.rsvp-confirm[hidden] { display: none; }
+.rsvp-check {
+  width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center;
+  background: #145a3a; color: #7dffc3; font-size: 1.55rem; font-weight: 800;
+  box-shadow: 0 0 0 4px rgba(125, 255, 195, .2);
+}
+.rsvp-confirm-title { margin: .1rem 0 0; font-size: 1.3rem; color: #7dffc3; }
+.rsvp-confirm-summary { margin: 0; font-weight: 700; font-size: 1.02rem; }
+.rsvp-confirm-note { margin: 0; color: var(--muted); font-style: italic; }
+.rsvp-preview-banner {
+  margin: .2rem 0 0; padding: .55rem .75rem; border-radius: 10px;
+  background: rgba(255, 214, 118, .12); border: 1px solid rgba(255, 214, 118, .35);
+  color: #ffe9a8;
+}
+.rsvp-confirm-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .35rem; }
 .rsvp-title { margin: 0; font-size: 1.25rem; text-align: center; }
 .rsvp-meta { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; text-align: center; }
 .rsvp-pills { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: center; }

@@ -39,14 +39,21 @@
     });
   }
   const rsvp = document.getElementById('rsvp');
-  if (rsvp && after.dataset.rsvpUrl) {
+  if (rsvp && rsvp.dataset.rsvpUrl) {
     let rsvpStatus = null;
+    const rForm = document.getElementById('rsvp-form-view');
+    const rConfirm = document.getElementById('rsvp-confirm');
+    const rConfirmTitle = document.getElementById('rsvp-confirm-title');
+    const rConfirmSummary = document.getElementById('rsvp-confirm-summary');
+    const rConfirmNote = document.getElementById('rsvp-confirm-note');
+    const rConfirmCal = document.getElementById('rsvp-confirm-cal');
+    const rPreviewBanner = document.getElementById('rsvp-preview-banner');
+    const rEdit = document.getElementById('rsvp-edit');
     const rName = document.getElementById('rsvp-name');
     const rGuestsWrap = document.getElementById('rsvp-guests-wrap');
     const rGuests = document.getElementById('rsvp-guests');
     const rNote = document.getElementById('rsvp-note');
     const rSend = document.getElementById('rsvp-send');
-    const rDone = document.getElementById('rsvp-done');
     const rErr = document.getElementById('rsvp-err');
     const syncRsvpBtn = () => { rSend.disabled = !(rsvpStatus && rName.value.trim()); };
     rName.addEventListener('input', syncRsvpBtn);
@@ -56,31 +63,52 @@
       rGuestsWrap.hidden = rsvpStatus === 'declined';
       syncRsvpBtn();
     }));
+    if (rEdit) {
+      rEdit.addEventListener('click', () => {
+        rConfirm.hidden = true;
+        rForm.hidden = false;
+        rSend.textContent = 'Update RSVP';
+        syncRsvpBtn();
+      });
+    }
     rSend.addEventListener('click', async () => {
       if (!rsvpStatus || !rName.value.trim()) return;
-      rSend.disabled = true; rErr.textContent = ''; rDone.hidden = true;
+      const guestName = rName.value.trim();
+      const guestCount = rsvpStatus === 'declined' ? 0 : (parseInt(rGuests.value, 10) || 1);
+      const guestNote = rNote.value.trim();
+      rSend.disabled = true; rErr.textContent = '';
       try {
-        const res = await fetch(after.dataset.rsvpUrl, {
+        const res = await fetch(rsvp.dataset.rsvpUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            name: rName.value.trim(),
+            name: guestName,
             status: rsvpStatus,
-            guests: rsvpStatus === 'declined' ? 0 : parseInt(rGuests.value, 10) || 1,
-            note: rNote.value.trim(),
+            guests: guestCount,
+            note: guestNote,
           }),
         });
         const body = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(body.error || "Sorry, that didn't save. Please try again.");
-        if (body.preview) {
-          rDone.textContent = 'Preview only: responses from you are not saved.';
-        } else {
-          const msg = { going: "You're on the list! See you there 🥂", maybe: "Got it — marked as Maybe! 🤞", declined: "Thanks for letting us know! 💌" };
-          rDone.textContent = (body.updated ? 'Updated! ' : '') + (msg[rsvpStatus] || 'RSVP saved!');
-        }
-        rDone.hidden = false;
-        rSend.textContent = 'Update RSVP';
-        rSend.disabled = false;
+        const titleMap = {
+          going: body.updated ? 'RSVP updated — see you there!' : "You're on the list! 🥂",
+          maybe: body.updated ? 'RSVP updated — marked as Maybe' : 'RSVP sent — marked as Maybe!',
+          declined: body.updated ? 'RSVP updated' : 'Thanks for letting us know!',
+        };
+        const statusLabel = {
+          going: `Going · ${guestCount} ${guestCount === 1 ? 'guest' : 'guests'}`,
+          maybe: `Maybe · ${guestCount} ${guestCount === 1 ? 'guest' : 'guests'}`,
+          declined: "Can't make it",
+        };
+        rConfirmTitle.textContent = body.preview ? 'RSVP form works! (Host preview)' : (titleMap[rsvpStatus] || 'RSVP sent!');
+        rConfirmSummary.textContent = `${guestName} · ${statusLabel[rsvpStatus]}`;
+        if (guestNote) { rConfirmNote.textContent = `“${guestNote}”`; rConfirmNote.hidden = false; }
+        else { rConfirmNote.hidden = true; }
+        if (rConfirmCal) rConfirmCal.hidden = rsvpStatus === 'declined';
+        rPreviewBanner.hidden = !body.preview;
+        rForm.hidden = true;
+        rConfirm.hidden = false;
+        rConfirm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       } catch (e) {
         rErr.textContent = e.message;
         syncRsvpBtn();

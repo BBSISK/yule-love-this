@@ -18,7 +18,57 @@
       <div id="card-host" data-opened-url="{{ url_for('cards.card_opened', token=card.token) }}"></div>
       <p class="photo-hint" id="photo-hint" aria-live="polite" hidden><span class="tw tw1" aria-hidden="true">✦</span><span class="tw tw2" aria-hidden="true">✧</span><span class="tw tw3" aria-hidden="true">✦</span><span class="ph-text">Psst… tap a photo for a closer look</span></p>
     </div>
-    <div class="after-open" id="after-open" data-react-url="{{ url_for('cards.card_react', token=card.token) }}"{% if is_invite %} data-rsvp-url="{{ url_for('cards.card_rsvp', token=card.token) }}"{% endif %}>
+    {% if is_invite %}
+    <div class="rsvp-box panel" id="rsvp" hidden data-rsvp-url="{{ url_for('cards.card_rsvp', token=card.token) }}">
+      <div id="rsvp-form-view">
+        <h3 class="rsvp-title">RSVP for this party</h3>
+        {% if card.event_date or card.event_location %}
+        <p class="rsvp-meta small muted">
+          {% if card.event_date %}<span>📅 {{ card.event_label() }}</span>{% endif %}
+          {% if card.event_location %}<span>📍 {{ card.event_location }}</span>{% endif %}
+        </p>
+        {% endif %}
+        <div class="field">
+          <label for="rsvp-name">Your name</label>
+          <input type="text" id="rsvp-name" maxlength="80" placeholder="e.g. Sarah Murphy" autocomplete="name">
+        </div>
+        <div class="rsvp-pills" role="group" aria-label="Are you coming?">
+          <button type="button" class="chip rsvp-status" data-status="going" aria-pressed="false">✅ Going</button>
+          <button type="button" class="chip rsvp-status" data-status="maybe" aria-pressed="false">❓ Maybe</button>
+          <button type="button" class="chip rsvp-status" data-status="declined" aria-pressed="false">❌ Can't make it</button>
+        </div>
+        <div class="field" id="rsvp-guests-wrap" hidden>
+          <label for="rsvp-guests">Number of guests <span class="muted">(including you)</span></label>
+          <select id="rsvp-guests">
+            <option value="1">1 guest (just me)</option>
+            <option value="2">2 guests</option>
+            <option value="3">3 guests</option>
+            <option value="4">4 guests</option>
+            <option value="5">5 guests</option>
+            <option value="6">6 guests</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rsvp-note">Note <span class="muted">(optional)</span></label>
+          <input type="text" id="rsvp-note" maxlength="200" placeholder="e.g. Can't wait! I'll bring bubbles">
+        </div>
+        <button class="btn btn-block" type="button" id="rsvp-send" disabled>Send RSVP</button>
+        <p class="react-err" id="rsvp-err" role="alert"></p>
+      </div>
+      <div class="rsvp-confirm" id="rsvp-confirm" hidden>
+        <div class="rsvp-check" aria-hidden="true">✓</div>
+        <h3 class="rsvp-confirm-title" id="rsvp-confirm-title">RSVP saved!</h3>
+        <p class="rsvp-confirm-summary" id="rsvp-confirm-summary"></p>
+        <p class="rsvp-confirm-note small" id="rsvp-confirm-note" hidden></p>
+        <p class="rsvp-preview-banner small" id="rsvp-preview-banner" hidden>You're previewing your own invite, so this test reply wasn't added to your guest list. Real guests will see their RSVP confirmed right here.</p>
+        <div class="rsvp-confirm-actions">
+          {% if card.event_date %}<a class="btn" id="rsvp-confirm-cal" href="{{ url_for('cards.card_ics', token=card.token) }}">📅 Add to Calendar</a>{% endif %}
+          <button type="button" class="btn btn-ghost" id="rsvp-edit">Change my RSVP</button>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    <div class="after-open" id="after-open" data-react-url="{{ url_for('cards.card_react', token=card.token) }}">
       {% if is_invite and card.event_date %}<a class="btn" id="add-cal" href="{{ url_for('cards.card_ics', token=card.token) }}">📅 Add to Calendar</a>{% endif %}
       {% if card.video %}<button class="btn" id="watch-video" type="button" aria-haspopup="dialog">{% if card.video.kind == 'audio' %}🎙️ Play my voice note{% else %}🎥 Watch my video{% endif %}</button>{% endif %}
       {% if card.letter %}<button class="btn" id="read-letter" type="button" aria-haspopup="dialog">💌 Read my letter</button>{% endif %}
@@ -37,45 +87,7 @@
       </div>
     </div>
     {% if owner_preview %}<p class="tiny-brand">👀 Sender preview: your recipient sees a countdown until this card unlocks.</p>{% endif %}
-    {% if is_invite %}
-    <div class="rsvp-box panel" id="rsvp" hidden>
-      <h3 class="rsvp-title">RSVP for this party</h3>
-      {% if card.event_date or card.event_location %}
-      <p class="rsvp-meta small muted">
-        {% if card.event_date %}<span>📅 {{ card.event_label() }}</span>{% endif %}
-        {% if card.event_location %}<span>📍 {{ card.event_location }}</span>{% endif %}
-      </p>
-      {% endif %}
-      <div class="field">
-        <label for="rsvp-name">Your name</label>
-        <input type="text" id="rsvp-name" maxlength="80" placeholder="e.g. Sarah Murphy" autocomplete="name">
-      </div>
-      <div class="rsvp-pills" role="group" aria-label="Are you coming?">
-        <button type="button" class="chip rsvp-status" data-status="going" aria-pressed="false">✅ Going</button>
-        <button type="button" class="chip rsvp-status" data-status="maybe" aria-pressed="false">❓ Maybe</button>
-        <button type="button" class="chip rsvp-status" data-status="declined" aria-pressed="false">❌ Can't make it</button>
-      </div>
-      <div class="field" id="rsvp-guests-wrap" hidden>
-        <label for="rsvp-guests">Number of guests <span class="muted">(including you)</span></label>
-        <select id="rsvp-guests">
-          <option value="1">1 guest (just me)</option>
-          <option value="2">2 guests</option>
-          <option value="3">3 guests</option>
-          <option value="4">4 guests</option>
-          <option value="5">5 guests</option>
-          <option value="6">6 guests</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="rsvp-note">Note <span class="muted">(optional)</span></label>
-        <input type="text" id="rsvp-note" maxlength="200" placeholder="e.g. Can't wait! I'll bring bubbles">
-      </div>
-      <button class="btn btn-block" type="button" id="rsvp-send" disabled>Send RSVP</button>
-      <p class="react-done" id="rsvp-done" hidden></p>
-      <p class="react-err" id="rsvp-err" role="alert"></p>
-      <p class="hint" style="margin:0">Changed your plans? Submit again with the same name to update your RSVP.</p>
-    </div>
-    {% else %}
+    {% if not is_invite %}
     <div class="react" id="react" hidden>
       <p class="react-title">Say thanks to {{ card.from_name }}</p>
       <div class="react-emoji" role="group" aria-label="Pick a reaction">
