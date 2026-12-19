@@ -1060,10 +1060,13 @@
         if (opts.onOpen) opts.onOpen();
         return;
       }
-      stage.classList.add('is-lifting');
-      burst();
-      later(() => { stage.classList.add('is-open'); glStart(false); }, 380);
-      later(() => { stage.classList.add('is-settled'); settleOpen(false); if (opts.onOpen) opts.onOpen(); }, 3400);
+      stage.classList.add('is-anticipation');
+      later(() => {
+        stage.classList.add('is-lifting');
+        burst();
+      }, 320);
+      later(() => { stage.classList.add('is-open'); glStart(false); }, 620);
+      later(() => { stage.classList.add('is-settled'); settleOpen(false); if (opts.onOpen) opts.onOpen(); }, 3500);
     }
 
     function reset() {
@@ -1086,7 +1089,7 @@
       if (tp) tp.reset();
       if (sg) sg.reset();
       if (pi) pi.reset();
-      stage.classList.remove('is-lifting', 'is-open', 'is-settled');
+      stage.classList.remove('is-anticipation', 'is-lifting', 'is-open', 'is-settled');
       state = 'closed';
     }
 
@@ -1226,7 +1229,7 @@
         timers.forEach(clearTimeout); timers = [];
         buildScene();
         if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage && !tpl().snowGlobe && !tpl().partyInvite) {
-          stage.classList.remove('is-lifting', 'is-open', 'is-settled');
+          stage.classList.remove('is-anticipation', 'is-lifting', 'is-open', 'is-settled');
           state = 'closed';
           later(() => { if (stage.isConnected) open(); }, 950);
         } else if (state === 'open') {
