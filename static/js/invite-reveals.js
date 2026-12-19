@@ -144,6 +144,17 @@
     const overlay = el('div', 'ir-overlay ir-' + kind);
     overlay.setAttribute('role', 'region');
     overlay.setAttribute('aria-label', 'Open invitation');
+    const bgMap = {
+      balloonPop: '/static/img/kids-birthday-bg.jpg',
+      curtainReveal: '/static/img/milestone-birthday-bg.jpg',
+      cloudPart: '/static/img/baby-shower-bg.jpg',
+      ringBox: '/static/img/engagement-party-bg.jpg',
+    };
+    if (bgMap[kind]) {
+      overlay.style.backgroundImage = 'linear-gradient(rgba(10,10,18,.42), rgba(10,10,18,.52)), url("' + bgMap[kind] + '")';
+      overlay.style.backgroundSize = 'cover';
+      overlay.style.backgroundPosition = 'center';
+    }
 
     function finish(delayMs) {
       if (opened || disposed) return;
