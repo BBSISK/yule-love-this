@@ -202,6 +202,22 @@
     const lm = state.lastMove || {};
     const myKing = state.role === 'a' ? 'K' : 'k';
     const flipped = state.role === 'b';
+    const boardPanel = document.querySelector('.chess-board-panel');
+    const capOpp = $('#chess-cap-opp');
+    const capMe = $('#chess-cap-me');
+    const logBox = $('#chess-log-box');
+    const lastBox = $('#chess-last');
+    const locked = clockLocked();
+    if (boardPanel) boardPanel.hidden = locked;
+    if (capOpp) capOpp.hidden = locked;
+    if (capMe) capMe.hidden = locked;
+    if (logBox && locked) logBox.hidden = true;
+    if (lastBox && locked) lastBox.hidden = true;
+    if (locked) {
+      boardEl.textContent = '';
+      return;
+    }
+
     boardEl.classList.toggle('is-waiting', state.status === 'active' && !state.isMyTurn);
 
     for (let vi = 0; vi < 64; vi++) {

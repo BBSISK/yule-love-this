@@ -351,10 +351,19 @@ def game_payload_for(game, role):
     }
     if is_chess:
         clk_info = _sync_clock(game, commit=True)
-        base["legalMoves"] = chess_rules.legal_moves_map(st, role) if (game.status == "active" and game.turn == role) else {}
-        base["inCheck"] = bool(st.get("in_check"))
-        base["captured"] = st.get("captured") or {"a": [], "b": []}
-        base["history"] = st.get("history") or []
+        clock_locked = bool(clk_info and game.status == "active" and game.turn == role and not clk_info.get("running"))
+        if clock_locked:
+            base["board"] = [""] * 64
+            base["lastMove"] = None
+            base["legalMoves"] = {}
+            base["inCheck"] = False
+            base["captured"] = {"a": [], "b": []}
+            base["history"] = []
+        else:
+            base["legalMoves"] = chess_rules.legal_moves_map(st, role) if (game.status == "active" and game.turn == role) else {}
+            base["inCheck"] = bool(st.get("in_check"))
+            base["captured"] = st.get("captured") or {"a": [], "b": []}
+            base["history"] = st.get("history") or []
         base["clock"] = clk_info
         tok = game.token_a if role == "a" else game.token_b
         base["startClockUrl"] = url_for("games.start_clock", token=tok)
