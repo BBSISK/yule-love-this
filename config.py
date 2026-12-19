@@ -72,6 +72,10 @@ class Config:
     MAX_HEADLINE_CHARS = 40
     MAX_EMOJI = 6
     CRAIC_THE_MAP_URL = (os.environ.get("CRAIC_THE_MAP_URL") or "https://craic-the-map.onrender.com").rstrip("/")
+    # Optional Web Push (VAPID) for free native turn alerts on Android/Desktop/installed iOS PWA.
+    VAPID_PUBLIC_KEY = (os.environ.get("VAPID_PUBLIC_KEY") or "").strip()
+    VAPID_PRIVATE_KEY = (os.environ.get("VAPID_PRIVATE_KEY") or "").strip()
+    VAPID_SUBJECT = (os.environ.get("VAPID_SUBJECT") or "mailto:hello@yule-love-this.onrender.com").strip()
 
     # OAuth
     GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID")

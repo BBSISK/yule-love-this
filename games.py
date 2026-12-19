@@ -267,6 +267,12 @@ def _share_text(game, sender_role):
 
 
 def _notify_opponent_move(game, moved_role, note):
+    label = _game_label(game.game_type)
+    try:
+        from push import send_turn_push
+        send_turn_push(game, moved_role, label, note=note)
+    except Exception:
+        current_app.logger.exception("game push notify failed for game %s", game.id)
     if not game.notify_turn or moved_role != "b":
         return
     try:
@@ -274,7 +280,6 @@ def _notify_opponent_move(game, moved_role, note):
         if not creator:
             return
         url = _player_url(game.token_a)
-        label = _game_label(game.game_type)
         if game.status == "won_b":
             subj = f"{game.player_b_name} won your {label} game"
             body = f"{game.player_b_name} just played the winning move (Move #{game.move_count})."
@@ -356,6 +361,17 @@ def game_payload_for(game, role):
         "restartRespondUrl": url_for("games.respond_restart", token=my_tok),
         "resignUrl": url_for("games.resign_game", token=my_tok),
     }
+    try:
+        from push import has_push_subscription, push_enabled
+        p_on = push_enabled()
+        base["pushEnabled"] = p_on
+        base["vapidPublicKey"] = current_app.config.get("VAPID_PUBLIC_KEY", "") if p_on else ""
+        base["myPushSubscribed"] = has_push_subscription(game.id, role) if p_on else False
+        base["oppHasPush"] = has_push_subscription(game.id, opp_role) if p_on else False
+        base["pushSubscribeUrl"] = url_for("push.subscribe", token=my_tok)
+        base["pushUnsubscribeUrl"] = url_for("push.unsubscribe", token=my_tok)
+    except Exception:
+        base["pushEnabled"] = False
     if is_chess:
         clk_info = _sync_clock(game, commit=True)
         clock_locked = bool(clk_info and game.status == "active" and game.turn == role and not clk_info.get("running"))

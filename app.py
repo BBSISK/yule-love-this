@@ -37,13 +37,14 @@ def create_app(overrides=None):
     def load_user(user_id):
         return db.session.get(User, int(user_id))
 
-    import auth, cards, games, groups, pages
+    import auth, cards, games, groups, pages, push
     auth.init_oauth(app)
     app.register_blueprint(auth.bp)
     app.register_blueprint(cards.bp)
     app.register_blueprint(games.bp)
     app.register_blueprint(groups.bp)
     app.register_blueprint(pages.bp)
+    app.register_blueprint(push.bp)
 
     @app.context_processor
     def inject_globals():

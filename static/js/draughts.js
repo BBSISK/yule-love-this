@@ -221,6 +221,7 @@
     syncControls();
     if (window.YLT && YLT.gameEnd) YLT.gameEnd.render($('#game-end-host'), state);
     if (window.YLT && YLT.gameActions) YLT.gameActions.renderRestart($('#game-actions-host'), state, (next) => { state = next; renderAll(); });
+    if (window.YLT && YLT.gamePush) YLT.gamePush.render($('#game-push-host'), state);
   }
 
   $('#dr-undo').addEventListener('click', () => {

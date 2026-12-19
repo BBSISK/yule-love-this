@@ -1438,3 +1438,60 @@ input[type=time], select {
   box-shadow: 0 0 32px rgba(255, 198, 92, .72);
   animation: irPulse 2.1s ease-in-out infinite;
 }
+
+/* ---- Optional Web Push Turn Alert Banner ---- */
+.push-optin {
+  margin: .45rem 0 .55rem;
+  padding: .68rem .85rem;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .12);
+  font-size: .85rem;
+}
+
+.push-optin.is-on {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  border-color: rgba(125, 255, 195, .36);
+  background: rgba(24, 58, 48, .35);
+}
+
+.push-optin-label {
+  color: #c8ffe4;
+  font-size: .82rem;
+}
+
+.push-optin-title {
+  color: #ffe8a3;
+  font-size: .88rem;
+}
+
+.push-optin-sub {
+  margin: 0;
+  color: rgba(255, 255, 255, .82);
+  font-size: .82rem;
+}
+
+.push-optin-safe {
+  margin: .1rem 0 0;
+  color: rgba(255, 255, 255, .6);
+  font-size: .77rem;
+}
+
+.push-optin-actions {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin-top: .15rem;
+}
+
+.push-optin-err {
+  color: #ffb8b8;
+  font-size: .78rem;
+}

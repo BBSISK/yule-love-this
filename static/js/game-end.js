@@ -391,9 +391,150 @@
     });
   }
 
+  function urlBase64ToUint8Array(base64String) {
+    var padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = window.atob(base64);
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  function isIOS() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent || '') && !window.MSStream;
+  }
+
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+
+  function renderPush(host, state) {
+    if (!host || !state) return;
+    clear(host);
+
+    if (state.status !== 'active' || !state.pushEnabled || !state.vapidPublicKey) {
+      host.hidden = true;
+      return;
+    }
+
+    var supported = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+    var iosNeedsInstall = isIOS() && !isStandalone();
+
+    var card = el('div', 'push-optin');
+    if (state.myPushSubscribed) {
+      card.classList.add('is-on');
+      var onText = el('span', 'push-optin-label', '🔔 Turn alerts on — you’ll get buzzed when ' + (state.oppName || 'your opponent') + ' plays.');
+      var muteBtn = el('button', 'btn btn-ghost btn-sm', 'Mute');
+      muteBtn.type = 'button';
+      card.appendChild(onText);
+      card.appendChild(muteBtn);
+      host.appendChild(card);
+      host.hidden = false;
+
+      muteBtn.addEventListener('click', function () {
+        muteBtn.disabled = true;
+        var doUnsub = function (endpoint) {
+          fetch(state.pushUnsubscribeUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ endpoint: endpoint || '' }),
+          }).then(function () {
+            state.myPushSubscribed = false;
+            renderPush(host, state);
+          }).catch(function () { muteBtn.disabled = false; });
+        };
+        if (navigator.serviceWorker) {
+          navigator.serviceWorker.getRegistration('/').then(function (reg) {
+            return reg ? reg.pushManager.getSubscription() : null;
+          }).then(function (sub) {
+            if (sub) {
+              var ep = sub.endpoint;
+              sub.unsubscribe().catch(function () {}).finally(function () { doUnsub(ep); });
+            } else {
+              doUnsub('');
+            }
+          }).catch(function () { doUnsub(''); });
+        } else {
+          doUnsub('');
+        }
+      });
+      return;
+    }
+
+    var head = el('div', 'push-optin-head');
+    head.appendChild(el('strong', 'push-optin-title', '🔔 Instant turn alerts (optional & free)'));
+    card.appendChild(head);
+
+    if (iosNeedsInstall) {
+      var steps = el('p', 'push-optin-sub', 'On iPhone/iPad: tap Share ↑ → Add to Home Screen once (covers all 7 games), then open the app and tap Notify me.');
+      card.appendChild(steps);
+      card.appendChild(el('p', 'push-optin-safe', 'No problem if you skip — WhatsApp notifications keep working just the same.'));
+      host.appendChild(card);
+      host.hidden = false;
+      return;
+    }
+
+    if (!supported) {
+      host.hidden = true;
+      return;
+    }
+
+    var subLine = el('p', 'push-optin-sub', 'Get a free phone alert the moment ' + (state.oppName || 'your opponent') + ' moves.');
+    var actions = el('div', 'push-optin-actions');
+    var allowBtn = el('button', 'btn btn-sm', 'Turn on alerts');
+    allowBtn.type = 'button';
+    var errEl = el('span', 'push-optin-err');
+    actions.appendChild(allowBtn);
+    actions.appendChild(errEl);
+
+    card.appendChild(subLine);
+    card.appendChild(actions);
+    card.appendChild(el('p', 'push-optin-safe', 'No problem if you skip — WhatsApp notifications keep working just the same.'));
+    host.appendChild(card);
+    host.hidden = false;
+
+    allowBtn.addEventListener('click', function () {
+      allowBtn.disabled = true;
+      errEl.textContent = '';
+      Notification.requestPermission().then(function (perm) {
+        if (perm !== 'granted') {
+          errEl.textContent = 'Blocked — WhatsApp links still work!';
+          allowBtn.disabled = false;
+          return;
+        }
+        return navigator.serviceWorker.register('/sw.js', { scope: '/' })
+          .then(function () { return navigator.serviceWorker.ready; })
+          .then(function (reg) {
+            return reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey: urlBase64ToUint8Array(state.vapidPublicKey),
+            });
+          })
+          .then(function (sub) {
+            return fetch(state.pushSubscribeUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ subscription: sub.toJSON() }),
+            });
+          })
+          .then(function (r) {
+            if (!r.ok) throw new Error('Could not save alert preference.');
+            state.myPushSubscribed = true;
+            renderPush(host, state);
+          });
+      }).catch(function () {
+        errEl.textContent = 'Could not enable — WhatsApp still works.';
+        allowBtn.disabled = false;
+      });
+    });
+  }
+
   window.YLT = window.YLT || {};
   window.YLT.gameEnd = { render: render };
   window.YLT.gameActions = {
     renderRestart: renderRestart
+  };
+  window.YLT.gamePush = {
+    render: renderPush
   };
 })();

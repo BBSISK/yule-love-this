@@ -318,3 +318,16 @@ class GroupScore(db.Model):
     score = db.Column(db.Integer, nullable=False)
     note = db.Column(db.String(140), nullable=True)
     submitted_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+
+
+class PushSubscription(db.Model):
+    """Browser Web Push subscription bound to one player's game link (deleted with the game)."""
+    __tablename__ = "push_subscriptions"
+
+    id = db.Column(db.Integer, primary_key=True)
+    game_id = db.Column(db.Integer, db.ForeignKey("games.id", ondelete="CASCADE"), nullable=False, index=True)
+    role = db.Column(db.String(1), nullable=False)  # "a" | "b"
+    endpoint = db.Column(db.Text, unique=True, nullable=False)
+    p256dh = db.Column(db.String(255), nullable=False)
+    auth = db.Column(db.String(128), nullable=False)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
