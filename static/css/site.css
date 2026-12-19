@@ -299,6 +299,17 @@ input[type=time], select {
   box-shadow: 0 0 0 2px rgba(255, 211, 107, .35);
 }
 .game-wrap { justify-content: flex-start; padding-top: .75rem; }
+.game-wrap.is-gaming, body.is-game-theme {
+  background:
+    linear-gradient(180deg, rgba(10, 16, 15, .42), rgba(8, 12, 11, .72)),
+    url("/static/img/game-bg.jpg") center / cover no-repeat fixed,
+    #111917;
+}
+.game-wrap.is-gaming .panel {
+  background: rgba(14, 21, 19, .78);
+  border-color: rgba(255, 215, 107, .22);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .48);
+}
 .game-shell { width: min(440px, 100% - 1.2rem); display: grid; gap: .6rem; margin: 0 auto; }
 .game-top { text-align: center; }
 .game-kicker { margin: 0; font-size: .72rem; font-weight: 800; letter-spacing: .12em; color: var(--gold); }
@@ -333,7 +344,7 @@ input[type=time], select {
 .ttt-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55rem; }
 .ttt-cell {
   aspect-ratio: 1; border-radius: 16px; border: 1px solid rgba(255,255,255,.18);
-  background: rgba(10, 18, 36, .68); cursor: pointer; padding: 12%;
+  background: rgba(10, 18, 36, .68); cursor: pointer; padding: 12%; touch-action: manipulation;
   display: grid; place-items: center; transition: transform .12s ease, border-color .15s ease, background .15s ease;
 }
 .ttt-cell:not(:disabled):hover { border-color: var(--gold); background: rgba(255, 211, 107, .09); }
@@ -369,7 +380,7 @@ input[type=time], select {
   border-radius: 10px; overflow: hidden; border: 2px solid rgba(255, 215, 107, .45);
 }
 .chess-sq {
-  position: relative; border: 0; padding: 0; margin: 0; cursor: pointer;
+  position: relative; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation;
   display: grid; place-items: center; aspect-ratio: 1;
   font-size: clamp(1.45rem, 8.2vw, 2.35rem); line-height: 1;
 }

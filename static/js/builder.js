@@ -586,6 +586,10 @@
         });
         const body = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(body.error || 'Could not start the game. Please try again.');
+        if (body.game_type === 'chess' && body.my_url) {
+          location.href = body.my_url;
+          return;
+        }
         showSentGame(body);
       } catch (err) {
         status(err.message, true); btn.disabled = false;

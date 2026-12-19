@@ -157,6 +157,7 @@
   }
 
   function renderAll() {
+    if (document.body) document.body.classList.add('is-game-theme');
     renderStatus();
     renderSeries();
     renderLastMove();

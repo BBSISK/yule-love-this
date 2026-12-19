@@ -160,6 +160,8 @@
   }
 
   function onSquareClick(idx) {
+    const errEl = $('#chess-err');
+    if (errEl) errEl.textContent = '';
     if (pending) {
       pending = null;
       pickedFrom = null;
@@ -182,8 +184,13 @@
     }
     if (pickedFrom === idx) {
       pickedFrom = null;
-    } else if (isMyPiece(state.board[idx]) && (state.legalMoves[String(idx)] || []).length) {
-      pickedFrom = idx;
+    } else if (isMyPiece(state.board[idx])) {
+      if ((state.legalMoves[String(idx)] || []).length) {
+        pickedFrom = idx;
+      } else {
+        pickedFrom = null;
+        if (errEl) errEl.textContent = 'No legal moves for that piece right now.';
+      }
     } else {
       pickedFrom = null;
     }
@@ -232,6 +239,7 @@
   }
 
   function renderAll() {
+    if (document.body) document.body.classList.add('is-game-theme');
     renderStatus();
     renderSeries();
     renderLast();
