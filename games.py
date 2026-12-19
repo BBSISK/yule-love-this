@@ -227,6 +227,12 @@ def _share_text(game, sender_role):
     sender_name = game.player_a_name if sender_role == "a" else game.player_b_name
     opp_token = game.token_b if opp_role == "b" else game.token_a
     url = _player_url(opp_token)
+    # Append a lightweight version query param so WhatsApp refreshes the link
+    # preview card on each move / end screen instead of showing a stale cached move.
+    if game.status != "active":
+        url = f"{url}?end={game.move_count}"
+    elif game.move_count > 0:
+        url = f"{url}?m={game.move_count}"
     st = game.state
     last_move = st.get("last_move") or {}
     last_note = last_move.get("note")
@@ -251,6 +257,8 @@ def _share_text(game, sender_role):
         if clk_info and clk_info.get("timeout"):
             return f"Time's up! {sender_name} won Timed Chess on the clock. See the final board or rematch: {url}"
         return f"{sender_name} {verb} {label}!{san_txt}{note_txt} See the final board or play a rematch: {url}"
+    if game.status == f"won_{opp_role}":
+        return f"Good game in {label}! You won — tap to see the final board or play a rematch: {url}"
     clk_info = _sync_clock(game, commit=False)
     clk_txt = ""
     if clk_info:
@@ -583,12 +591,19 @@ def view_game(token):
         "hangman": "hangman.html",
         "dots": "dots.html",
     }.get(game.game_type, "game.html")
+    og_url = _player_url(token)
+    end_q = request.args.get("end", "")
+    move_q = request.args.get("m", "")
+    if re.fullmatch(r"\d{1,5}", end_q):
+        og_url = f"{og_url}?end={end_q}"
+    elif re.fullmatch(r"\d{1,5}", move_q):
+        og_url = f"{og_url}?m={move_q}"
     return render_template(
         tpl_name,
         game=game,
         role=role,
         payload=payload,
-        og_url=_player_url(token),
+        og_url=og_url,
     )
 
 
