@@ -134,6 +134,8 @@
     if (tttLabel) tttLabel.hidden = isChess || isC4 || isDr || isBs;
     const qsWrap = $('#quick-start-wrap'), qsHint = $('#quick-start-hint');
     if (qsWrap) qsWrap.hidden = !(isChess || isC4 || isDr);
+    const clkWrap = $('#chess-clock-wrap');
+    if (clkWrap) clkWrap.hidden = !isChess;
     if (qsHint) qsHint.textContent = isChess
       ? 'Quick start opens at the classic Italian Game (1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5) — ready for castling and tactics.'
       : (isC4 ? 'Quick start drops 6 balanced discs (3 Yellow, 3 Red) in the center so the action starts right away.'
@@ -600,6 +602,7 @@
             to: state.to.trim(),
             first_move: state.template === 'game-tictactoe' ? state.gameFirstMove : null,
             quick_start: (state.template === 'game-chess' || state.template === 'game-connect4' || state.template === 'game-draughts') && state.gameQuickStart,
+            clock_minutes: state.template === 'game-chess' ? (parseInt(($('#chess-clock') && $('#chess-clock').value) || '0', 10) || 0) : 0,
             note: state.gameNote.trim() || null,
             notify_turn: $('#notify').checked,
           }),

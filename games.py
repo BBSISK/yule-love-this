@@ -81,6 +81,57 @@ def _player_url(token):
     return f"{current_app.config['BASE_URL']}/g/{token}"
 
 
+def _fmt_clock(secs):
+    s = max(0, int(round(secs or 0)))
+    return f"{s // 60:02d}:{s % 60:02d}"
+
+
+def _sync_clock(game, commit=True):
+    """Check if the active player's running clock has expired. Returns clock info dict or None."""
+    st = game.state
+    clk = st.get("clock")
+    if not clk:
+        return None
+    rem_a = float(clk.get("rem_a", 0))
+    rem_b = float(clk.get("rem_b", 0))
+    started_iso = clk.get("turn_started_at")
+    elapsed = 0.0
+    if game.status == "active" and started_iso:
+        from datetime import datetime
+        try:
+            started = datetime.fromisoformat(started_iso)
+            elapsed = max(0.0, (utcnow() - started).total_seconds())
+        except ValueError:
+            elapsed = 0.0
+        cur_rem = (rem_a if game.turn == "a" else rem_b) - elapsed
+        if cur_rem <= 0:
+            if game.turn == "a":
+                rem_a = 0.0
+                game.status = "won_b"
+            else:
+                rem_b = 0.0
+                game.status = "won_a"
+            clk["rem_a"] = rem_a
+            clk["rem_b"] = rem_b
+            clk["turn_started_at"] = None
+            clk["timeout"] = True
+            st["clock"] = clk
+            st["status"] = game.status
+            game.set_state(st)
+            if commit:
+                db.session.commit()
+            elapsed = 0.0
+    live_a = max(0.0, rem_a - (elapsed if (game.status == "active" and game.turn == "a" and started_iso) else 0.0))
+    live_b = max(0.0, rem_b - (elapsed if (game.status == "active" and game.turn == "b" and started_iso) else 0.0))
+    return {
+        "limitSecs": int(clk.get("limit_secs", 0)),
+        "remA": live_a,
+        "remB": live_b,
+        "running": bool(game.status == "active" and started_iso),
+        "timeout": bool(clk.get("timeout")),
+    }
+
+
 def _share_text(game, sender_role):
     opp_role = "b" if sender_role == "a" else "a"
     sender_name = game.player_a_name if sender_role == "a" else game.player_b_name
@@ -106,14 +157,23 @@ def _share_text(game, sender_role):
 
     if game.status == f"won_{sender_role}":
         verb = "just won by checkmate in" if game.game_type == "chess" else "just won our game of"
+        clk_info = _sync_clock(game, commit=False)
+        if clk_info and clk_info.get("timeout"):
+            return f"Time's up! {sender_name} won Timed Chess on the clock. See the final board or rematch: {url}"
         return f"{sender_name} {verb} {label}!{san_txt}{note_txt} See the final board or play a rematch: {url}"
+    clk_info = _sync_clock(game, commit=False)
+    clk_txt = ""
+    if clk_info:
+        opp_rem = _fmt_clock(clk_info["remB"] if opp_role == "b" else clk_info["remA"])
+        my_rem = _fmt_clock(clk_info["remA"] if sender_role == "a" else clk_info["remB"])
+        clk_txt = f" [Clock: you {opp_rem} · {sender_name} {my_rem}]"
     if game.status == "draw":
-        return f"It's a draw in {label}!{san_txt}{note_txt} See the final board or play a rematch: {url}"
+        return f"It's a draw in {label}!{san_txt}{note_txt}{clk_txt} See the final board or play a rematch: {url}"
     if game.move_count == 0:
-        return f"{sender_name} challenged you to a game of {label}! Tap to make the first move: {url}"
+        return f"{sender_name} challenged you to a game of {label}!{clk_txt} Tap to make the first move: {url}"
     if game.move_count == 1 and sender_role == "a":
-        return f"{sender_name} challenged you to {label} and played Move #1{san_txt}!{note_txt} Your turn: {url}"
-    return f"Your turn in {label}! {sender_name} played Move #{game.move_count}{san_txt}.{note_txt} Play here: {url}"
+        return f"{sender_name} challenged you to {label} and played Move #1{san_txt}!{note_txt}{clk_txt} Your turn: {url}"
+    return f"Your turn in {label}! {sender_name} played Move #{game.move_count}{san_txt}.{note_txt}{clk_txt} Play here: {url}"
 
 
 def _notify_opponent_move(game, moved_role, note):
@@ -193,10 +253,15 @@ def game_payload_for(game, role):
         "rematchUrl": url_for("games.rematch", token=game.token_a if role == "a" else game.token_b),
     }
     if is_chess:
+        clk_info = _sync_clock(game, commit=True)
         base["legalMoves"] = chess_rules.legal_moves_map(st, role) if (game.status == "active" and game.turn == role) else {}
         base["inCheck"] = bool(st.get("in_check"))
         base["captured"] = st.get("captured") or {"a": [], "b": []}
         base["history"] = st.get("history") or []
+        base["clock"] = clk_info
+        tok = game.token_a if role == "a" else game.token_b
+        base["startClockUrl"] = url_for("games.start_clock", token=tok)
+        base["timeoutUrl"] = url_for("games.clock_timeout", token=tok)
     elif is_dr:
         if game.status == "active" and game.turn == role:
             lm, must_jump = draughts_rules.legal_moves_info(st, role)
@@ -248,6 +313,15 @@ def create_game():
             move_count = 0
             if note:
                 state["last_move"] = {"from": None, "to": None, "san": None, "by": "a", "note": note}
+        raw_mins = data.get("clock_minutes")
+        if raw_mins not in (None, "", 0, "0"):
+            try:
+                mins = int(raw_mins)
+            except (TypeError, ValueError):
+                mins = 0
+            if mins in (3, 5, 10, 15, 30):
+                secs = mins * 60
+                state["clock"] = {"limit_secs": secs, "rem_a": secs, "rem_b": secs, "turn_started_at": None, "timeout": False}
         turn = "a"
     elif game_type == "connect4":
         quick_start = bool(data.get("quick_start"))
@@ -374,15 +448,27 @@ def make_move(token):
     note = clean(data.get("note"), 140) or None
 
     if game.game_type == "chess":
+        clk_info = _sync_clock(game, commit=True)
+        if game.status != "active":
+            return jsonify(game_payload_for(game, role))
         try:
             frm = int(data.get("from"))
             to = int(data.get("to"))
         except (TypeError, ValueError):
             return jsonify(error="Select a piece and destination square."), 400
         promo = data.get("promotion")
+        prev_clk = game.state.get("clock")
         next_state, err = chess_rules.apply_move(game.state, role, frm, to, promo=promo, note=note)
         if err:
             return jsonify(error=err), 400
+        if prev_clk and clk_info:
+            next_state["clock"] = {
+                "limit_secs": int(prev_clk.get("limit_secs", 0)),
+                "rem_a": clk_info["remA"],
+                "rem_b": clk_info["remB"],
+                "turn_started_at": None,
+                "timeout": False,
+            }
         game.move_count += 1
         game.status = next_state["status"]
         game.turn = "b" if role == "a" else "a"
@@ -486,6 +572,37 @@ def make_move(token):
     return jsonify(game_payload_for(game, role))
 
 
+@bp.post("/g/<token>/start-clock")
+@csrf.exempt
+@limiter.limit("60 per hour; 20 per minute")
+def start_clock(token):
+    game, role = _live_game_and_role(token)
+    if not game or game.game_type != "chess":
+        return jsonify(error="Game not found."), 404
+    _sync_clock(game, commit=True)
+    if game.status != "active" or game.turn != role:
+        return jsonify(game_payload_for(game, role))
+    st = game.state
+    clk = st.get("clock")
+    if clk and not clk.get("turn_started_at"):
+        clk["turn_started_at"] = utcnow().isoformat()
+        st["clock"] = clk
+        game.set_state(st)
+        db.session.commit()
+    return jsonify(game_payload_for(game, role))
+
+
+@bp.post("/g/<token>/timeout")
+@csrf.exempt
+@limiter.limit("60 per hour; 20 per minute")
+def clock_timeout(token):
+    game, role = _live_game_and_role(token)
+    if not game or game.game_type != "chess":
+        return jsonify(error="Game not found."), 404
+    _sync_clock(game, commit=True)
+    return jsonify(game_payload_for(game, role))
+
+
 @bp.post("/g/<token>/rematch")
 @csrf.exempt
 @limiter.limit("20 per hour; 5 per minute")
@@ -516,7 +633,12 @@ def rematch(token):
         expires_at=Game.default_expiry(),
     )
     if game.game_type == "chess":
-        next_game.set_state(chess_rules.initial_state())
+        ns = chess_rules.initial_state()
+        old_clk = game.state.get("clock")
+        if old_clk and old_clk.get("limit_secs"):
+            secs = int(old_clk["limit_secs"])
+            ns["clock"] = {"limit_secs": secs, "rem_a": secs, "rem_b": secs, "turn_started_at": None, "timeout": False}
+        next_game.set_state(ns)
     elif game.game_type == "draughts":
         next_game.set_state(draughts_rules.initial_state())
     elif game.game_type == "battleship":

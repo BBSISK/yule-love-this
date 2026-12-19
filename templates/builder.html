@@ -45,6 +45,18 @@
             </div>
             <p class="hint" id="quick-start-hint" style="margin:0"></p>
           </div>
+          <div class="field" id="chess-clock-wrap" hidden>
+            <label for="chess-clock">⏱️ Chess clock per player <span class="muted">(optional)</span></label>
+            <select id="chess-clock">
+              <option value="0">No clock (relaxed)</option>
+              <option value="3">3 minutes (Lightning)</option>
+              <option value="5">5 minutes (Blitz)</option>
+              <option value="10" selected>10 minutes (Rapid)</option>
+              <option value="15">15 minutes (Classic)</option>
+              <option value="30">30 minutes (Long game)</option>
+            </select>
+            <p class="hint" style="margin:0">Each player's clock only starts after they tap <strong>Start my clock</strong> and stops the instant they submit a move.</p>
+          </div>
           <div class="field" style="margin-top:.7rem">
             <label for="game-note">Opening banter <span class="muted">(optional)</span></label>
             <input id="game-note" type="text" maxlength="140" placeholder="e.g. Your move! Watch out for my fork">

@@ -372,6 +372,18 @@ input[type=time], select {
 /* Chess board */
 .chess-shell { width: min(460px, 100% - 1rem); }
 .chess-action-row { display: flex; gap: .5rem; align-items: stretch; }
+.chess-clocks { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.clock-box {
+  display: flex; flex-direction: column; align-items: center; gap: .08rem;
+  padding: .42rem .6rem; border-radius: 12px;
+  background: rgba(14, 21, 19, .78); border: 1px solid var(--line);
+}
+.clock-box.is-running { border-color: #7dffc3; box-shadow: 0 0 0 2px rgba(125, 255, 195, .22); }
+.clock-box.is-low { border-color: #ff6b81; background: rgba(120, 22, 34, .52); }
+.clock-label { font-size: .74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.clock-time { font: 800 1.28rem/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; color: #fff; }
+.chess-ready { display: flex; flex-direction: column; align-items: center; gap: .55rem; text-align: center; padding: .95rem; border-color: rgba(255, 215, 107, .45) !important; }
+.chess-ready[hidden] { display: none; }
 .chess-promo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; }
 .chess-board-panel { padding: .4rem; }
 .chess-board {

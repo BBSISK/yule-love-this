@@ -6,6 +6,73 @@
   let pickedFrom = null;
   let pending = null; // { from, to, promo }
   let busy = false;
+  let clockTimer = 0;
+  let clockBaseAt = performance.now();
+  let clockBaseMy = 0;
+  let clockBaseOpp = 0;
+  let timeoutFired = false;
+
+  const fmtClock = (secs) => {
+    const s = Math.max(0, Math.floor(secs || 0));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  };
+  const clockLocked = () => !!(state.clock && state.status === 'active' && state.isMyTurn && !state.clock.running);
+
+  function syncClockLoop() {
+    clearInterval(clockTimer);
+    clockTimer = 0;
+    const strip = $('#chess-clocks');
+    const ready = $('#chess-ready');
+    const clk = state.clock;
+    if (!clk) {
+      if (strip) strip.hidden = true;
+      if (ready) ready.hidden = true;
+      return;
+    }
+    clockBaseAt = performance.now();
+    clockBaseMy = state.role === 'a' ? clk.remA : clk.remB;
+    clockBaseOpp = state.role === 'a' ? clk.remB : clk.remA;
+
+    if (strip) strip.hidden = false;
+    $('#clock-me-label').textContent = `${state.myName} (You)`;
+    $('#clock-opp-label').textContent = state.oppName;
+
+    const paint = () => {
+      const elapsed = clk.running && state.status === 'active' ? (performance.now() - clockBaseAt) / 1000 : 0;
+      const myRem = Math.max(0, clockBaseMy - (state.isMyTurn ? elapsed : 0));
+      const oppRem = Math.max(0, clockBaseOpp - (!state.isMyTurn ? elapsed : 0));
+      const meEl = $('#clock-me'), oppEl = $('#clock-opp');
+      if (meEl) meEl.textContent = fmtClock(myRem);
+      if (oppEl) oppEl.textContent = fmtClock(oppRem);
+      const meBox = $('#clock-me-box'), oppBox = $('#clock-opp-box');
+      if (meBox) {
+        meBox.classList.toggle('is-running', clk.running && state.isMyTurn && state.status === 'active');
+        meBox.classList.toggle('is-low', myRem <= 30 && state.status === 'active');
+      }
+      if (oppBox) {
+        oppBox.classList.toggle('is-running', clk.running && !state.isMyTurn && state.status === 'active');
+        oppBox.classList.toggle('is-low', oppRem <= 30 && state.status === 'active');
+      }
+      if (ready) {
+        $('#ready-my-time').textContent = fmtClock(myRem);
+        $('#ready-opp-name').textContent = state.oppName;
+        $('#ready-opp-time').textContent = fmtClock(oppRem);
+        ready.hidden = !clockLocked();
+      }
+      if (clk.running && state.status === 'active' && state.isMyTurn && myRem <= 0 && !timeoutFired && state.timeoutUrl) {
+        timeoutFired = true;
+        clearInterval(clockTimer);
+        fetch(state.timeoutUrl, { method: 'POST' })
+          .then((r) => r.json())
+          .then((body) => { if (body && body.status) { state = body; renderAll(); } })
+          .catch(() => {});
+      }
+    };
+    paint();
+    if (clk.running && state.status === 'active') {
+      clockTimer = setInterval(paint, 250);
+    }
+  }
 
   const GLYPHS = {
     K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙',
@@ -47,13 +114,17 @@
     pill.className = 'game-status';
     if (state.status === 'won_' + state.role) {
       pill.classList.add('is-win');
-      pill.textContent = `🏆 Checkmate! You won in ${state.moveCount} moves!`;
+      pill.textContent = (state.clock && state.clock.timeout)
+        ? `🏆 Time's up! You won on the clock!`
+        : `🏆 Checkmate! You won in ${state.moveCount} moves!`;
     } else if (state.status === 'draw') {
       pill.classList.add('is-draw');
       pill.textContent = `🤝 Stalemate / Draw after ${state.moveCount} moves`;
     } else if (state.status !== 'active') {
       pill.classList.add('is-wait');
-      pill.textContent = `Checkmate — ${state.oppName} won`;
+      pill.textContent = (state.clock && state.clock.timeout)
+        ? `⏱️ Out of time — ${state.oppName} won`
+        : `Checkmate — ${state.oppName} won`;
     } else if (state.isMyTurn) {
       pill.classList.add('is-turn');
       pill.textContent = `${state.inCheck ? '⚠️ CHECK · ' : '🟢 '}Your turn (${state.myMark}) · #${state.moveCount + 1}`;
@@ -152,7 +223,7 @@
       if (vi % 8 === 0) cell.append(el('span', 'sq-rank', RANKS[r]));
       if (vi >= 56) cell.append(el('span', 'sq-file', FILES[c]));
 
-      const canInteract = state.isMyTurn && state.status === 'active' && !busy;
+      const canInteract = state.isMyTurn && state.status === 'active' && !busy && !clockLocked();
       if (!canInteract) {
         cell.disabled = true;
       } else {
@@ -160,6 +231,7 @@
       }
       boardEl.append(cell);
     }
+    boardEl.classList.toggle('is-waiting', (state.status === 'active' && !state.isMyTurn) || clockLocked());
   }
 
   function onSquareClick(idx) {
@@ -209,7 +281,7 @@
     const undoBtn = $('#chess-undo');
     const promoBox = $('#chess-promo');
 
-    const showPlay = state.isMyTurn && state.status === 'active';
+    const showPlay = state.isMyTurn && state.status === 'active' && !clockLocked();
     ctrl.hidden = !showPlay;
     if (showPlay) {
       sendBtn.disabled = !pending || busy;
@@ -245,6 +317,7 @@
     if (document.body) document.body.classList.add('is-game-theme');
     renderStatus();
     renderSeries();
+    syncClockLoop();
     renderLast();
     renderCaptured();
     renderLog();
@@ -304,6 +377,21 @@
     $('#chess-copy').textContent = 'Copied ✓';
     setTimeout(() => ($('#chess-copy').textContent = 'Copy'), 1500);
   });
+
+  const startClkBtn = $('#chess-start-clock');
+  if (startClkBtn) {
+    startClkBtn.addEventListener('click', async () => {
+      if (!state.startClockUrl) return;
+      startClkBtn.disabled = true;
+      try {
+        const res = await fetch(state.startClockUrl, { method: 'POST' });
+        const body = await res.json().catch(() => ({}));
+        if (res.ok && body.id) { state = body; renderAll(); }
+      } finally {
+        startClkBtn.disabled = false;
+      }
+    });
+  }
 
   $('#chess-rematch').addEventListener('click', async () => {
     const btn = $('#chess-rematch');

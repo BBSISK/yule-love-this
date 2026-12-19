@@ -18,6 +18,27 @@
 
     <div class="game-series" id="chess-series" aria-label="Series score"></div>
 
+    <div class="chess-clocks" id="chess-clocks" hidden>
+      <div class="clock-box is-me" id="clock-me-box">
+        <span class="clock-label" id="clock-me-label">Your clock</span>
+        <b class="clock-time" id="clock-me">--:--</b>
+      </div>
+      <div class="clock-box" id="clock-opp-box">
+        <span class="clock-label" id="clock-opp-label">Opponent</span>
+        <b class="clock-time" id="clock-opp">--:--</b>
+      </div>
+    </div>
+
+    <div class="panel chess-ready" id="chess-ready" hidden>
+      <h3 style="margin:0;color:var(--gold)">⏱️ Timed Chess · Ready?</h3>
+      <p class="small" style="margin:0">
+        Your time left: <strong id="ready-my-time">--:--</strong> ·
+        <span id="ready-opp-name">Opponent</span>: <strong id="ready-opp-time">--:--</strong>
+      </p>
+      <p class="small muted" style="margin:0">Find a quiet spot before you start. Your clock begins ticking as soon as you tap below and stops the instant you hit <strong>Send move</strong>.</p>
+      <button type="button" class="btn btn-lg btn-block" id="chess-start-clock">▶️ Start my clock &amp; play</button>
+    </div>
+
     <div class="game-last" id="chess-last" hidden></div>
 
     <div class="game-controls" id="chess-controls" hidden>
