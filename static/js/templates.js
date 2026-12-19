@@ -572,30 +572,12 @@
       }).join('')}
     </g>
   </svg>`;
-  const wallKidsInvite = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-    <image href="/static/img/kids-birthday-bg.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMid slice"/>
-    <rect width="920" height="560" fill="rgba(22,14,48,.16)"/>
-  </svg>`;
-  const wallMilestoneInvite = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-    <image href="/static/img/milestone-birthday-bg.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMid slice"/>
-    <rect width="920" height="560" fill="rgba(10,8,10,.14)"/>
-  </svg>`;
-  const wallBabyShowerInvite = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-    <image href="/static/img/baby-shower-bg.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMid slice"/>
-    <rect width="920" height="560" fill="rgba(30,48,42,.12)"/>
-  </svg>`;
-  const wallEngagementInvite = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-    <image href="/static/img/engagement-party-bg.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMid slice"/>
-    <rect width="920" height="560" fill="rgba(8,14,26,.14)"/>
-  </svg>`;
-  const wallChristmasDrinksInvite = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-    <image href="/static/img/christmas-drinks-bg.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMid slice"/>
-    <rect width="920" height="560" fill="rgba(16,12,8,.16)"/>
-  </svg>`;
-  const wallAnniversary = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
-    <image href="/static/img/anniversary-bg.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMax slice"/>
-    <rect width="920" height="560" fill="rgba(16,10,8,.10)"/>
-  </svg>`;
+  const wallKidsInvite = () => `<img src="/static/img/kids-birthday-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block">`;
+  const wallMilestoneInvite = () => `<img src="/static/img/milestone-birthday-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block">`;
+  const wallBabyShowerInvite = () => `<img src="/static/img/baby-shower-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block">`;
+  const wallEngagementInvite = () => `<img src="/static/img/engagement-party-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block">`;
+  const wallChristmasDrinksInvite = () => `<img src="/static/img/christmas-drinks-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block">`;
+  const wallAnniversary = () => `<img src="/static/img/anniversary-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block">`;
   const wallCraic = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="crbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07262b"/><stop offset="1" stop-color="#0e4a52"/></linearGradient></defs>
     <rect width="920" height="560" fill="url(#crbg)"/>
