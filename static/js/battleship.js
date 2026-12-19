@@ -141,7 +141,8 @@
         sub.textContent = `Tap below to send your shot to ${state.oppName} on WhatsApp.`;
         $('#bs-wa').textContent = 'Send shot on WhatsApp';
       }
-      $('#bs-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);
+      $('#bs-wa').href = (window.YLT && YLT.gameActions) ? YLT.gameActions.buildWaUrl(state) : ('https://wa.me/?text=' + encodeURIComponent(state.shareText));
+      if (window.YLT && YLT.gameActions) YLT.gameActions.enhanceHandoff(handoff, $('#bs-wa'), state);
       $('#bs-opp-link').value = state.oppUrl;
     } else {
       handoff.hidden = true;
@@ -159,6 +160,7 @@
     renderOwn();
     syncControls();
     if (window.YLT && YLT.gameEnd) YLT.gameEnd.render($('#game-end-host'), state);
+    if (window.YLT && YLT.gameActions) YLT.gameActions.renderRestart($('#game-actions-host'), state, (next) => { state = next; renderAll(); });
   }
 
   $('#bs-fire').addEventListener('click', async () => {

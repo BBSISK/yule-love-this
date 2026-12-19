@@ -147,7 +147,8 @@
         hTitle.textContent = 'Move sent!';
         hSub.textContent = `Tap below to send your move to ${state.oppName} on WhatsApp.`;
       }
-      $('#game-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);
+      $('#game-wa').href = (window.YLT && YLT.gameActions) ? YLT.gameActions.buildWaUrl(state) : ('https://wa.me/?text=' + encodeURIComponent(state.shareText));
+      if (window.YLT && YLT.gameActions) YLT.gameActions.enhanceHandoff(handoff, $('#game-wa'), state);
       $('#opp-link').value = state.oppUrl;
     } else {
       handoff.hidden = true;
@@ -164,6 +165,7 @@
     renderBoard();
     syncControls();
     if (window.YLT && YLT.gameEnd) YLT.gameEnd.render($('#game-end-host'), state);
+    if (window.YLT && YLT.gameActions) YLT.gameActions.renderRestart($('#game-actions-host'), state, (next) => { state = next; renderAll(); });
   }
 
   $('#send-move').addEventListener('click', async () => {

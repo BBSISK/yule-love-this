@@ -68,7 +68,7 @@ def _game_label(game_type):
 
 
 def _series_score(series_id):
-    rows = Game.query.filter_by(series_id=series_id).all()
+    rows = Game.query.filter_by(series_id=series_id).filter(Game.status != "restarted").all()
     return {
         "a": sum(1 for g in rows if g.status == "won_a"),
         "b": sum(1 for g in rows if g.status == "won_b"),
@@ -290,8 +290,10 @@ def game_payload_for(game, role):
         my_mark, opp_mark = "Admiral", "Admiral"
     else:
         my_mark, opp_mark = ("X", "O") if role == "a" else ("O", "X")
+    my_tok = game.token_a if role == "a" else game.token_b
     base = {
         "id": game.id,
+        "seriesId": game.series_id,
         "gameType": game.game_type,
         "role": role,
         "myName": game.player_a_name if role == "a" else game.player_b_name,
@@ -301,6 +303,8 @@ def game_payload_for(game, role):
         "turn": game.turn,
         "isMyTurn": game.status == "active" and game.turn == role,
         "status": game.status,
+        "endReason": st.get("end_reason"),
+        "restartRequestedBy": st.get("restart_requested_by"),
         "moveCount": game.move_count,
         "board": [] if is_bs else (st.get("board") or ([""] * (64 if (is_chess or is_dr) else (42 if is_c4 else 9)))),
         "lastMove": st.get("last_move"),
@@ -308,11 +312,14 @@ def game_payload_for(game, role):
         "series": _series_score(game.series_id),
         "rivalry": _rivalry_stats(game) if game.status != "active" else None,
         "daysLeft": game.days_left,
-        "myUrl": _player_url(game.token_a if role == "a" else game.token_b),
+        "myUrl": _player_url(my_tok),
         "oppUrl": _player_url(opp_token) if can_handoff else None,
         "shareText": _share_text(game, role) if can_handoff else None,
-        "moveUrl": url_for("games.make_move", token=game.token_a if role == "a" else game.token_b),
-        "rematchUrl": url_for("games.rematch", token=game.token_a if role == "a" else game.token_b),
+        "moveUrl": url_for("games.make_move", token=my_tok),
+        "rematchUrl": url_for("games.rematch", token=my_tok),
+        "restartRequestUrl": url_for("games.request_restart", token=my_tok),
+        "restartRespondUrl": url_for("games.respond_restart", token=my_tok),
+        "resignUrl": url_for("games.resign_game", token=my_tok),
     }
     if is_chess:
         clk_info = _sync_clock(game, commit=True)
@@ -666,21 +673,7 @@ def clock_timeout(token):
     return jsonify(game_payload_for(game, role))
 
 
-@bp.post("/g/<token>/rematch")
-@csrf.exempt
-@limiter.limit("20 per hour; 5 per minute")
-def rematch(token):
-    game, role = _live_game_and_role(token)
-    if not game:
-        return jsonify(error="This game has expired or no longer exists."), 404
-    # Alternate who starts the rematch (or loser goes first)
-    if game.status == "won_a":
-        starter = "b"
-    elif game.status == "won_b":
-        starter = "a"
-    else:
-        starter = "b" if role == "a" else "a"
-
+def _spawn_rematch(game, starter):
     next_game = Game(
         user_id=game.user_id,
         series_id=game.series_id,
@@ -713,6 +706,99 @@ def rematch(token):
         next_game.set_state({"board": [""] * 9, "last_move": None, "history": [], "win_line": None})
     db.session.add(next_game)
     db.session.commit()
+    return next_game
+
+
+@bp.post("/g/<token>/restart-request")
+@csrf.exempt
+@limiter.limit("30 per hour; 10 per minute")
+def request_restart(token):
+    game, role = _live_game_and_role(token)
+    if not game:
+        return jsonify(error="This game has expired or no longer exists."), 404
+    if game.status != "active":
+        return jsonify(error="This game has already finished."), 400
+    st = game.state
+    st["restart_requested_by"] = role
+    game.set_state(st)
+    db.session.commit()
+    return jsonify(game_payload_for(game, role))
+
+
+@bp.post("/g/<token>/restart-respond")
+@csrf.exempt
+@limiter.limit("30 per hour; 10 per minute")
+def respond_restart(token):
+    game, role = _live_game_and_role(token)
+    if not game:
+        return jsonify(error="This game has expired or no longer exists."), 404
+    if game.status != "active":
+        return jsonify(error="This game has already finished."), 400
+    st = game.state
+    req_by = st.get("restart_requested_by")
+    if not req_by:
+        return jsonify(error="No restart request is pending."), 400
+    data = request.get_json(silent=True) or {}
+    accept = bool(data.get("accept"))
+    if accept and req_by != role:
+        game.status = "restarted"
+        st.pop("restart_requested_by", None)
+        st["end_reason"] = "restarted"
+        game.set_state(st)
+        db.session.commit()
+        next_game = _spawn_rematch(game, starter=role)
+        my_tok = next_game.token_a if role == "a" else next_game.token_b
+        opp_tok = next_game.token_b if role == "a" else next_game.token_a
+        return jsonify(
+            accepted=True,
+            id=next_game.id,
+            myUrl=_player_url(my_tok),
+            oppUrl=_player_url(opp_tok),
+            shareText=_share_text(next_game, role),
+        ), 201
+    st.pop("restart_requested_by", None)
+    game.set_state(st)
+    db.session.commit()
+    return jsonify(game_payload_for(game, role))
+
+
+@bp.post("/g/<token>/resign")
+@csrf.exempt
+@limiter.limit("20 per hour; 5 per minute")
+def resign_game(token):
+    game, role = _live_game_and_role(token)
+    if not game:
+        return jsonify(error="This game has expired or no longer exists."), 404
+    if game.status != "active":
+        return jsonify(error="This game has already finished."), 400
+    st = game.state
+    st.pop("restart_requested_by", None)
+    st["end_reason"] = "resign"
+    clk = st.get("clock")
+    if isinstance(clk, dict):
+        clk["turn_started_at"] = None
+    game.status = "won_b" if role == "a" else "won_a"
+    game.set_state(st)
+    db.session.commit()
+    return jsonify(game_payload_for(game, role))
+
+
+@bp.post("/g/<token>/rematch")
+@csrf.exempt
+@limiter.limit("20 per hour; 5 per minute")
+def rematch(token):
+    game, role = _live_game_and_role(token)
+    if not game:
+        return jsonify(error="This game has expired or no longer exists."), 404
+    # Alternate who starts the rematch (or loser goes first)
+    if game.status == "won_a":
+        starter = "b"
+    elif game.status == "won_b":
+        starter = "a"
+    else:
+        starter = "b" if role == "a" else "a"
+
+    next_game = _spawn_rematch(game, starter=starter)
 
     my_token = next_game.token_a if role == "a" else next_game.token_b
     return jsonify(
