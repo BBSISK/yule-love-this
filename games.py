@@ -177,6 +177,7 @@ def _sync_clock(game, commit=True):
     rem_a = float(clk.get("rem_a", 0))
     rem_b = float(clk.get("rem_b", 0))
     started_iso = clk.get("turn_started_at")
+    allowance = max(0.0, float(clk.get("last_opp_secs", 0.0)))
     elapsed = 0.0
     if game.status == "active" and started_iso:
         from datetime import datetime
@@ -185,7 +186,8 @@ def _sync_clock(game, commit=True):
             elapsed = max(0.0, (utcnow() - started).total_seconds())
         except ValueError:
             elapsed = 0.0
-        cur_rem = (rem_a if game.turn == "a" else rem_b) - elapsed
+        charged_elapsed = max(0.0, elapsed - allowance)
+        cur_rem = (rem_a if game.turn == "a" else rem_b) - charged_elapsed
         if cur_rem <= 0:
             if game.turn == "a":
                 rem_a = 0.0
@@ -204,14 +206,19 @@ def _sync_clock(game, commit=True):
             if commit:
                 db.session.commit()
             elapsed = 0.0
-    live_a = max(0.0, rem_a - (elapsed if (game.status == "active" and game.turn == "a" and started_iso) else 0.0))
-    live_b = max(0.0, rem_b - (elapsed if (game.status == "active" and game.turn == "b" and started_iso) else 0.0))
+    charged = max(0.0, elapsed - allowance) if (game.status == "active" and started_iso) else 0.0
+    allowance_rem = max(0.0, allowance - elapsed) if (game.status == "active" and started_iso) else allowance
+    live_a = max(0.0, rem_a - (charged if (game.status == "active" and game.turn == "a" and started_iso) else 0.0))
+    live_b = max(0.0, rem_b - (charged if (game.status == "active" and game.turn == "b" and started_iso) else 0.0))
     return {
         "limitSecs": int(clk.get("limit_secs", 0)),
         "remA": live_a,
         "remB": live_b,
         "running": bool(game.status == "active" and started_iso),
         "timeout": bool(clk.get("timeout")),
+        "allowanceSecs": allowance,
+        "allowanceRem": allowance_rem,
+        "turnElapsed": elapsed,
     }
 
 
@@ -605,6 +612,7 @@ def make_move(token):
                 "rem_b": clk_info["remB"],
                 "turn_started_at": None,
                 "timeout": False,
+                "last_opp_secs": float(clk_info.get("turnElapsed", 0.0)),
             }
         game.move_count += 1
         game.status = next_state["status"]

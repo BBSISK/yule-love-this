@@ -10,6 +10,7 @@
   let clockBaseAt = performance.now();
   let clockBaseMy = 0;
   let clockBaseOpp = 0;
+  let clockBaseAllow = 0;
   let timeoutFired = false;
 
   const fmtClock = (secs) => {
@@ -35,6 +36,7 @@
     clockBaseAt = performance.now();
     clockBaseMy = state.role === 'a' ? clk.remA : clk.remB;
     clockBaseOpp = state.role === 'a' ? clk.remB : clk.remA;
+    clockBaseAllow = Math.max(0, clk.allowanceRem != null ? clk.allowanceRem : (clk.allowanceSecs || 0));
 
     if (strip) strip.hidden = false;
     $('#clock-me-label').textContent = `${state.myName} (You)`;
@@ -42,15 +44,23 @@
 
     const paint = () => {
       const elapsed = clk.running && state.status === 'active' ? (performance.now() - clockBaseAt) / 1000 : 0;
-      const myRem = Math.max(0, clockBaseMy - (state.isMyTurn ? elapsed : 0));
+      const allowRem = state.isMyTurn ? Math.max(0, clockBaseAllow - elapsed) : 0;
+      const charged = state.isMyTurn ? Math.max(0, elapsed - clockBaseAllow) : 0;
+      const myRem = Math.max(0, clockBaseMy - charged);
       const oppRem = Math.max(0, clockBaseOpp - (!state.isMyTurn ? elapsed : 0));
       const meEl = $('#clock-me'), oppEl = $('#clock-opp');
       if (meEl) meEl.textContent = fmtClock(myRem);
       if (oppEl) oppEl.textContent = fmtClock(oppRem);
+      const meLbl = $('#clock-me-label');
+      if (meLbl) {
+        meLbl.textContent = (clk.running && state.isMyTurn && allowRem > 0.2)
+          ? `${state.myName} · 🎁 Free ${fmtClock(allowRem)}`
+          : `${state.myName} (You)`;
+      }
       const meBox = $('#clock-me-box'), oppBox = $('#clock-opp-box');
       if (meBox) {
-        meBox.classList.toggle('is-running', clk.running && state.isMyTurn && state.status === 'active');
-        meBox.classList.toggle('is-low', myRem <= 30 && state.status === 'active');
+        meBox.classList.toggle('is-running', clk.running && state.isMyTurn && state.status === 'active' && allowRem <= 0.2);
+        meBox.classList.toggle('is-low', myRem <= 30 && state.status === 'active' && allowRem <= 0.2);
       }
       if (oppBox) {
         oppBox.classList.toggle('is-running', clk.running && !state.isMyTurn && state.status === 'active');
@@ -60,6 +70,16 @@
         $('#ready-my-time').textContent = fmtClock(myRem);
         $('#ready-opp-name').textContent = state.oppName;
         $('#ready-opp-time').textContent = fmtClock(oppRem);
+        const allowNote = $('#ready-allowance');
+        if (allowNote) {
+          const secs = Math.round(clk.allowanceSecs || 0);
+          if (secs > 0) {
+            allowNote.textContent = `🎁 Free thinking allowance: ${fmtClock(secs)} (your opponent's last move time). Play inside it and 0:00 is deducted!`;
+            allowNote.hidden = false;
+          } else {
+            allowNote.hidden = true;
+          }
+        }
         ready.hidden = !clockLocked();
       }
       if (clk.running && state.status === 'active' && state.isMyTurn && myRem <= 0 && !timeoutFired && state.timeoutUrl) {
