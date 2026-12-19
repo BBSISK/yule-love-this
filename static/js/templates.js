@@ -592,9 +592,9 @@
     <image href="/static/img/christmas-drinks-bg.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMid slice"/>
     <rect width="920" height="560" fill="rgba(16,12,8,.16)"/>
   </svg>`;
-  const wallAnniversary = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-    <image href="/static/img/cg-toast.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMid slice"/>
-    <rect width="920" height="560" fill="rgba(12,10,18,.18)"/>
+  const wallAnniversary = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
+    <image href="/static/img/cg-toast.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMax slice"/>
+    <rect width="920" height="560" fill="rgba(12,10,18,.10)"/>
   </svg>`;
   const wallCraic = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="crbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07262b"/><stop offset="1" stop-color="#0e4a52"/></linearGradient></defs>

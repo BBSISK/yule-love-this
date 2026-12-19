@@ -161,7 +161,7 @@
     var(--wrap, #7d1925);
   box-shadow: 0 3.6cqw 9cqw rgba(0,0,0,.55), 0 0 0 .45cqw rgba(255,222,148,.38) inset;
   transform-origin: 50% 18%; transform: translate3d(0, 0, 0) rotateX(0deg);
-  transition: transform 1.85s cubic-bezier(.28, 1.08, .48, 1), opacity .85s ease .95s, box-shadow .55s ease;
+  transition: transform 1.25s cubic-bezier(.28, 1.05, .48, 1), opacity .42s ease .38s, box-shadow .45s ease;
   animation: ylt-wiggle 4.2s ease-in-out 1.4s infinite;
   z-index: 3; color: #fff; font-family: var(--font-body, system-ui, sans-serif);
   will-change: transform, opacity;
@@ -217,7 +217,7 @@
   animation: ylt-ribbon-slide-h 1.15s cubic-bezier(.45, .06, .58, 1) .28s forwards;
 }
 .is-lifting .ylt-cover {
-  transform: translate3d(0, -26cqw, 28cqw) rotateX(-74deg) rotateZ(-5deg) scale(1.07);
+  transform: translate3d(0, -18cqw, 18cqw) rotateX(-64deg) rotateZ(-4deg) scale(1.04);
   opacity: 0;
   pointer-events: none;
   animation: none;
