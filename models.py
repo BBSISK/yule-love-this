@@ -184,3 +184,60 @@ class MagicLink(db.Model):
     email = db.Column(db.String(254), nullable=False)
     expires_at = db.Column(db.DateTime, nullable=False, index=True)
     used_at = db.Column(db.DateTime)
+
+
+class Game(db.Model):
+    """Turn-based 1:1 game shared back and forth via private player links on WhatsApp."""
+    __tablename__ = "games"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    series_id = db.Column(db.String(32), nullable=False, index=True)
+    game_type = db.Column(db.String(32), nullable=False, default="tictactoe")
+    token_a = db.Column(db.String(32), unique=True, nullable=False, index=True)
+    token_b = db.Column(db.String(32), unique=True, nullable=False, index=True)
+    player_a_name = db.Column(db.String(80), nullable=False)
+    player_b_name = db.Column(db.String(80), nullable=False)
+    state_json = db.Column(db.Text, nullable=False, default="{}")
+    turn = db.Column(db.String(1), nullable=False, default="a")  # "a" | "b"
+    move_count = db.Column(db.Integer, nullable=False, default=0)
+    status = db.Column(db.String(12), nullable=False, default="active")  # active | won_a | won_b | draw
+    notify_turn = db.Column(db.Boolean, default=False, nullable=False)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=False, index=True)
+
+    @staticmethod
+    def new_token():
+        return secrets.token_urlsafe(16)
+
+    @staticmethod
+    def default_expiry():
+        return utcnow() + timedelta(days=current_app.config["CARD_RETENTION_DAYS"])
+
+    @property
+    def is_expired(self):
+        return self.expires_at <= utcnow()
+
+    @property
+    def days_left(self):
+        return max(0, (self.expires_at - utcnow()).days)
+
+    @property
+    def state(self):
+        try:
+            data = json.loads(self.state_json or "{}")
+            if isinstance(data, dict):
+                return data
+        except ValueError:
+            pass
+        return {"board": [""] * 9, "last_move": None, "history": [], "win_line": None}
+
+    def set_state(self, data):
+        self.state_json = json.dumps(data, ensure_ascii=False)
+
+    def role_for(self, token):
+        if token == self.token_a:
+            return "a"
+        if token == self.token_b:
+            return "b"
+        return None

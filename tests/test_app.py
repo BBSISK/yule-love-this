@@ -622,7 +622,7 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert client.get("/static/img/sparkler-sky.jpg").status_code == 200
     assert client.get("/static/img/og-sparkler.jpg").status_code == 200
 
-    assert order[-10:] == ["you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite"]
+    assert order[-11:] == ["you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "game-tictactoe"]
     r3 = make_card(client, template="you-got-this", headline="You've Got This!")
     assert r3.status_code == 201, r3.get_data(as_text=True)
     page3 = client.get(r3.get_json()["url"].replace("http://testserver", ""))
@@ -749,6 +749,37 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert rv2.get_json()["summary"]["goingGuests"] == 0 and rv2.get_json()["summary"]["declined"] == 1
     my_html = client.get("/my").data
     assert b"Sarah" in my_html and b"Can&#39;t make it" in my_html
+
+
+def test_tictactoe_game_flow_and_rematch(app, client):
+    login(client, "barry@example.com")
+    # Create game with Barry playing X on center (4)
+    r = client.post("/api/games", json={"game_type": "tictactoe", "from": "Barry", "to": "Sarah", "first_move": 4, "note": "Your move!"})
+    assert r.status_code == 201, r.get_data(as_text=True)
+    data = r.get_json()
+    tok_a = data["my_url"].rsplit("/", 1)[1]
+    tok_b = data["url"].rsplit("/", 1)[1]
+    assert tok_a != tok_b and "Move #1" in data["share_text"]
+
+    # Wrong player cannot move out of turn
+    assert client.post(f"/g/{tok_a}/move", json={"idx": 0}).status_code == 400
+    # Sarah plays O on square 0, Barry plays 1, Sarah plays 2, Barry plays 7 -> Barry wins middle col (1,4,7)
+    sarah = app.test_client()
+    assert sarah.get(f"/g/{tok_b}").status_code == 200
+    m2 = sarah.post(f"/g/{tok_b}/move", json={"idx": 0, "note": "Sneaky!"}).get_json()
+    assert m2["status"] == "active" and m2["turn"] == "a"
+    assert client.post(f"/g/{tok_a}/move", json={"idx": 1}).status_code == 200
+    assert sarah.post(f"/g/{tok_b}/move", json={"idx": 2}).status_code == 200
+    win = client.post(f"/g/{tok_a}/move", json={"idx": 7}).get_json()
+    assert win["status"] == "won_a" and win["winLine"] == [1, 4, 7]
+
+    # Rematch starts with loser (Sarah) going first and tracks the series score
+    rm = sarah.post(f"/g/{tok_b}/rematch")
+    assert rm.status_code == 201
+    tok_b2 = rm.get_json()["myUrl"].rsplit("/", 1)[1]
+    page2 = sarah.get(f"/g/{tok_b2}").data
+    assert b"X&#39;s &amp; O&#39;s" in page2
+    assert b"Active 1:1 Games" in client.get("/my").data
 
 
 def test_clone_media_allows_repurposing_card_for_second_recipient(app, client, tmp_path):

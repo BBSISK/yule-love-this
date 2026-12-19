@@ -3,9 +3,40 @@
 {% block content %}
 <div class="narrow" style="width:min(720px,100% - 2rem)">
   <h1 style="font-size:2.4rem">My cards</h1>
-  {% if not cards %}
+  {% if games %}
+  <h2 style="font-size:1.45rem;margin:.2rem 0 .7rem">🎮 Active 1:1 Games</h2>
+  <div class="card-list" style="margin-bottom:1.6rem">
+    {% for g in games %}
+    {% set gp = game_payloads[g.id] %}
+    <article class="panel card-item">
+      <div>
+        <h3>X's &amp; O's · {{ g.player_a_name }} vs {{ g.player_b_name }}</h3>
+        <p class="muted small" style="margin:.2rem 0 0">
+          Move #{{ g.move_count }} ·
+          <span class="badge">{{ gp.series.a }}–{{ gp.series.b }}{% if gp.series.draw %} ({{ gp.series.draw }}d){% endif %}</span>
+          {% if g.status == 'won_a' %}<span class="badge ok">🏆 You won</span>
+          {% elif g.status == 'won_b' %}<span class="badge">{{ g.player_b_name }} won</span>
+          {% elif g.status == 'draw' %}<span class="badge">🤝 Draw</span>
+          {% elif g.turn == 'a' %}<span class="badge ok">🟢 Your turn</span>
+          {% else %}<span class="badge">⏳ Waiting for {{ g.player_b_name }}</span>{% endif %}
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn" target="_blank" rel="noopener" href="{{ gp.myUrl }}">Open board</a>
+        {% if gp.shareText %}
+        <a class="btn btn-wa" target="_blank" rel="noopener" data-wa="{{ gp.shareText }}" href="#">Send on WhatsApp</a>
+        {% endif %}
+        <form method="post" action="{{ url_for('games.delete_my_game', game_id=g.id) }}" data-confirm="Delete this game? Both player links will stop working.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost" type="submit">Delete</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if not cards and not games %}
     <div class="panel center"><p class="muted">You haven't made a card yet.</p><a class="btn" href="{{ url_for('cards.create') }}">Make your first card</a></div>
-  {% else %}
+  {% elif cards %}
   <div class="card-list">
     {% for c in cards %}
     {% set p = payloads[c.id] %}

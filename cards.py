@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 from mailer import send_email
 from reminders import encrypt_phone, normalise_phone, whatsapp_enabled
-from models import Card, Photo, Reaction, RSVP, Video, db, utcnow
+from models import Card, Game, Photo, Reaction, RSVP, Video, db, utcnow
 from videos import BadVideo, process_recording, process_video
 
 bp = Blueprint("cards", __name__)
@@ -101,6 +101,7 @@ def create():
             "categories": catalog.CATEGORIES,
             "templateCategory": catalog.TEMPLATE_CATEGORY,
             "inviteDesigns": sorted(catalog.INVITE_DESIGNS),
+            "gameDesigns": sorted(catalog.GAME_DESIGNS),
             "templates": {k: {"name": v["name"], "headline": v["headline"], "message": v["message"]}
                           for k, v in catalog.TEMPLATES.items()},
             "headlines": catalog.HEADLINES,
@@ -481,10 +482,15 @@ def card_payload(card):
 @bp.get("/my")
 @login_required
 def my_cards():
+    from games import game_payload_for
     cards = (Card.query.filter(Card.user_id == current_user.id, Card.expires_at > utcnow())
              .order_by(Card.created_at.desc()).all())
+    active_games = (Game.query.filter(Game.user_id == current_user.id, Game.expires_at > utcnow())
+                    .order_by(Game.updated_at.desc()).all())
     return render_template("my_cards.html", cards=cards,
-                           payloads={c.id: card_payload(c) for c in cards})
+                           payloads={c.id: card_payload(c) for c in cards},
+                           games=active_games,
+                           game_payloads={g.id: game_payload_for(g, "a") for g in active_games})
 
 
 @bp.post("/my/<int:card_id>/delete")

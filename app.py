@@ -7,7 +7,7 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config
 from extensions import csrf, limiter, login_manager
-from models import Card, MagicLink, Photo, User, Video, db, utcnow
+from models import Card, Game, MagicLink, Photo, User, Video, db, utcnow
 from storage import make_storage
 
 
@@ -37,10 +37,11 @@ def create_app(overrides=None):
     def load_user(user_id):
         return db.session.get(User, int(user_id))
 
-    import auth, cards, pages
+    import auth, cards, games, pages
     auth.init_oauth(app)
     app.register_blueprint(auth.bp)
     app.register_blueprint(cards.bp)
+    app.register_blueprint(games.bp)
     app.register_blueprint(pages.bp)
 
     @app.context_processor
@@ -86,7 +87,7 @@ def create_app(overrides=None):
         if request.path.startswith("/static/") and "Cache-Control" not in resp.headers:
             # Always revalidate (cheap 304s): otherwise browsers heuristically reuse a script from before the last deploy.
             resp.headers["Cache-Control"] = "no-cache"
-        if request.path.startswith(("/c/", "/my", "/create", "/account", "/auth", "/login", "/photos", "/api")):
+        if request.path.startswith(("/c/", "/g/", "/my", "/create", "/account", "/auth", "/login", "/photos", "/api")):
             resp.headers["X-Robots-Tag"] = "noindex, nofollow"
             if "Cache-Control" not in resp.headers:
                 resp.headers["Cache-Control"] = "no-store"
@@ -206,8 +207,9 @@ def register_cli(app):
                 app.logger.exception("purge: could not delete orphan %s", p.storage_key)
                 failures += 1
         links = MagicLink.query.filter(MagicLink.expires_at < now - timedelta(days=1)).delete()
+        games_deleted = Game.query.filter(Game.expires_at <= now).delete()
         db.session.commit()
 
-        click.echo(f"purge: cards={cards_deleted} photos={photos_deleted} magic_links={links} failures={failures}")
+        click.echo(f"purge: cards={cards_deleted} games={games_deleted} photos={photos_deleted} magic_links={links} failures={failures}")
         if failures:
             raise SystemExit(1)  # make the cron run show as failed so it gets noticed

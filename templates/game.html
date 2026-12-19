@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}X's &amp; O's · {{ payload.myName }} vs {{ payload.oppName }}{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🎮 X's &amp; O's: {{ payload.myName }} vs {{ payload.oppName }}">
+<meta property="og:description" content="{% if payload.isMyTurn %}Your turn (Move #{{ payload.moveCount + 1 }})! Tap to play.{% elif payload.status == 'active' %}Waiting for {{ payload.oppName }}'s move.{% else %}Game finished! Tap to see the final board or play a rematch.{% endif %}">
+<meta property="og:url" content="{{ og_url }}">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="recipient game-wrap">
+  <div class="narrow game-shell">
+    <div class="game-top">
+      <p class="game-kicker">🎮 1:1 WHATSAPP GAME</p>
+      <h1 class="game-title">X's &amp; O's</h1>
+      <div class="game-status" id="game-status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="game-series" id="game-series" aria-label="Series score"></div>
+
+    <div class="game-last" id="game-last" hidden></div>
+
+    <div class="panel game-board-panel">
+      <div class="ttt-board" id="ttt-board" role="group" aria-label="X's and O's board"></div>
+    </div>
+
+    <div class="game-controls" id="game-controls" hidden>
+      <input type="text" id="move-note" maxlength="140" placeholder="Add a quick banter note (optional)" aria-label="Optional banter note">
+      <button type="button" class="btn btn-lg btn-block" id="send-move" disabled>Tap a square to play</button>
+      <p class="react-err" id="game-err" role="alert"></p>
+    </div>
+
+    <div class="panel game-handoff" id="game-handoff" hidden>
+      <div class="rsvp-check" aria-hidden="true">✓</div>
+      <h3 class="rsvp-confirm-title" id="handoff-title">Move sent!</h3>
+      <p class="small muted" id="handoff-sub" style="margin:0"></p>
+      <a class="btn btn-wa btn-lg btn-block" id="game-wa" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.2 14c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>
+        Send move on WhatsApp
+      </a>
+      <div class="linkbox" style="width:100%;margin:.2rem 0 0">
+        <input id="opp-link" type="text" readonly aria-label="Opponent link">
+        <button class="btn btn-ghost" type="button" id="copy-opp">Copy</button>
+      </div>
+    </div>
+
+    <div class="game-finish" id="game-finish" hidden>
+      <button type="button" class="btn btn-lg btn-block" id="rematch-btn">🔁 Play rematch</button>
+      <p class="react-err" id="rematch-err" role="alert"></p>
+    </div>
+
+    <p class="tiny-brand">
+      Played on <a href="{{ url_for('pages.home') }}">Yule Love This</a> ·
+      <a href="{{ url_for('cards.create') }}">Start a new game</a> ·
+      deletes in {{ payload.daysLeft }} day{{ '' if payload.daysLeft == 1 else 's' }}
+    </p>
+  </div>
+</div>
+<script type="application/json" id="ylt-game">{{ payload | tojson }}</script>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/game.js') }}"></script>
+{% endblock %}

@@ -484,6 +484,20 @@
     <rect width="920" height="560" fill="url(#slsky)"/>
     <circle cx="460" cy="280" r="220" fill="url(#slglow)"/>
   </svg>`;
+  const wallTicTacToe = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="ttbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1628"/><stop offset=".55" stop-color="#14233e"/><stop offset="1" stop-color="#251a3a"/></linearGradient>
+    <radialGradient id="ttgl"><stop offset="0" stop-color="#ffd76b" stop-opacity=".28"/><stop offset="1" stop-color="#ffd76b" stop-opacity="0"/></radialGradient></defs>
+    <rect width="920" height="560" fill="url(#ttbg)"/>
+    <circle cx="460" cy="280" r="260" fill="url(#ttgl)"/>
+    <g stroke="#ffd76b" stroke-opacity=".55" stroke-width="10" stroke-linecap="round">
+      <line x1="395" y1="115" x2="395" y2="445"/><line x1="525" y1="115" x2="525" y2="445"/>
+      <line x1="265" y1="225" x2="655" y2="225"/><line x1="265" y1="335" x2="655" y2="335"/>
+    </g>
+    <g stroke="#ffe599" stroke-width="14" stroke-linecap="round" fill="none">
+      <line x1="428" y1="250" x2="492" y2="310"/><line x1="492" y1="250" x2="428" y2="310"/>
+    </g>
+    <circle cx="330" cy="170" r="34" stroke="#7dffc3" stroke-width="14" fill="none"/>
+  </svg>`;
   const wallTurnThePage = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="tpsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120c18"/><stop offset=".55" stop-color="#4c2c16"/><stop offset="1" stop-color="#d89d48"/></linearGradient>
     <radialGradient id="tpglow"><stop offset="0" stop-color="#ffe6a2" stop-opacity=".65"/><stop offset="1" stop-color="#ffe6a2" stop-opacity="0"/></radialGradient></defs>
@@ -667,6 +681,12 @@
       wall: wallCongratulations,
       palette: { ink: '#f8f4ee', panel: 'rgba(18,13,24,.84)', accent: '#ffd76b', floorA: '#2a1d28', floorB: '#0c0912', wrap: '#2d1c36', ribbon: '#ffd76b', page: '#100b16', glow: 'rgba(255,214,118,.42)' },
       props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
+    },
+    'game-tictactoe': {
+      name: "X's & O's", emoji: '🎮',
+      wall: wallTicTacToe,
+      palette: { ink: '#f4f8ff', panel: 'rgba(12,22,42,.82)', accent: '#ffd76b', floorA: '#162442', floorB: '#0b1426', wrap: '#1b2f58', ribbon: '#ffd76b', page: '#0d182d', glow: 'rgba(255,215,107,.34)' },
+      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine(), w: 15, h: 23 }, front: [], front2: [] },
     },
   };
   YLT.templateIds = Object.keys(YLT.templates);

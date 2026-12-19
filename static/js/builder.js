@@ -11,9 +11,11 @@
     to: '', from: data.defaultFrom || '', signoff: 'With love from',
     message: data.templates[ids[0]].message,
     eventDate: '', eventTime: '', eventLocation: '',
+    gameFirstMove: null, gameNote: '',
     emoji: [], photos: [], // photos: { tmp: blobURL, id: serverId|null, busy: bool }
   };
   const isInviteTpl = (id) => (data.inviteDesigns || []).includes(id);
+  const isGameTpl = (id) => (data.gameDesigns || []).includes(id);
   const touched = { headline: false, message: false, emoji: false };
   let suggestIdx = -1;
   const catOf = (id) => (data.templateCategory && data.templateCategory[id]) || 'christmas';
@@ -97,6 +99,7 @@
   const DEFAULT_EMOJI_BY_CAT = {
     celebrations: ['🥂', '🎉', '✨'],
     invitations: ['🥂', '🥳', '🎉'],
+    games: ['🎉', '✨', '🏆'],
     everyday: ['✨', '🌟', '☀️'],
     christmas: ['❄️', '🎄', '⭐'],
   };
@@ -119,6 +122,21 @@
     state.template = id;
     const invBox = $('#invite-fields');
     if (invBox) invBox.hidden = !isInviteTpl(id);
+    const gameBox = $('#game-fields');
+    const gameOn = isGameTpl(id);
+    if (gameBox) gameBox.hidden = !gameOn;
+    const mediaSec = $('#step-media'), emojiSec = $('#step-emoji'), createBtn = $('#create');
+    if (mediaSec) mediaSec.hidden = gameOn;
+    if (emojiSec) emojiSec.hidden = gameOn;
+    if (createBtn) createBtn.textContent = gameOn ? 'Start game & send invite' : 'Create my card';
+    const msgField = $('#message') && $('#message').closest('.field');
+    const soField = $('#signoff') && $('#signoff').closest('.field');
+    const hlField = $('#headline') && $('#headline').closest('.field');
+    if (msgField) msgField.hidden = gameOn;
+    if (soField) soField.hidden = gameOn;
+    if (hlField) hlField.hidden = gameOn;
+    const toLabel = document.querySelector('label[for="to"]');
+    if (toLabel) toLabel.textContent = gameOn ? 'Opponent name' : 'To (optional)';
     if (isInviteTpl(id) && state.signoff === 'With love from') {
       state.signoff = 'Hosted by';
       $('#signoff').value = state.signoff;
@@ -185,6 +203,7 @@
     christmas: ['Merry Christmas!', 'Nollaig Shona Duit!', 'Happy Christmas!', 'Happy Holidays!', 'Ho Ho Hello!', "Season's Greetings!"],
     celebrations: ['Happy Birthday!', 'Congratulations!', 'Happy New Year!'],
     invitations: ["You're Invited!", 'Save the Date!', 'Party Time!'],
+    games: ['Game On!'],
     everyday: ['Good Luck!', 'Thank You!', "You've Got This!", 'Great Job!'],
   };
   let showAllHeadlines = false;
@@ -216,6 +235,7 @@
     christmas: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Love,', 'From', 'Merry Christmas from', 'Just my name'],
     celebrations: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Cheers from', 'Love,', 'From', 'Just my name'],
     invitations: ['Hosted by', 'With love from', 'Cheers from', 'See you there,', 'From', 'Just my name'],
+    games: ['From', 'Just my name'],
     everyday: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Love,', 'From', 'Just my name'],
   };
   function syncSo() { soChips.querySelectorAll('.chip').forEach((b) => { const w = b.textContent === 'Just my name' ? '' : b.textContent; b.setAttribute('aria-pressed', w === state.signoff ? 'true' : 'false'); }); }
@@ -249,6 +269,26 @@
     evTimeEl.addEventListener('change', syncEvTime);
   }
   if (evLocEl) evLocEl.addEventListener('input', (e) => { state.eventLocation = e.target.value; reopenForEdit(); refresh(); });
+  const tttMini = $('#ttt-mini'), gameNoteEl = $('#game-note');
+  if (tttMini) {
+    for (let i = 0; i < 9; i++) {
+      const sq = el('button', 'ttt-mini-cell', '');
+      sq.type = 'button';
+      sq.setAttribute('aria-pressed', 'false');
+      sq.setAttribute('aria-label', 'Starting square ' + (i + 1));
+      sq.addEventListener('click', () => {
+        state.gameFirstMove = state.gameFirstMove === i ? null : i;
+        tttMini.querySelectorAll('.ttt-mini-cell').forEach((b, idx) => {
+          const active = state.gameFirstMove === idx;
+          b.textContent = active ? 'X' : '';
+          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        reopenForEdit();
+      });
+      tttMini.append(sq);
+    }
+  }
+  if (gameNoteEl) gameNoteEl.addEventListener('input', (e) => { state.gameNote = e.target.value; reopenForEdit(); });
   function counter() { $('#count').textContent = state.message.length; }
   counter();
   state.letter = '';
@@ -523,6 +563,31 @@
 
   $('#card-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isGameTpl(state.template)) {
+      if (!state.from.trim()) { const m = 'Add your name so your opponent knows who challenged them.'; status(m, true); focusField('#from', m); return; }
+      if (!state.to.trim()) { const m = "Add your opponent's name."; status(m, true); focusField('#to', m); return; }
+      const btn = $('#create'); btn.disabled = true; status('Setting up the board…');
+      try {
+        const res = await fetch('/api/games', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
+          body: JSON.stringify({
+            game_type: 'tictactoe',
+            from: state.from.trim(),
+            to: state.to.trim(),
+            first_move: state.gameFirstMove,
+            note: state.gameNote.trim() || null,
+            notify_turn: $('#notify').checked,
+          }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || 'Could not start the game. Please try again.');
+        showSentGame(body);
+      } catch (err) {
+        status(err.message, true); btn.disabled = false;
+      }
+      return;
+    }
     if (data.atCardLimit) { status('You have the maximum number of active cards. Delete one from My cards first.', true); return; }
     if (!state.from.trim()) { const m = 'Add your name so they know who it\'s from.'; status(m, true); focusField('#from', m); return; }
     if (!state.message.trim()) { const m = 'Write a little message first.'; status(m, true); focusField('#message', m); return; }
@@ -555,6 +620,20 @@
   });
   $('#reuse-card').addEventListener('click', () => reopenForEdit({ focusTo: true }));
 
+  function showSentGame(g) {
+    lastSent = g;
+    $('#create').disabled = false;
+    status('');
+    $('#send-area').hidden = true; $('#sent-area').hidden = false;
+    const h3 = $('#sent-area h3'); if (h3) h3.textContent = "Your game is ready 🎮";
+    const sub = $('#sent-area p.muted'); if (sub) sub.textContent = "Send this link to your opponent on WhatsApp so they can make their move.";
+    $('#wa-btn').href = 'https://wa.me/?text=' + encodeURIComponent(g.share_text);
+    $('#share-link').value = g.url;
+    const viewBtn = $('#view-btn');
+    viewBtn.href = g.my_url;
+    viewBtn.textContent = 'Open my game board';
+    $('#sent-area').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
   function showSent(c) {
     lastSent = c;
     state.photos.forEach((p) => { if (p.id) p.fromCardId = c.id; });

@@ -34,6 +34,15 @@
           <div class="field"><label for="event-location">Venue / address <span class="muted">(optional)</span></label><input id="event-location" type="text" maxlength="160" placeholder="e.g. The Murphy Arms, Dublin"></div>
           <p class="hint">Share one link in your WhatsApp group — guests can RSVP Going, Maybe, or Can't make it, pick guest count, and save the date to their calendar. Track every response in <strong>My cards</strong>.</p>
         </div>
+        <div class="game-fields" id="game-fields" hidden>
+          <p class="small" style="margin:0 0 .5rem;font-weight:700">Tap a square to make Move #1 (optional) as <span style="color:var(--gold)">X</span></p>
+          <div class="ttt-mini" id="ttt-mini" role="group" aria-label="Optional opening move"></div>
+          <div class="field" style="margin-top:.7rem">
+            <label for="game-note">Opening banter <span class="muted">(optional)</span></label>
+            <input id="game-note" type="text" maxlength="140" placeholder="e.g. Your move! Watch out for my fork">
+          </div>
+          <p class="hint" style="margin:0">You'll get your own private link and a WhatsApp link for your opponent. Progress, move history, and rematch scores are tracked automatically.</p>
+        </div>
         <div class="row">
           <div class="field"><label for="to">To <span class="muted">(optional)</span></label><input id="to" type="text" maxlength="40" placeholder="Mum"></div>
           <div class="field"><label for="from">From</label><input id="from" type="text" maxlength="40" placeholder="Your name" required></div>
@@ -56,7 +65,7 @@
         </div>
       </section>
 
-      <section class="panel" aria-labelledby="s3">
+      <section class="panel" id="step-media" aria-labelledby="s3">
         <h2 class="step-title" id="s3"><span>3</span> Photos <span class="muted" style="background:none;width:auto;font-weight:400">(up to 3, optional)</span></h2>
         <div class="photo-row" id="photo-row">
           <button type="button" class="add-photo" id="add-photo" aria-label="Add a photo">＋<small>Photo</small></button>
@@ -90,7 +99,7 @@
         </div>
       </section>
 
-      <section class="panel" aria-labelledby="s4">
+      <section class="panel" id="step-emoji" aria-labelledby="s4">
         <h2 class="step-title" id="s4"><span>4</span> Add some sparkle <span class="muted" style="background:none;width:auto;font-weight:400">(pick up to 6)</span></h2>
         <div class="emoji-grid" id="emoji-grid"></div>
       </section>

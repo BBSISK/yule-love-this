@@ -280,6 +280,85 @@ input[type=time], select {
 .rsvp-list { margin: .6rem 0 0; padding: 0; list-style: none; display: grid; gap: .4rem; font-size: .92rem; }
 .rsvp-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
 
+/* 1:1 Games (X's & O's builder mini-board + player page) */
+.game-fields {
+  margin: .2rem 0 .9rem; padding: .9rem; border-radius: 14px;
+  background: rgba(125, 255, 195, .06); border: 1px solid rgba(125, 255, 195, .26);
+}
+.ttt-mini {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: .45rem;
+  max-width: 11.5rem; margin: .2rem auto 0;
+}
+.ttt-mini-cell {
+  aspect-ratio: 1; border-radius: 12px; border: 1px solid var(--line);
+  background: rgba(255,255,255,.07); color: var(--gold); cursor: pointer;
+  font: 800 1.4rem/1 var(--font-body); display: grid; place-items: center;
+}
+.ttt-mini-cell[aria-pressed="true"] {
+  background: rgba(255, 211, 107, .2); border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(255, 211, 107, .35);
+}
+.game-wrap { justify-content: flex-start; padding-top: 1.4rem; }
+.game-shell { width: min(440px, 100% - 1.5rem); display: grid; gap: .85rem; margin: 0 auto; }
+.game-top { text-align: center; }
+.game-kicker { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .12em; color: var(--gold); }
+.game-title { margin: .1rem 0 .5rem; font-size: 2.35rem; }
+.game-status {
+  display: inline-block; padding: .42rem .95rem; border-radius: 99px;
+  font-weight: 700; font-size: .95rem; background: rgba(255,255,255,.1);
+}
+.game-status.is-turn { background: #145a3a; color: #7dffc3; }
+.game-status.is-wait { background: rgba(255, 211, 107, .16); color: #ffe59c; }
+.game-status.is-win { background: var(--gold); color: #2b1200; }
+.game-status.is-draw { background: rgba(255,255,255,.18); color: #fff; }
+.game-series {
+  display: grid; grid-template-columns: 1fr auto 1fr; gap: .5rem; align-items: center;
+  text-align: center; font-size: .88rem;
+}
+.gs-item {
+  display: flex; flex-direction: column; gap: .1rem; padding: .45rem .65rem;
+  border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+}
+.gs-item.is-me { border-color: rgba(255, 211, 107, .45); }
+.gs-name { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gs-val { font-size: 1.25rem; color: #fff; }
+.game-last {
+  text-align: center; padding: .5rem .8rem; border-radius: 12px;
+  background: rgba(255, 211, 107, .12); border: 1px solid rgba(255, 211, 107, .3);
+  font-size: .92rem; color: #ffe9a8;
+}
+.gl-who { font-weight: 700; }
+.gl-note { font-style: italic; }
+.game-board-panel { padding: .85rem; }
+.ttt-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55rem; }
+.ttt-cell {
+  aspect-ratio: 1; border-radius: 16px; border: 1px solid rgba(255,255,255,.18);
+  background: rgba(10, 18, 36, .68); cursor: pointer; padding: 12%;
+  display: grid; place-items: center; transition: transform .12s ease, border-color .15s ease, background .15s ease;
+}
+.ttt-cell:not(:disabled):hover { border-color: var(--gold); background: rgba(255, 211, 107, .09); }
+.ttt-cell:not(:disabled):active { transform: scale(.96); }
+.ttt-cell:disabled { cursor: default; }
+.ttt-cell.is-last { box-shadow: inset 0 0 0 2px rgba(255, 211, 107, .55); }
+.ttt-cell.is-win { background: rgba(255, 211, 107, .22); border-color: var(--gold); }
+.ttt-cell.is-preview { border-color: var(--gold); background: rgba(255, 211, 107, .14); opacity: .9; }
+.ttt-mark { width: 100%; height: 100%; overflow: visible; }
+.ttt-x line {
+  stroke: #ffd76b; stroke-width: 13; stroke-linecap: round;
+  stroke-dasharray: 82; stroke-dashoffset: 82; animation: ttt-draw .28s ease forwards;
+}
+.ttt-o circle {
+  fill: none; stroke: #7dffc3; stroke-width: 13;
+  stroke-dasharray: 185; stroke-dashoffset: 185; animation: ttt-draw .34s ease forwards;
+}
+@keyframes ttt-draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ttt-x line, .ttt-o circle { stroke-dashoffset: 0; animation: none; }
+}
+.game-controls { display: grid; gap: .6rem; }
+.game-handoff { display: flex; flex-direction: column; align-items: center; gap: .6rem; text-align: center; }
+.game-finish { display: grid; gap: .5rem; }
+
 /* Recording a video or voice note */
 .media-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .recorder { display: flex; flex-direction: column; gap: .7rem; align-items: center; margin: .6rem 0; padding: .8rem; border-radius: 14px; background: rgba(255,255,255,.06); }

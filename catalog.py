@@ -107,6 +107,11 @@ TEMPLATES = {
         "headline": "You're Invited!",
         "message": "Pop the cork and save the date! Would love to see you there for drinks, laughs, and a brilliant night.",
     },
+    "game-tictactoe": {
+        "name": "X's & O's",
+        "headline": "Game On!",
+        "message": "Fancy a quick game of X's & O's? Tap to make your move and send it back on WhatsApp!",
+    },
 }
 
 HEADLINES = [
@@ -124,14 +129,16 @@ EMOJI = [
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
-GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite"}
+GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "game-tictactoe"}
 INVITE_DESIGNS = {"party-invite"}
+GAME_DESIGNS = {"game-tictactoe"}
 RSVP_STATUSES = ("going", "maybe", "declined")
 
 CATEGORIES = [
     {"id": "all", "label": "All"},
     {"id": "celebrations", "label": "🎉 Celebrations"},
     {"id": "invitations", "label": "💌 Invitations"},
+    {"id": "games", "label": "🎮 1:1 Games"},
     {"id": "everyday", "label": "💛 Everyday & Luck"},
     {"id": "christmas", "label": "🎄 Christmas"},
 ]
@@ -156,6 +163,7 @@ TEMPLATE_CATEGORY = {
     "sky-lantern": "celebrations",
     "turn-the-page": "celebrations",
     "party-invite": "invitations",
+    "game-tictactoe": "games",
     "congratulations": "celebrations",
     "birthday": "celebrations",
 }
@@ -193,6 +201,11 @@ SUGGESTIONS_BY_CAT = {
         "You're invited! Come raise a glass and celebrate with us — let us know below if you can make it.",
         "Join us for good food, great company, and plenty of craic. Hit RSVP below to save your spot!",
         "It wouldn't be the same without you! Tap RSVP below so we know how many glasses to chill.",
+    ],
+    "games": [
+        "Your move! Let's see what you've got.",
+        "Careful — I've been practicing!",
+        "Fancy a quick rematch? Best of 3!",
     ],
     "everyday": [
         "Sending you all the luck in the world! Trust yourself, take a deep breath, and go smash it.",
