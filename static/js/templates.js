@@ -513,6 +513,81 @@
       <rect width="380" height="380" rx="8" fill="none" stroke="#ffd76b" stroke-opacity=".62" stroke-width="5"/>
     </g>
   </svg>`;
+  const wallHangman = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="hmbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#121024"/><stop offset="1" stop-color="#282346"/></linearGradient></defs>
+    <rect width="920" height="560" fill="url(#hmbg)"/>
+    <g stroke="#ffd76b" stroke-opacity=".75" stroke-width="7" stroke-linecap="round" fill="none">
+      <line x1="250" y1="445" x2="430" y2="445"/>
+      <line x1="305" y1="445" x2="305" y2="230"/>
+      <line x1="305" y1="230" x2="410" y2="230"/>
+      <line x1="410" y1="230" x2="410" y2="262"/>
+    </g>
+    <g stroke="#fff5dd" stroke-width="5" stroke-linecap="round" fill="none" opacity=".9">
+      <circle cx="410" cy="285" r="22"/>
+      <line x1="410" y1="307" x2="410" y2="372"/>
+      <line x1="410" y1="325" x2="378" y2="356"/>
+      <line x1="410" y1="325" x2="442" y2="356"/>
+      <line x1="410" y1="372" x2="386" y2="416"/>
+      <line x1="410" y1="372" x2="434" y2="416"/>
+    </g>
+    <g transform="translate(495 360)">
+      ${['W', '_', 'R', 'D', '_'].map((ch, i) => `
+        <rect x="${i * 48}" y="0" width="38" height="48" rx="6" fill="rgba(255,255,255,.06)" stroke="#ffd76b" stroke-opacity=".45" stroke-width="2"/>
+        <text x="${i * 48 + 19}" y="33" text-anchor="middle" font-size="26" font-weight="800" fill="#ffd76b">${ch === '_' ? '' : ch}</text>
+      `).join('')}
+    </g>
+  </svg>`;
+  const wallDots = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="dtbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#09181c"/><stop offset="1" stop-color="#143238"/></linearGradient></defs>
+    <rect width="920" height="560" fill="url(#dtbg)"/>
+    <g transform="translate(300 220)">
+      <rect x="8" y="8" width="64" height="64" rx="10" fill="rgba(255,216,107,.24)"/>
+      <rect x="88" y="8" width="64" height="64" rx="10" fill="rgba(98,224,196,.22)"/>
+      <rect x="168" y="88" width="64" height="64" rx="10" fill="rgba(255,216,107,.24)"/>
+      <rect x="88" y="168" width="64" height="64" rx="10" fill="rgba(98,224,196,.22)"/>
+      <g stroke-linecap="round" stroke-width="7">
+        <line x1="0" y1="0" x2="80" y2="0" stroke="#ffd86b"/>
+        <line x1="80" y1="0" x2="160" y2="0" stroke="#62e0c4"/>
+        <line x1="160" y1="0" x2="240" y2="0" stroke="rgba(255,255,255,.16)" stroke-dasharray="5 9" stroke-width="4"/>
+        <line x1="240" y1="0" x2="320" y2="0" stroke="#ffd86b"/>
+        <line x1="0" y1="80" x2="80" y2="80" stroke="#ffd86b"/>
+        <line x1="80" y1="80" x2="160" y2="80" stroke="#62e0c4"/>
+        <line x1="160" y1="80" x2="240" y2="80" stroke="#ffd86b"/>
+        <line x1="240" y1="80" x2="320" y2="80" stroke="rgba(255,255,255,.16)" stroke-dasharray="5 9" stroke-width="4"/>
+        <line x1="80" y1="160" x2="160" y2="160" stroke="#62e0c4"/>
+        <line x1="160" y1="160" x2="240" y2="160" stroke="#ffd86b"/>
+        <line x1="80" y1="240" x2="160" y2="240" stroke="#62e0c4"/>
+        <line x1="0" y1="0" x2="0" y2="80" stroke="#ffd86b"/>
+        <line x1="80" y1="0" x2="80" y2="80" stroke="#62e0c4"/>
+        <line x1="160" y1="0" x2="160" y2="80" stroke="#62e0c4"/>
+        <line x1="160" y1="80" x2="160" y2="160" stroke="#ffd86b"/>
+        <line x1="240" y1="80" x2="240" y2="160" stroke="#ffd86b"/>
+        <line x1="80" y1="160" x2="80" y2="240" stroke="#62e0c4"/>
+        <line x1="160" y1="160" x2="160" y2="240" stroke="#62e0c4"/>
+        <line x1="320" y1="0" x2="320" y2="80" stroke="#ffd86b"/>
+      </g>
+      ${Array.from({ length: 20 }, (_, i) => {
+        const r = (i / 5) | 0, c = i % 5;
+        return `<circle cx="${c * 80}" cy="${r * 80}" r="7.5" fill="#fff6df"/>`;
+      }).join('')}
+    </g>
+  </svg>`;
+  const wallCraic = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="crbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07262b"/><stop offset="1" stop-color="#0e4a52"/></linearGradient></defs>
+    <rect width="920" height="560" fill="url(#crbg)"/>
+    <g stroke="#7dffc3" stroke-opacity=".14" stroke-width="2" fill="none">
+      ${[120, 200, 280, 360].map((r) => `<circle cx="460" cy="360" r="${r}"/>`).join('')}
+      <line x1="0" y1="360" x2="920" y2="360"/>
+      <line x1="460" y1="0" x2="460" y2="560"/>
+    </g>
+    <path d="M415 245 C445 232 495 236 518 265 C532 285 524 316 534 345 C544 378 525 420 502 452 C478 476 432 482 396 468 C374 456 364 432 372 406 C380 382 368 352 382 325 C394 300 392 260 415 245 Z" fill="#1b6b59" stroke="#ffd76b" stroke-opacity=".68" stroke-width="4"/>
+    <g fill="#ffd76b">
+      <circle cx="478" cy="336" r="10"/><circle cx="478" cy="336" r="18" fill="#ffd76b" opacity=".25"/>
+      <circle cx="418" cy="396" r="8"/><circle cx="418" cy="396" r="15" fill="#ffd76b" opacity=".22"/>
+      <circle cx="456" cy="282" r="8"/><circle cx="456" cy="282" r="15" fill="#ffd76b" opacity=".22"/>
+    </g>
+    <text x="460" y="518" text-anchor="middle" font-size="22" font-weight="700" fill="#ffd76b" opacity=".88" letter-spacing="4">CRAIC THE MAP</text>
+  </svg>`;
   const wallConnect4 = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="c4bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1715"/><stop offset="1" stop-color="#1f1712"/></linearGradient></defs>
     <rect width="920" height="560" fill="url(#c4bg)"/>
@@ -769,19 +844,19 @@
     },
     'game-hangman': {
       name: 'Hangman', emoji: '🔤', isGame: true,
-      wall: wallBattleship,
+      wall: wallHangman,
       palette: { ink: '#fdf6e7', panel: 'rgba(22,20,34,.88)', accent: '#ffd76b', floorA: '#222138', floorB: '#121120', wrap: '#2d2a4a', ribbon: '#ffd76b', page: '#151326', glow: 'rgba(255,215,107,.28)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'game-dots': {
       name: 'Dots & Boxes', emoji: '◻️', isGame: true,
-      wall: wallDraughts,
+      wall: wallDots,
       palette: { ink: '#eefbf8', panel: 'rgba(12,26,30,.88)', accent: '#62e0c4', floorA: '#132f33', floorB: '#09181b', wrap: '#1a3f44', ribbon: '#62e0c4', page: '#0b1e21', glow: 'rgba(98,224,196,.28)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'group-craic': {
       name: 'Craic the Map', emoji: '🗺️', isGame: true,
-      wall: wallDraughts,
+      wall: wallCraic,
       palette: { ink: '#f2fbf8', panel: 'rgba(10,36,42,.90)', accent: '#ffd76b', floorA: '#0e4a52', floorB: '#082c31', wrap: '#135a63', ribbon: '#ffd76b', page: '#0b383f', glow: 'rgba(255,215,107,.28)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
