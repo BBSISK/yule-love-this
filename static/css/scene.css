@@ -160,8 +160,8 @@
     url('/static/img/gift-wrap-bg.jpg') center / cover no-repeat,
     var(--wrap, #7d1925);
   box-shadow: 0 3.6cqw 9cqw rgba(0,0,0,.55), 0 0 0 .45cqw rgba(255,222,148,.38) inset;
-  transform-origin: 50% 18%; transform: translate3d(0, 0, 0) rotateX(0deg);
-  transition: transform 1.25s cubic-bezier(.28, 1.05, .48, 1), opacity .42s ease .38s, box-shadow .45s ease;
+  transform-origin: 50% 50%; transform: translate3d(0, 0, 0) scale(1);
+  transition: transform .55s cubic-bezier(.34, 1.02, .64, 1), opacity .32s ease 0s, box-shadow .35s ease;
   animation: ylt-wiggle 4.2s ease-in-out 1.4s infinite;
   z-index: 3; color: #fff; font-family: var(--font-body, system-ui, sans-serif);
   will-change: transform, opacity;
@@ -204,20 +204,20 @@
   100% { opacity: 0; transform: scale(1.55); }
 }
 .is-anticipation .ylt-cover {
-  animation: ylt-exciting-shake .92s cubic-bezier(.36, .07, .19, .97) both;
+  animation: ylt-exciting-shake .55s cubic-bezier(.36, .07, .19, .97) both;
   box-shadow: 0 3.5cqw 12cqw rgba(255, 214, 102, .58), 0 0 0 .6cqw rgba(255, 232, 160, .68) inset;
 }
 .is-anticipation .ylt-bow {
-  animation: ylt-bow-pop 1.35s cubic-bezier(.22, .85, .36, 1) .15s forwards;
+  animation: ylt-bow-pop .65s cubic-bezier(.22, .85, .36, 1) .05s forwards;
 }
 .is-anticipation .ylt-ribbon-v {
-  animation: ylt-ribbon-slide-v 1.15s cubic-bezier(.45, .06, .58, 1) .28s forwards;
+  animation: ylt-ribbon-slide-v .55s cubic-bezier(.45, .06, .58, 1) .12s forwards;
 }
 .is-anticipation .ylt-ribbon-h {
-  animation: ylt-ribbon-slide-h 1.15s cubic-bezier(.45, .06, .58, 1) .28s forwards;
+  animation: ylt-ribbon-slide-h .55s cubic-bezier(.45, .06, .58, 1) .12s forwards;
 }
 .is-lifting .ylt-cover {
-  transform: translate3d(0, -18cqw, 18cqw) rotateX(-64deg) rotateZ(-4deg) scale(1.04);
+  transform: translate3d(0, 0, 12cqw) scale(1.06);
   opacity: 0;
   pointer-events: none;
   animation: none;
