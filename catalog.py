@@ -131,6 +131,7 @@ RSVP_STATUSES = ("going", "maybe", "declined")
 CATEGORIES = [
     {"id": "all", "label": "All"},
     {"id": "celebrations", "label": "🎉 Celebrations"},
+    {"id": "invitations", "label": "💌 Invitations"},
     {"id": "everyday", "label": "💛 Everyday & Luck"},
     {"id": "christmas", "label": "🎄 Christmas"},
 ]
@@ -154,7 +155,7 @@ TEMPLATE_CATEGORY = {
     "new-year": "celebrations",
     "sky-lantern": "celebrations",
     "turn-the-page": "celebrations",
-    "party-invite": "celebrations",
+    "party-invite": "invitations",
     "congratulations": "celebrations",
     "birthday": "celebrations",
 }
@@ -186,6 +187,12 @@ SUGGESTIONS_BY_CAT = {
         "Make a big wish and enjoy every single second of your special day. Here's to a brilliant year ahead!",
         "Huge congratulations! Couldn't be prouder of you — time to celebrate properly!",
         "Wishing you laughter, cake, good company, and a year packed with great memories.",
+    ],
+    "invitations": [
+        "Pop the cork and save the date! Would love to see you there for drinks, laughs, and a brilliant night.",
+        "You're invited! Come raise a glass and celebrate with us — let us know below if you can make it.",
+        "Join us for good food, great company, and plenty of craic. Hit RSVP below to save your spot!",
+        "It wouldn't be the same without you! Tap RSVP below so we know how many glasses to chill.",
     ],
     "everyday": [
         "Sending you all the luck in the world! Trust yourself, take a deep breath, and go smash it.",

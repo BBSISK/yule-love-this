@@ -96,6 +96,7 @@
   };
   const DEFAULT_EMOJI_BY_CAT = {
     celebrations: ['🥂', '🎉', '✨'],
+    invitations: ['🥂', '🥳', '🎉'],
     everyday: ['✨', '🌟', '☀️'],
     christmas: ['❄️', '🎄', '⭐'],
   };
@@ -182,7 +183,8 @@
   const chips = $('#headline-chips');
   const HEADLINES_BY_CAT = {
     christmas: ['Merry Christmas!', 'Nollaig Shona Duit!', 'Happy Christmas!', 'Happy Holidays!', 'Ho Ho Hello!', "Season's Greetings!"],
-    celebrations: ["You're Invited!", 'Save the Date!', 'Party Time!', 'Happy Birthday!', 'Congratulations!', 'Happy New Year!'],
+    celebrations: ['Happy Birthday!', 'Congratulations!', 'Happy New Year!'],
+    invitations: ["You're Invited!", 'Save the Date!', 'Party Time!'],
     everyday: ['Good Luck!', 'Thank You!', "You've Got This!", 'Great Job!'],
   };
   let showAllHeadlines = false;
@@ -212,7 +214,8 @@
   const soChips = $('#signoff-chips');
   const SIGNOFFS_BY_CAT = {
     christmas: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Love,', 'From', 'Merry Christmas from', 'Just my name'],
-    celebrations: ['With love from', 'Hosted by', 'Best wishes from', 'Cheers from', 'Love,', 'From', 'Just my name'],
+    celebrations: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Cheers from', 'Love,', 'From', 'Just my name'],
+    invitations: ['Hosted by', 'With love from', 'Cheers from', 'See you there,', 'From', 'Just my name'],
     everyday: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Love,', 'From', 'Just my name'],
   };
   function syncSo() { soChips.querySelectorAll('.chip').forEach((b) => { const w = b.textContent === 'Just my name' ? '' : b.textContent; b.setAttribute('aria-pressed', w === state.signoff ? 'true' : 'false'); }); }
