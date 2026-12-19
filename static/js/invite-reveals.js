@@ -149,7 +149,7 @@
       curtainReveal: '/static/img/milestone-birthday-bg.jpg',
       cloudPart: '/static/img/baby-shower-bg.jpg',
       ringBox: '/static/img/engagement-party-bg.jpg',
-      hearthGlow: '/static/img/christmas-drinks-bg.jpg',
+      hearthGlow: cfg && cfg.template === 'anniversary' ? '/static/img/anniversary-bg.jpg' : '/static/img/christmas-drinks-bg.jpg',
     };
     if (bgMap[kind]) {
       overlay.style.backgroundImage = 'linear-gradient(rgba(10,10,18,.42), rgba(10,10,18,.52)), url("' + bgMap[kind] + '")';

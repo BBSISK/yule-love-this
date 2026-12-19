@@ -806,6 +806,7 @@
       stage.classList.toggle('ylt-sg', isSg);
       stage.classList.toggle('ylt-pi', isPi);
       stage.classList.toggle('ylt-is-game', isGame);
+      stage.classList.toggle('ylt-full-photo', !!tpl().fullPhoto);
       if (isGame) { stopSnow(); floaters.textContent = ''; }
       else if (tpl().noSnow) { stopSnow(); }
       stage.style.touchAction = isGL ? 'pan-y' : '';

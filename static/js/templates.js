@@ -592,47 +592,9 @@
     <image href="/static/img/christmas-drinks-bg.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMid slice"/>
     <rect width="920" height="560" fill="rgba(16,12,8,.16)"/>
   </svg>`;
-  const propGoldRings = () => `<svg viewBox="0 0 140 120" xmlns="http://www.w3.org/2000/svg">
-    <defs><radialGradient id="rglow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".45"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="70" cy="64" r="56" fill="url(#rglow)"/>
-    <circle cx="52" cy="70" r="28" fill="none" stroke="#e9be5e" stroke-width="6.5"/>
-    <circle cx="88" cy="70" r="28" fill="none" stroke="#ffebae" stroke-width="6.5"/>
-    <polygon points="52,28 60,40 52,47 44,40" fill="#fffaf0" stroke="#e9be5e" stroke-width="1.6"/>
-    <g stroke="#fff5cf" stroke-width="2" stroke-linecap="round">
-      <line x1="52" y1="14" x2="52" y2="23"/>
-      <line x1="36" y1="26" x2="43" y2="33"/>
-      <line x1="68" y1="26" x2="61" y2="33"/>
-    </g>
-  </svg>`;
-  const propChampagneFlutes = () => `<svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
-    <g stroke="#ffd86b" stroke-width="2.5" fill="rgba(255,216,107,.22)" transform="rotate(-11 36 74)">
-      <path d="M24 22 L48 22 L44 68 Q36 79 28 68 Z"/>
-      <line x1="36" y1="77" x2="36" y2="112"/>
-      <line x1="22" y1="112" x2="50" y2="112"/>
-    </g>
-    <g stroke="#ffe8a3" stroke-width="2.5" fill="rgba(255,232,163,.22)" transform="rotate(11 64 74)">
-      <path d="M52 22 L76 22 L72 68 Q64 79 56 68 Z"/>
-      <line x1="64" y1="77" x2="64" y2="112"/>
-      <line x1="50" y1="112" x2="78" y2="112"/>
-    </g>
-    <g fill="#fff5cc">
-      <circle cx="50" cy="14" r="3"/><circle cx="40" cy="8" r="2"/><circle cx="61" cy="10" r="2.2"/>
-    </g>
-  </svg>`;
-  const propRoseCandle = () => `<svg viewBox="0 0 90 120" xmlns="http://www.w3.org/2000/svg">
-    <defs><radialGradient id="cglo" cx="50%" cy="32%" r="50%"><stop offset="0" stop-color="#ffd573" stop-opacity=".7"/><stop offset="1" stop-color="#ffd573" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="45" cy="36" r="34" fill="url(#cglo)"/>
-    <ellipse cx="45" cy="106" rx="28" ry="6" fill="#ffd86b" opacity=".2"/>
-    <rect x="33" y="48" width="24" height="58" rx="6" fill="#fff3de" stroke="#f0c869" stroke-width="1.5"/>
-    <ellipse cx="45" cy="35" rx="6.5" ry="12" fill="#ffe178"/>
-    <ellipse cx="45" cy="38" rx="3" ry="6" fill="#ff9f43"/>
-    <circle cx="24" cy="96" r="9" fill="#d64550"/>
-    <circle cx="66" cy="98" r="8" fill="#e85d75"/>
-    <circle cx="20" cy="102" r="6" fill="#ff8fab"/>
-  </svg>`;
   const wallAnniversary = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
-    <image href="/static/img/pi-party.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMax slice"/>
-    <rect width="920" height="560" fill="rgba(16,10,20,.14)"/>
+    <image href="/static/img/anniversary-bg.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMax slice"/>
+    <rect width="920" height="560" fill="rgba(16,10,8,.10)"/>
   </svg>`;
   const wallCraic = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="crbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07262b"/><stop offset="1" stop-color="#0e4a52"/></linearGradient></defs>
@@ -905,15 +867,10 @@
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'anniversary': {
-      name: 'Anniversary', emoji: '🥂', inviteReveal: 'ringBox', noSnow: true,
+      name: 'Anniversary', emoji: '🥂', inviteReveal: 'hearthGlow', noSnow: true, fullPhoto: true,
       wall: wallAnniversary,
-      palette: { ink: '#fdf6ea', panel: 'rgba(18,14,26,.84)', accent: '#ffd86b', floorA: '#261d2f', floorB: '#0f0c16', wrap: '#3d2240', ribbon: '#ffd86b', page: '#141020', glow: 'rgba(255,216,107,.48)' },
-      props: {
-        hero: { art: propGoldRings, w: 28, h: 24 },
-        left: { art: propChampagneFlutes, w: 20, h: 26 },
-        right: { art: propRoseCandle, w: 18, h: 24 },
-        front: [], front2: [],
-      },
+      palette: { ink: '#fdf6ea', panel: 'rgba(22,14,12,.78)', accent: '#ffd86b', floorA: '#241610', floorB: '#0f0906', wrap: '#4a1d24', ribbon: '#ffd86b', page: '#140c09', glow: 'rgba(255,216,107,.48)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'game-tictactoe': {
       name: "X's & O's", emoji: '🎮', isGame: true,
