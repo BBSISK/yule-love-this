@@ -61,11 +61,14 @@
             <label for="grp-note">Banter note <span class="muted">(optional)</span></label>
             <input id="grp-note" type="text" maxlength="140" placeholder="e.g. Beat my score today!">
           </div>
-          <div class="field">
-            <label for="grp-base-url">Craic the Map site URL <span class="muted">(optional)</span></label>
-            <input id="grp-base-url" type="url" maxlength="200" placeholder="https://craic-the-map.onrender.com">
-          </div>
-          <p class="hint" style="margin:0">You'll get one shareable WhatsApp group link. Everyone opens the game, plays today's round, and posts their score to your private group podium.</p>
+          <p class="hint" style="margin:.15rem 0 .45rem">You'll get one shareable WhatsApp group link. Everyone taps through to play today's round — their exact score is captured automatically and sent straight back to your group podium.</p>
+          <details class="small muted" style="margin:0 0 .5rem">
+            <summary style="cursor:pointer">Advanced: custom Craic the Map URL</summary>
+            <div class="field" style="margin-top:.45rem">
+              <label for="grp-base-url">Site URL <span class="muted">(defaults to craic-the-map.onrender.com)</span></label>
+              <input id="grp-base-url" type="text" maxlength="200" placeholder="https://craic-the-map.onrender.com">
+            </div>
+          </details>
         </div>
         <div class="game-fields" id="game-fields" hidden>
           <p class="small" style="margin:0 0 .5rem;font-weight:700">Tap a square to make Move #1 (optional) as <span style="color:var(--gold)">X</span></p>
