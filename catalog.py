@@ -107,6 +107,11 @@ TEMPLATES = {
         "headline": "You're Invited!",
         "message": "Pop the cork and save the date! Would love to see you there for drinks, laughs, and a brilliant night.",
     },
+    "kids-birthday-invite": {
+        "name": "Kids Birthday Invite",
+        "headline": "You're Invited!",
+        "message": "Come celebrate our big day with cake, games & fun! Please RSVP below and add any allergies or dietary notes.",
+    },
     "game-tictactoe": {
         "name": "X's & O's",
         "headline": "Game On!",
@@ -164,8 +169,8 @@ EMOJI = [
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
-GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "group-craic"}
-INVITE_DESIGNS = {"party-invite"}
+GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "kids-birthday-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "group-craic"}
+INVITE_DESIGNS = {"party-invite", "kids-birthday-invite"}
 GAME_DESIGNS = {"game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots"}
 GROUP_DESIGNS = {"group-craic"}
 RSVP_STATUSES = ("going", "maybe", "declined")
@@ -200,6 +205,7 @@ TEMPLATE_CATEGORY = {
     "sky-lantern": "celebrations",
     "turn-the-page": "celebrations",
     "party-invite": "invitations",
+    "kids-birthday-invite": "invitations",
     "game-tictactoe": "games",
     "game-chess": "games",
     "game-connect4": "games",

@@ -93,7 +93,7 @@
         </p>
       </div>
       <p class="small muted" style="margin:0">“{{ c.message[:110] }}{% if c.message|length > 110 %}…{% endif %}”</p>
-      {% if c.template == 'party-invite' %}
+      {% if c.template in ('party-invite', 'kids-birthday-invite') %}
       {% set rs = c.rsvp_summary() %}
       <div class="rsvp-dash">
         {% if c.event_date or c.event_location %}

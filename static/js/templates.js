@@ -572,6 +572,69 @@
       }).join('')}
     </g>
   </svg>`;
+  const wallKidsInvite = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="kbbg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#2b216b"/>
+        <stop offset="0.55" stop-color="#4b2f8f"/>
+        <stop offset="1" stop-color="#214678"/>
+      </linearGradient>
+    </defs>
+    <rect width="920" height="560" fill="url(#kbbg)"/>
+    <!-- Festive bunting across top -->
+    <path d="M-20 42 Q230 105 460 55 T940 52" fill="none" stroke="#fff3cf" stroke-width="3" opacity=".8"/>
+    <g>
+      <polygon points="40,58 92,70 58,118" fill="#ff6b6b"/>
+      <polygon points="118,75 170,84 138,132" fill="#ffd93d"/>
+      <polygon points="196,86 248,88 222,136" fill="#6bcb77"/>
+      <polygon points="274,86 326,80 306,128" fill="#4d96ff"/>
+      <polygon points="352,75 404,66 388,115" fill="#ff8fab"/>
+      <polygon points="516,52 568,48 548,96" fill="#ffd93d"/>
+      <polygon points="594,48 646,49 620,96" fill="#6bcb77"/>
+      <polygon points="672,50 724,52 698,100" fill="#ff6b6b"/>
+      <polygon points="750,53 802,55 776,102" fill="#4d96ff"/>
+      <polygon points="828,55 880,54 854,102" fill="#ff8fab"/>
+    </g>
+    <!-- Floating balloons (sides & lower peek area) -->
+    <g>
+      <path d="M128 310 Q140 375 122 440" stroke="#fff3cf" stroke-width="2" fill="none" opacity=".6"/>
+      <ellipse cx="128" cy="260" rx="46" ry="56" fill="#ff6b6b"/>
+      <ellipse cx="112" cy="242" rx="11" ry="18" fill="#fff" opacity=".28"/>
+      <path d="M210 355 Q198 415 214 475" stroke="#fff3cf" stroke-width="2" fill="none" opacity=".6"/>
+      <ellipse cx="210" cy="310" rx="40" ry="49" fill="#ffd93d"/>
+      <ellipse cx="196" cy="294" rx="9" ry="15" fill="#fff" opacity=".32"/>
+      <path d="M788 308 Q776 375 794 440" stroke="#fff3cf" stroke-width="2" fill="none" opacity=".6"/>
+      <ellipse cx="788" cy="258" rx="46" ry="56" fill="#4d96ff"/>
+      <ellipse cx="772" cy="240" rx="11" ry="18" fill="#fff" opacity=".28"/>
+      <path d="M708 358 Q720 418 704 478" stroke="#fff3cf" stroke-width="2" fill="none" opacity=".6"/>
+      <ellipse cx="708" cy="312" rx="40" ry="49" fill="#6bcb77"/>
+      <ellipse cx="694" cy="296" rx="9" ry="15" fill="#fff" opacity=".3"/>
+    </g>
+    <!-- Birthday cake centered below message panel -->
+    <g transform="translate(350 328)">
+      <ellipse cx="110" cy="176" rx="118" ry="14" fill="#fff3cf" opacity=".24"/>
+      <rect x="20" y="96" width="180" height="76" rx="14" fill="#ff8fab"/>
+      <rect x="44" y="48" width="132" height="54" rx="12" fill="#ffd93d"/>
+      <path d="M20 112 Q42 132 64 112 T108 112 T152 112 T200 112 L200 96 L20 96 Z" fill="#fff8ec"/>
+      <path d="M44 62 Q62 78 80 62 T116 62 T152 62 T176 62 L176 48 L44 48 Z" fill="#fff8ec"/>
+      <!-- 3 glowing candles -->
+      <rect x="74" y="16" width="10" height="32" rx="3" fill="#4d96ff"/>
+      <ellipse cx="79" cy="9" rx="6" ry="10" fill="#ffe169"/>
+      <rect x="105" y="12" width="10" height="36" rx="3" fill="#6bcb77"/>
+      <ellipse cx="110" cy="5" rx="6" ry="10" fill="#ffe169"/>
+      <rect x="136" y="16" width="10" height="32" rx="3" fill="#ff6b6b"/>
+      <ellipse cx="141" cy="9" rx="6" ry="10" fill="#ffe169"/>
+    </g>
+    <!-- Confetti dots -->
+    <g opacity=".85">
+      <circle cx="290" cy="390" r="6" fill="#ffd93d"/>
+      <circle cx="322" cy="462" r="5" fill="#6bcb77"/>
+      <circle cx="628" cy="398" r="6" fill="#ff6b6b"/>
+      <circle cx="600" cy="468" r="5" fill="#4d96ff"/>
+      <rect x="268" y="438" width="12" height="6" rx="2" fill="#ff8fab" transform="rotate(24 274 441)"/>
+      <rect x="642" y="438" width="12" height="6" rx="2" fill="#ffd93d" transform="rotate(-22 648 441)"/>
+    </g>
+  </svg>`;
   const wallCraic = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="crbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07262b"/><stop offset="1" stop-color="#0e4a52"/></linearGradient></defs>
     <rect width="920" height="560" fill="url(#crbg)"/>
@@ -811,6 +874,12 @@
       wall: wallCongratulations,
       palette: { ink: '#f8f4ee', panel: 'rgba(18,13,24,.84)', accent: '#ffd76b', floorA: '#2a1d28', floorB: '#0c0912', wrap: '#2d1c36', ribbon: '#ffd76b', page: '#100b16', glow: 'rgba(255,214,118,.42)' },
       props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
+    },
+    'kids-birthday-invite': {
+      name: 'Kids Birthday Invite', emoji: '🎈', partyInvite: true,
+      wall: wallKidsInvite,
+      palette: { ink: '#fffaf2', panel: 'rgba(34,22,74,.84)', accent: '#ffd93d', floorA: '#352472', floorB: '#19143d', wrap: '#ff6b6b', ribbon: '#ffd93d', page: '#22184e', glow: 'rgba(255,217,61,.45)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'game-tictactoe': {
       name: "X's & O's", emoji: '🎮', isGame: true,

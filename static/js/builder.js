@@ -95,6 +95,7 @@
     'sky-lantern': ['🏮', '✨', '🌟'],
     'turn-the-page': ['🎉', '✨', '🥂'],
     'party-invite': ['🥂', '🥳', '🎉'],
+    'kids-birthday-invite': ['🎈', '🎂', '🥳'],
     'thank-you': ['💐', '✨', '❤️'],
   };
   const DEFAULT_EMOJI_BY_CAT = {
