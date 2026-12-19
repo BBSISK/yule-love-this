@@ -5,6 +5,7 @@ from flask import Blueprint, abort, current_app, flash, jsonify, redirect, rende
 from flask_login import current_user, login_required
 
 import catalog
+import chess_rules
 from cards import clean
 from extensions import csrf, limiter
 from mailer import send_email
@@ -49,18 +50,22 @@ def _share_text(game, sender_role):
     opp_token = game.token_b if opp_role == "b" else game.token_a
     url = _player_url(opp_token)
     st = game.state
-    last_note = (st.get("last_move") or {}).get("note")
+    last_move = st.get("last_move") or {}
+    last_note = last_move.get("note")
     note_txt = f' "{last_note}"' if last_note else ""
+    label = "Chess" if game.game_type == "chess" else "X's & O's"
+    san_txt = f" ({last_move['san']})" if last_move.get("san") else ""
 
     if game.status == f"won_{sender_role}":
-        return f"{sender_name} just won our game of X's & O's!{note_txt} See the final board or play a rematch: {url}"
+        verb = "just won by checkmate in" if game.game_type == "chess" else "just won our game of"
+        return f"{sender_name} {verb} {label}!{san_txt}{note_txt} See the final board or play a rematch: {url}"
     if game.status == "draw":
-        return f"It's a draw in X's & O's!{note_txt} See the final board or play a rematch: {url}"
+        return f"It's a draw in {label}!{san_txt}{note_txt} See the final board or play a rematch: {url}"
     if game.move_count == 0:
-        return f"{sender_name} challenged you to a game of X's & O's! Tap to make the first move: {url}"
+        return f"{sender_name} challenged you to a game of {label}! Tap to make the first move: {url}"
     if game.move_count == 1 and sender_role == "a":
-        return f"{sender_name} challenged you to a game of X's & O's and already made Move #1!{note_txt} Your turn: {url}"
-    return f"Your turn in X's & O's! {sender_name} just played Move #{game.move_count}.{note_txt} Play here: {url}"
+        return f"{sender_name} challenged you to {label} and played Move #1{san_txt}!{note_txt} Your turn: {url}"
+    return f"Your turn in {label}! {sender_name} played Move #{game.move_count}{san_txt}.{note_txt} Play here: {url}"
 
 
 def _notify_opponent_move(game, moved_role, note):
@@ -71,14 +76,15 @@ def _notify_opponent_move(game, moved_role, note):
         if not creator:
             return
         url = _player_url(game.token_a)
+        label = "Chess" if game.game_type == "chess" else "X's & O's"
         if game.status == "won_b":
-            subj = f"{game.player_b_name} won your X's & O's game"
+            subj = f"{game.player_b_name} won your {label} game"
             body = f"{game.player_b_name} just played the winning move (Move #{game.move_count})."
         elif game.status == "draw":
-            subj = f"Draw in X's & O's with {game.player_b_name}"
+            subj = f"Draw in {label} with {game.player_b_name}"
             body = f"Move #{game.move_count} ended in a draw!"
         else:
-            subj = f"Your turn in X's & O's vs {game.player_b_name}"
+            subj = f"Your turn in {label} vs {game.player_b_name}"
             body = f"{game.player_b_name} just played Move #{game.move_count}."
         if note:
             body += f'\nNote: "{note}"'
@@ -101,19 +107,20 @@ def game_payload_for(game, role):
     opp_role = "b" if role == "a" else "a"
     opp_token = game.token_b if opp_role == "b" else game.token_a
     can_handoff = (game.turn == opp_role) or (game.status != "active")
-    return {
+    is_chess = game.game_type == "chess"
+    base = {
         "id": game.id,
         "gameType": game.game_type,
         "role": role,
         "myName": game.player_a_name if role == "a" else game.player_b_name,
         "oppName": game.player_b_name if role == "a" else game.player_a_name,
-        "myMark": "X" if role == "a" else "O",
-        "oppMark": "O" if role == "a" else "X",
+        "myMark": ("White" if role == "a" else "Black") if is_chess else ("X" if role == "a" else "O"),
+        "oppMark": ("Black" if role == "a" else "White") if is_chess else ("O" if role == "a" else "X"),
         "turn": game.turn,
         "isMyTurn": game.status == "active" and game.turn == role,
         "status": game.status,
         "moveCount": game.move_count,
-        "board": st.get("board") or [""] * 9,
+        "board": st.get("board") or ([""] * (64 if is_chess else 9)),
         "lastMove": st.get("last_move"),
         "winLine": st.get("win_line"),
         "series": _series_score(game.series_id),
@@ -124,6 +131,12 @@ def game_payload_for(game, role):
         "moveUrl": url_for("games.make_move", token=game.token_a if role == "a" else game.token_b),
         "rematchUrl": url_for("games.rematch", token=game.token_a if role == "a" else game.token_b),
     }
+    if is_chess:
+        base["legalMoves"] = chess_rules.legal_moves_map(st, role) if (game.status == "active" and game.turn == role) else {}
+        base["inCheck"] = bool(st.get("in_check"))
+        base["captured"] = st.get("captured") or {"a": [], "b": []}
+        base["history"] = st.get("history") or []
+    return base
 
 
 @bp.post("/api/games")
@@ -133,7 +146,7 @@ def create_game():
     cfg = current_app.config
     data = request.get_json(silent=True) or {}
     game_type = str(data.get("game_type") or "tictactoe").strip()
-    if game_type != "tictactoe":
+    if game_type not in ("tictactoe", "chess"):
         return jsonify(error="Pick a valid game."), 400
     player_a = clean(data.get("from"), cfg["MAX_NAME_CHARS"])
     player_b = clean(data.get("to"), cfg["MAX_NAME_CHARS"])
@@ -142,28 +155,36 @@ def create_game():
     if not player_b:
         return jsonify(error="Add your opponent's name."), 400
 
-    board = [""] * 9
-    move_count = 0
-    turn = "a"
-    last_move = None
-    history = []
     note = clean(data.get("note"), 140) or None
 
-    raw_first = data.get("first_move")
-    if raw_first not in (None, ""):
-        try:
-            idx = int(raw_first)
-        except (TypeError, ValueError):
-            return jsonify(error="Pick a valid starting square."), 400
-        if not (0 <= idx <= 8):
-            return jsonify(error="Pick a valid starting square."), 400
-        board[idx] = "a"
-        move_count = 1
-        turn = "b"
-        last_move = {"idx": idx, "by": "a", "note": note}
-        history.append(last_move)
-    elif note:
-        last_move = {"idx": None, "by": "a", "note": note}
+    if game_type == "chess":
+        state = chess_rules.initial_state()
+        if note:
+            state["last_move"] = {"from": None, "to": None, "san": None, "by": "a", "note": note}
+        move_count = 0
+        turn = "a"
+    else:
+        board = [""] * 9
+        move_count = 0
+        turn = "a"
+        last_move = None
+        history = []
+        raw_first = data.get("first_move")
+        if raw_first not in (None, ""):
+            try:
+                idx = int(raw_first)
+            except (TypeError, ValueError):
+                return jsonify(error="Pick a valid starting square."), 400
+            if not (0 <= idx <= 8):
+                return jsonify(error="Pick a valid starting square."), 400
+            board[idx] = "a"
+            move_count = 1
+            turn = "b"
+            last_move = {"idx": idx, "by": "a", "note": note}
+            history.append(last_move)
+        elif note:
+            last_move = {"idx": None, "by": "a", "note": note}
+        state = {"board": board, "last_move": last_move, "history": history, "win_line": None}
 
     game = Game(
         user_id=current_user.id,
@@ -179,14 +200,15 @@ def create_game():
         notify_turn=bool(data.get("notify_turn")),
         expires_at=Game.default_expiry(),
     )
-    game.set_state({"board": board, "last_move": last_move, "history": history, "win_line": None})
+    game.set_state(state)
     db.session.add(game)
     db.session.commit()
 
     return jsonify(
         id=game.id,
-        url=_player_url(game.token_b),          # Opponent link for WhatsApp challenge
-        my_url=_player_url(game.token_a),       # Creator's own board link
+        game_type=game_type,
+        url=_player_url(game.token_b),
+        my_url=_player_url(game.token_a),
         share_text=_share_text(game, "a"),
         days_left=game.days_left,
     ), 201
@@ -199,8 +221,9 @@ def view_game(token):
     if not game:
         return render_template("gone.html"), 410
     payload = game_payload_for(game, role)
+    tpl_name = "chess.html" if game.game_type == "chess" else "game.html"
     return render_template(
-        "game.html",
+        tpl_name,
         game=game,
         role=role,
         payload=payload,
@@ -221,6 +244,27 @@ def make_move(token):
         return jsonify(error="Hold on — it's not your turn yet!"), 400
 
     data = request.get_json(silent=True) or {}
+    note = clean(data.get("note"), 140) or None
+
+    if game.game_type == "chess":
+        try:
+            frm = int(data.get("from"))
+            to = int(data.get("to"))
+        except (TypeError, ValueError):
+            return jsonify(error="Select a piece and destination square."), 400
+        promo = data.get("promotion")
+        next_state, err = chess_rules.apply_move(game.state, role, frm, to, promo=promo, note=note)
+        if err:
+            return jsonify(error=err), 400
+        game.move_count += 1
+        game.status = next_state["status"]
+        game.turn = "b" if role == "a" else "a"
+        game.set_state(next_state)
+        game.updated_at = utcnow()
+        db.session.commit()
+        _notify_opponent_move(game, role, note)
+        return jsonify(game_payload_for(game, role))
+
     try:
         idx = int(data.get("idx"))
     except (TypeError, ValueError):
@@ -233,7 +277,6 @@ def make_move(token):
     if board[idx]:
         return jsonify(error="That square is already taken."), 400
 
-    note = clean(data.get("note"), 140) or None
     board[idx] = role
     game.move_count += 1
     status, win_line = _check_ttt_outcome(board)
@@ -279,7 +322,10 @@ def rematch(token):
         notify_turn=game.notify_turn,
         expires_at=Game.default_expiry(),
     )
-    next_game.set_state({"board": [""] * 9, "last_move": None, "history": [], "win_line": None})
+    if game.game_type == "chess":
+        next_game.set_state(chess_rules.initial_state())
+    else:
+        next_game.set_state({"board": [""] * 9, "last_move": None, "history": [], "win_line": None})
     db.session.add(next_game)
     db.session.commit()
 

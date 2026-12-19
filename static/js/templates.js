@@ -484,6 +484,18 @@
     <rect width="920" height="560" fill="url(#slsky)"/>
     <circle cx="460" cy="280" r="220" fill="url(#slglow)"/>
   </svg>`;
+  const wallChess = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="chbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14111c"/><stop offset="1" stop-color="#2a1f18"/></linearGradient></defs>
+    <rect width="920" height="560" fill="url(#chbg)"/>
+    <g transform="translate(260 80)">
+      ${Array.from({ length: 64 }, (_, i) => {
+        const r = (i / 8) | 0, c = i % 8;
+        return `<rect x="${c * 50}" y="${r * 50}" width="50" height="50" fill="${(r + c) % 2 === 0 ? '#e8d8bc' : '#5e402b'}"/>`;
+      }).join('')}
+      <rect width="400" height="400" fill="none" stroke="#ffd76b" stroke-opacity=".6" stroke-width="6"/>
+    </g>
+    <text x="460" y="315" text-anchor="middle" font-size="130" fill="#ffd76b" opacity=".9">♞</text>
+  </svg>`;
   const wallTicTacToe = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="ttbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1628"/><stop offset=".55" stop-color="#14233e"/><stop offset="1" stop-color="#251a3a"/></linearGradient>
     <radialGradient id="ttgl"><stop offset="0" stop-color="#ffd76b" stop-opacity=".28"/><stop offset="1" stop-color="#ffd76b" stop-opacity="0"/></radialGradient></defs>
@@ -686,6 +698,12 @@
       name: "X's & O's", emoji: '🎮',
       wall: wallTicTacToe,
       palette: { ink: '#f4f8ff', panel: 'rgba(12,22,42,.82)', accent: '#ffd76b', floorA: '#162442', floorB: '#0b1426', wrap: '#1b2f58', ribbon: '#ffd76b', page: '#0d182d', glow: 'rgba(255,215,107,.34)' },
+      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine(), w: 15, h: 23 }, front: [], front2: [] },
+    },
+    'game-chess': {
+      name: 'Chess', emoji: '♟️',
+      wall: wallChess,
+      palette: { ink: '#f7f2e8', panel: 'rgba(24,18,16,.84)', accent: '#ffd76b', floorA: '#3b281c', floorB: '#160f0b', wrap: '#422c1d', ribbon: '#ffd76b', page: '#1a120d', glow: 'rgba(255,215,107,.36)' },
       props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine(), w: 15, h: 23 }, front: [], front2: [] },
     },
   };

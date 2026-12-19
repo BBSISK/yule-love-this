@@ -21,13 +21,9 @@
 
     <div class="game-last" id="game-last" hidden></div>
 
-    <div class="panel game-board-panel">
-      <div class="ttt-board" id="ttt-board" role="group" aria-label="X's and O's board"></div>
-    </div>
-
     <div class="game-controls" id="game-controls" hidden>
-      <input type="text" id="move-note" maxlength="140" placeholder="Add a quick banter note (optional)" aria-label="Optional banter note">
       <button type="button" class="btn btn-lg btn-block" id="send-move" disabled>Tap a square to play</button>
+      <input type="text" id="move-note" maxlength="140" placeholder="Add a quick banter note (optional)" aria-label="Optional banter note">
       <p class="react-err" id="game-err" role="alert"></p>
     </div>
 
@@ -43,6 +39,10 @@
         <input id="opp-link" type="text" readonly aria-label="Opponent link">
         <button class="btn btn-ghost" type="button" id="copy-opp">Copy</button>
       </div>
+    </div>
+
+    <div class="panel game-board-panel">
+      <div class="ttt-board" id="ttt-board" role="group" aria-label="X's and O's board"></div>
     </div>
 
     <div class="game-finish" id="game-finish" hidden>

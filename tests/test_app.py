@@ -622,7 +622,7 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert client.get("/static/img/sparkler-sky.jpg").status_code == 200
     assert client.get("/static/img/og-sparkler.jpg").status_code == 200
 
-    assert order[-11:] == ["you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "game-tictactoe"]
+    assert order[-12:] == ["you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "game-tictactoe", "game-chess"]
     r3 = make_card(client, template="you-got-this", headline="You've Got This!")
     assert r3.status_code == 201, r3.get_data(as_text=True)
     page3 = client.get(r3.get_json()["url"].replace("http://testserver", ""))
@@ -780,6 +780,35 @@ def test_tictactoe_game_flow_and_rematch(app, client):
     page2 = sarah.get(f"/g/{tok_b2}").data
     assert b"X&#39;s &amp; O&#39;s" in page2
     assert b"Active 1:1 Games" in client.get("/my").data
+
+
+def test_chess_game_scholars_mate(app, client):
+    login(client, "white@example.com")
+    r = client.post("/api/games", json={"game_type": "chess", "from": "Barry", "to": "Alex"})
+    assert r.status_code == 201, r.get_data(as_text=True)
+    data = r.get_json()
+    tok_w = data["my_url"].rsplit("/", 1)[1]
+    tok_b = data["url"].rsplit("/", 1)[1]
+    black = app.test_client()
+
+    def sq(name):
+        return (8 - int(name[1])) * 8 + "abcdefgh".index(name[0])
+
+    assert b"ylt-chess" in client.get(f"/g/{tok_w}").data
+    for actor, tok, frm, to in [
+        (client, tok_w, "e2", "e4"),
+        (black, tok_b, "e7", "e5"),
+        (client, tok_w, "d1", "h5"),
+        (black, tok_b, "b8", "c6"),
+        (client, tok_w, "f1", "c4"),
+        (black, tok_b, "g8", "f6"),
+    ]:
+        mv = actor.post(f"/g/{tok}/move", json={"from": sq(frm), "to": sq(to)})
+        assert mv.status_code == 200, mv.get_data(as_text=True)
+    mate = client.post(f"/g/{tok_w}/move", json={"from": sq("h5"), "to": sq("f7"), "note": "Checkmate!"})
+    assert mate.status_code == 200
+    body = mate.get_json()
+    assert body["status"] == "won_a" and body["lastMove"]["san"] == "Qxf7#"
 
 
 def test_clone_media_allows_repurposing_card_for_second_recipient(app, client, tmp_path):

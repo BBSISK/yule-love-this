@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Chess · {{ payload.myName }} vs {{ payload.oppName }}{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="♟️ Chess: {{ payload.myName }} vs {{ payload.oppName }}">
+<meta property="og:description" content="{% if payload.isMyTurn %}Your turn ({{ payload.myMark }} · Move #{{ payload.moveCount + 1 }})! Tap to play.{% elif payload.status == 'active' %}Waiting for {{ payload.oppName }}'s move.{% else %}Game finished! Tap to see the final board or play a rematch.{% endif %}">
+<meta property="og:url" content="{{ og_url }}">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="recipient game-wrap">
+  <div class="narrow game-shell chess-shell">
+    <div class="game-top">
+      <p class="game-kicker">♟️ 1:1 WHATSAPP CHESS</p>
+      <div class="game-status" id="chess-status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="game-series" id="chess-series" aria-label="Series score"></div>
+
+    <div class="game-last" id="chess-last" hidden></div>
+
+    <div class="game-controls" id="chess-controls" hidden>
+      <div class="chess-action-row">
+        <button type="button" class="btn btn-lg" id="chess-send" disabled style="flex:1">Tap a piece to move</button>
+        <button type="button" class="btn btn-ghost" id="chess-undo" hidden>Undo</button>
+      </div>
+      <div class="chess-promo" id="chess-promo" hidden role="group" aria-label="Choose promotion piece">
+        <span class="small muted">Promote to:</span>
+        <button type="button" class="chip" data-promo="q" aria-pressed="true">♕ Queen</button>
+        <button type="button" class="chip" data-promo="r" aria-pressed="false">♖ Rook</button>
+        <button type="button" class="chip" data-promo="b" aria-pressed="false">♗ Bishop</button>
+        <button type="button" class="chip" data-promo="n" aria-pressed="false">♘ Knight</button>
+      </div>
+      <input type="text" id="chess-note" maxlength="140" placeholder="Optional banter note" aria-label="Optional banter note">
+      <p class="react-err" id="chess-err" role="alert"></p>
+    </div>
+
+    <div class="panel game-handoff" id="chess-handoff" hidden>
+      <div class="rsvp-check" aria-hidden="true">✓</div>
+      <h3 class="rsvp-confirm-title" id="ch-handoff-title">Move sent!</h3>
+      <p class="small muted" id="ch-handoff-sub" style="margin:0"></p>
+      <a class="btn btn-wa btn-lg btn-block" id="chess-wa" href="#" target="_blank" rel="noopener">
+        Send move on WhatsApp
+      </a>
+      <div class="linkbox" style="width:100%;margin:.2rem 0 0">
+        <input id="chess-opp-link" type="text" readonly aria-label="Opponent link">
+        <button class="btn btn-ghost" type="button" id="chess-copy">Copy</button>
+      </div>
+    </div>
+
+    <div class="chess-captured" id="chess-cap-opp" aria-label="Captured by opponent"></div>
+    <div class="panel chess-board-panel">
+      <div class="chess-board" id="chess-board" role="group" aria-label="Chess board"></div>
+    </div>
+    <div class="chess-captured" id="chess-cap-me" aria-label="Captured by you"></div>
+
+    <div class="game-finish" id="chess-finish" hidden>
+      <button type="button" class="btn btn-lg btn-block" id="chess-rematch">🔁 Play rematch</button>
+      <p class="react-err" id="chess-rematch-err" role="alert"></p>
+    </div>
+
+    <details class="panel chess-log-box" id="chess-log-box" hidden>
+      <summary class="small" style="cursor:pointer;font-weight:700">Move history</summary>
+      <p class="small muted chess-log" id="chess-log"></p>
+    </details>
+
+    <p class="tiny-brand">
+      Played on <a href="{{ url_for('pages.home') }}">Yule Love This</a> ·
+      <a href="{{ url_for('cards.create') }}">New game</a> ·
+      deletes in {{ payload.daysLeft }} day{{ '' if payload.daysLeft == 1 else 's' }}
+    </p>
+  </div>
+</div>
+<script type="application/json" id="ylt-chess">{{ payload | tojson }}</script>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chess.js') }}"></script>
+{% endblock %}
