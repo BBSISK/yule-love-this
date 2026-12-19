@@ -453,6 +453,26 @@ input[type=time], select {
 .dr-gold { background: radial-gradient(circle at 35% 30%, #fff0a8, #f0c14b 50%, #9f7014); border: 2px solid #ffe799; color: #3a2400; }
 .dr-red { background: radial-gradient(circle at 35% 30%, #ff9ea6, #d93845 52%, #7a131e); border: 2px solid #ff9ca4; color: #fff5f5; }
 
+/* Battleships radar */
+.bs-panel { padding: .65rem; background: rgba(7, 25, 35, .86) !important; border-color: rgba(125, 255, 195, .28) !important; }
+.bs-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .45rem; font-size: .92rem; }
+.bs-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: .28rem; transition: opacity .2s ease; }
+.bs-grid.is-waiting { opacity: .68; }
+.bs-cell {
+  aspect-ratio: 1; border-radius: 8px; border: 1px solid rgba(90, 190, 205, .35);
+  background: rgba(14, 48, 64, .78); color: #e8faf7; cursor: pointer; padding: 0;
+  touch-action: manipulation; display: grid; place-items: center;
+  font-size: clamp(.95rem, 4.8vw, 1.3rem); line-height: 1; font-weight: 800;
+}
+.bs-cell:disabled { cursor: default; }
+.bs-cell.is-aim { border-color: #ffd76b; background: rgba(255, 215, 107, .22); color: #ffd76b; box-shadow: 0 0 0 2px rgba(255, 215, 107, .4); }
+.bs-cell.is-miss { background: rgba(20, 44, 58, .55); color: rgba(210, 238, 248, .7); }
+.bs-cell.is-hit { background: rgba(196, 48, 58, .65); border-color: #ff9ea6; }
+.bs-cell.is-sunk { background: rgba(110, 22, 30, .92); border-color: #ffd76b; }
+.bs-cell.is-ship { background: rgba(125, 255, 195, .28); border-color: rgba(125, 255, 195, .65); }
+.bs-cell.is-last { box-shadow: 0 0 0 2px #ffd76b; }
+.bs-own .bs-cell { cursor: default; }
+
 /* Recording a video or voice note */
 .media-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .recorder { display: flex; flex-direction: column; gap: .7rem; align-items: center; margin: .6rem 0; padding: .8rem; border-radius: 14px; background: rgba(255,255,255,.06); }

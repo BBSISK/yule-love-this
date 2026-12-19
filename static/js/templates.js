@@ -484,6 +484,19 @@
     <rect width="920" height="560" fill="url(#slsky)"/>
     <circle cx="460" cy="280" r="220" fill="url(#slglow)"/>
   </svg>`;
+  const wallBattleship = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="bsbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071923"/><stop offset="1" stop-color="#0f2c3a"/></linearGradient></defs>
+    <rect width="920" height="560" fill="url(#bsbg)"/>
+    <g transform="translate(275 95)">
+      ${Array.from({ length: 49 }, (_, i) => {
+        const r = (i / 7) | 0, c = i % 7;
+        const fill = (r === 2 && c === 3) || (r === 2 && c === 4) ? '#b82937' : (r === 4 && c === 1) ? '#204a5c' : '#0b2532';
+        return `<rect x="${c * 52}" y="${r * 52}" width="48" height="48" rx="6" fill="${fill}" stroke="#3e8e9e" stroke-opacity=".45" stroke-width="2"/>`;
+      }).join('')}
+      <rect x="-6" y="-6" width="372" height="372" rx="12" fill="none" stroke="#7dffc3" stroke-opacity=".5" stroke-width="4"/>
+    </g>
+    <text x="460" y="295" text-anchor="middle" font-size="92" fill="#ffd76b" opacity=".9">⚓</text>
+  </svg>`;
   const wallDraughts = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="drbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1715"/><stop offset="1" stop-color="#1f1712"/></linearGradient></defs>
     <rect width="920" height="560" fill="url(#drbg)"/>
@@ -746,6 +759,12 @@
       name: 'Draughts', emoji: '⛃', isGame: true,
       wall: wallDraughts,
       palette: { ink: '#f7f4ec', panel: 'rgba(14,24,20,.88)', accent: '#ffd76b', floorA: '#182b24', floorB: '#0b1411', wrap: '#203a30', ribbon: '#ffd76b', page: '#0d1714', glow: 'rgba(255,215,107,.28)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'game-battleship': {
+      name: 'Battleships', emoji: '⚓', isGame: true,
+      wall: wallBattleship,
+      palette: { ink: '#e8faf7', panel: 'rgba(8,28,38,.88)', accent: '#7dffc3', floorA: '#0f2c3a', floorB: '#071923', wrap: '#123a4c', ribbon: '#7dffc3', page: '#091f2a', glow: 'rgba(125,255,195,.28)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
   };

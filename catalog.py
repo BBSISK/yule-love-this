@@ -127,6 +127,11 @@ TEMPLATES = {
         "headline": "Your Move!",
         "message": "Fancy a game of Draughts / Checkers? Play back and forth anytime on WhatsApp!",
     },
+    "game-battleship": {
+        "name": "Battleships",
+        "headline": "Fire at Will!",
+        "message": "4 ships hidden on a 7×7 grid! Tap to fire your first shot and send it back on WhatsApp.",
+    },
 }
 
 HEADLINES = [
@@ -144,9 +149,9 @@ EMOJI = [
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
-GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts"}
+GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship"}
 INVITE_DESIGNS = {"party-invite"}
-GAME_DESIGNS = {"game-tictactoe", "game-chess", "game-connect4", "game-draughts"}
+GAME_DESIGNS = {"game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship"}
 RSVP_STATUSES = ("going", "maybe", "declined")
 
 CATEGORIES = [
@@ -182,6 +187,7 @@ TEMPLATE_CATEGORY = {
     "game-chess": "games",
     "game-connect4": "games",
     "game-draughts": "games",
+    "game-battleship": "games",
     "congratulations": "celebrations",
     "birthday": "celebrations",
 }

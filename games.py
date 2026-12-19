@@ -4,6 +4,7 @@ import re
 from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
+import battleship_rules
 import catalog
 import chess_rules
 import draughts_rules
@@ -61,6 +62,8 @@ def _game_label(game_type):
         return "Connect Four"
     if game_type == "draughts":
         return "Draughts"
+    if game_type == "battleship":
+        return "Battleships"
     return "X's & O's"
 
 
@@ -89,6 +92,17 @@ def _share_text(game, sender_role):
     note_txt = f' "{last_note}"' if last_note else ""
     label = _game_label(game.game_type)
     san_txt = f" ({last_move['san']})" if last_move.get("san") else ""
+
+    if game.game_type == "battleship" and last_move.get("result"):
+        res = last_move["result"]
+        sq = last_move.get("sq") or ""
+        if game.status == f"won_{sender_role}":
+            return f"BOOM! {sender_name} sank your last ship ({last_move.get('ship')}) at {sq} and won Battleships!{note_txt} See the result or rematch: {url}"
+        if res == "sunk":
+            return f"SUNK! {sender_name} sank your {last_move.get('ship')} at {sq}!{note_txt} Return fire: {url}"
+        if res == "hit":
+            return f"HIT! {sender_name} hit one of your ships at {sq}!{note_txt} Return fire: {url}"
+        return f"SPLASH! {sender_name} missed at {sq}!{note_txt} Your turn to fire: {url}"
 
     if game.status == f"won_{sender_role}":
         verb = "just won by checkmate in" if game.game_type == "chess" else "just won our game of"
@@ -144,12 +158,15 @@ def game_payload_for(game, role):
     is_chess = game.game_type == "chess"
     is_c4 = game.game_type == "connect4"
     is_dr = game.game_type == "draughts"
+    is_bs = game.game_type == "battleship"
     if is_chess:
         my_mark, opp_mark = ("White", "Black") if role == "a" else ("Black", "White")
     elif is_c4:
         my_mark, opp_mark = ("Yellow", "Red") if role == "a" else ("Red", "Yellow")
     elif is_dr:
         my_mark, opp_mark = ("Gold", "Red") if role == "a" else ("Red", "Gold")
+    elif is_bs:
+        my_mark, opp_mark = "Admiral", "Admiral"
     else:
         my_mark, opp_mark = ("X", "O") if role == "a" else ("O", "X")
     base = {
@@ -164,7 +181,7 @@ def game_payload_for(game, role):
         "isMyTurn": game.status == "active" and game.turn == role,
         "status": game.status,
         "moveCount": game.move_count,
-        "board": st.get("board") or ([""] * (64 if (is_chess or is_dr) else (42 if is_c4 else 9))),
+        "board": [] if is_bs else (st.get("board") or ([""] * (64 if (is_chess or is_dr) else (42 if is_c4 else 9)))),
         "lastMove": st.get("last_move"),
         "winLine": st.get("win_line"),
         "series": _series_score(game.series_id),
@@ -189,6 +206,8 @@ def game_payload_for(game, role):
         base["mustJump"] = must_jump
         base["chainFrom"] = st.get("chain_from")
         base["captured"] = st.get("captured") or {"a": 0, "b": 0}
+    elif is_bs:
+        base.update(battleship_rules.public_view(st, role))
     return base
 
 
@@ -199,7 +218,7 @@ def create_game():
     cfg = current_app.config
     data = request.get_json(silent=True) or {}
     game_type = str(data.get("game_type") or "tictactoe").strip()
-    if game_type not in ("tictactoe", "chess", "connect4", "draughts"):
+    if game_type not in ("tictactoe", "chess", "connect4", "draughts", "battleship"):
         return jsonify(error="Pick a valid game."), 400
     player_a = clean(data.get("from"), cfg["MAX_NAME_CHARS"])
     player_b = clean(data.get("to"), cfg["MAX_NAME_CHARS"])
@@ -250,6 +269,12 @@ def create_game():
             if note and last_move:
                 last_move["note"] = note
         state = {"board": board, "last_move": last_move, "history": history, "win_line": None}
+        turn = "a"
+    elif game_type == "battleship":
+        state = battleship_rules.initial_state()
+        if note:
+            state["last_move"] = {"idx": None, "sq": None, "by": "a", "result": None, "ship": None, "note": note}
+        move_count = 0
         turn = "a"
     elif game_type == "draughts":
         quick_start = bool(data.get("quick_start"))
@@ -322,6 +347,7 @@ def view_game(token):
         "chess": "chess.html",
         "connect4": "connect4.html",
         "draughts": "draughts.html",
+        "battleship": "battleship.html",
     }.get(game.game_type, "game.html")
     return render_template(
         tpl_name,
@@ -355,6 +381,23 @@ def make_move(token):
             return jsonify(error="Select a piece and destination square."), 400
         promo = data.get("promotion")
         next_state, err = chess_rules.apply_move(game.state, role, frm, to, promo=promo, note=note)
+        if err:
+            return jsonify(error=err), 400
+        game.move_count += 1
+        game.status = next_state["status"]
+        game.turn = "b" if role == "a" else "a"
+        game.set_state(next_state)
+        game.updated_at = utcnow()
+        db.session.commit()
+        _notify_opponent_move(game, role, note)
+        return jsonify(game_payload_for(game, role))
+
+    if game.game_type == "battleship":
+        try:
+            idx = int(data.get("idx"))
+        except (TypeError, ValueError):
+            return jsonify(error="Pick a square on the radar."), 400
+        next_state, err = battleship_rules.fire(game.state, role, idx, note=note)
         if err:
             return jsonify(error=err), 400
         game.move_count += 1
@@ -476,6 +519,8 @@ def rematch(token):
         next_game.set_state(chess_rules.initial_state())
     elif game.game_type == "draughts":
         next_game.set_state(draughts_rules.initial_state())
+    elif game.game_type == "battleship":
+        next_game.set_state(battleship_rules.initial_state())
     elif game.game_type == "connect4":
         next_game.set_state({"board": [""] * 42, "last_move": None, "history": [], "win_line": None})
     else:

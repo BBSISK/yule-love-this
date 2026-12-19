@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Battleships · {{ payload.myName }} vs {{ payload.oppName }}{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="⚓ Battleships: {{ payload.myName }} vs {{ payload.oppName }}">
+<meta property="og:description" content="{% if payload.isMyTurn %}Your turn to fire! (Move #{{ payload.moveCount + 1 }}){% elif payload.status == 'active' %}Waiting for {{ payload.oppName }}'s salvo.{% else %}Fleet battle complete! Tap to see the result or rematch.{% endif %}">
+<meta property="og:url" content="{{ og_url }}">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="recipient game-wrap is-gaming">
+  <div class="narrow game-shell chess-shell">
+    <div class="game-top">
+      <p class="game-kicker">⚓ 1:1 WHATSAPP BATTLESHIPS</p>
+      <div class="game-status" id="bs-status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="game-series" id="bs-series" aria-label="Series score"></div>
+    <div class="game-last" id="bs-last" hidden></div>
+
+    <div class="game-controls" id="bs-controls" hidden>
+      <button type="button" class="btn btn-lg btn-block" id="bs-fire" disabled>Tap a radar square to aim</button>
+      <input type="text" id="bs-note" maxlength="140" placeholder="Optional banter note" aria-label="Optional banter note">
+      <p class="react-err" id="bs-err" role="alert"></p>
+    </div>
+
+    <div class="panel game-handoff" id="bs-handoff" hidden>
+      <div class="rsvp-check" aria-hidden="true">✓</div>
+      <h3 class="rsvp-confirm-title" id="bs-handoff-title">Shot fired!</h3>
+      <p class="small muted" id="bs-handoff-sub" style="margin:0"></p>
+      <a class="btn btn-wa btn-lg btn-block" id="bs-wa" href="#" target="_blank" rel="noopener">Send move on WhatsApp</a>
+      <div class="linkbox" style="width:100%;margin:.2rem 0 0">
+        <input id="bs-opp-link" type="text" readonly aria-label="Opponent link">
+        <button class="btn btn-ghost" type="button" id="bs-copy">Copy</button>
+      </div>
+    </div>
+
+    <div class="panel bs-panel">
+      <div class="bs-head">
+        <strong>Target Radar</strong>
+        <span class="small muted" id="bs-enemy-count"></span>
+      </div>
+      <div class="bs-grid" id="bs-enemy" role="group" aria-label="Enemy radar grid"></div>
+    </div>
+
+    <details class="panel bs-panel" id="bs-own-box">
+      <summary class="bs-head" style="cursor:pointer">
+        <strong>My Fleet</strong>
+        <span class="small muted" id="bs-own-count"></span>
+      </summary>
+      <div class="bs-grid bs-own" id="bs-own" style="margin-top:.55rem" aria-label="My fleet grid"></div>
+    </details>
+
+    <div class="game-finish" id="bs-finish" hidden>
+      <button type="button" class="btn btn-lg btn-block" id="bs-rematch">🔁 Play rematch</button>
+      <p class="react-err" id="bs-rematch-err" role="alert"></p>
+    </div>
+
+    <p class="tiny-brand">
+      Played on <a href="{{ url_for('pages.home') }}">Yule Love This</a> ·
+      <a href="{{ url_for('cards.create') }}">New game</a> ·
+      deletes in {{ payload.daysLeft }} day{{ '' if payload.daysLeft == 1 else 's' }}
+    </p>
+  </div>
+</div>
+<script type="application/json" id="ylt-bs">{{ payload | tojson }}</script>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/battleship.js') }}"></script>
+{% endblock %}
