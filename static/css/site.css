@@ -50,7 +50,9 @@ main { flex: 1; }
 }
 .btn:hover { transform: translateY(-1px); }
 .btn:active { transform: translateY(1px); }
-.btn:focus-visible, .chip:focus-visible, input:focus-visible, textarea:focus-visible, .tile:focus-within { outline: 3px solid #fff; outline-offset: 2px; }
+.btn:focus-visible, .chip:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.tile:focus-within { outline: none; }
+.tile input:focus-visible + .tile-face { outline: 2px solid rgba(255, 211, 107, .85); outline-offset: 2px; }
 .btn[disabled] { opacity: .55; cursor: not-allowed; transform: none; }
 .btn-wa { background: var(--wa); color: var(--wa-ink); box-shadow: 0 .4rem 1.2rem rgba(37, 211, 102, .3); }
 .btn-ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
@@ -119,8 +121,8 @@ input::placeholder, textarea::placeholder { color: #9b8bb8; }
 .builder.preview-collapsed .builder-form input, .builder.preview-collapsed .builder-form textarea, .builder.preview-collapsed .builder-form section { scroll-margin-top: 4.5rem; }
 .step-title { display: flex; align-items: center; gap: .6rem; font: 700 1.1rem var(--font-body); margin: 0 0 .8rem; }
 .step-title span { width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--gold); color: #2b1200; display: grid; place-items: center; font-size: .9rem; flex: none; }
-.cat-pills { display: flex; flex-wrap: wrap; gap: .4rem; padding: .15rem 0 .55rem; margin: 0 0 .25rem; }
-.cat-pill { flex: none; font: 600 .86rem var(--font-body); padding: .38rem .82rem; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.cat-pills { display: flex; flex-wrap: wrap; gap: .38rem; padding: .15rem 0 .55rem; margin: 0 0 .25rem; max-width: 100%; }
+.cat-pill { flex: 0 1 auto; font: 600 .84rem var(--font-body); padding: .36rem .72rem; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; white-space: nowrap; }
 .cat-pill:hover { background: rgba(255,255,255,.14); }
 .cat-pill[aria-selected="true"] { background: var(--gold); color: #2b1200; border-color: var(--gold); }
 .cat-pill:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
