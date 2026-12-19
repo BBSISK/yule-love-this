@@ -635,6 +635,133 @@
       <rect x="642" y="438" width="12" height="6" rx="2" fill="#ffd93d" transform="rotate(-22 648 441)"/>
     </g>
   </svg>`;
+  const wallMilestoneInvite = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="msbg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#0d0b10"/>
+        <stop offset="0.55" stop-color="#1e1714"/>
+        <stop offset="1" stop-color="#110f16"/>
+      </linearGradient>
+    </defs>
+    <rect width="920" height="560" fill="url(#msbg)"/>
+    <!-- Art-deco gold sunburst rays -->
+    <g stroke="#f0c869" stroke-opacity=".16" stroke-width="2">
+      ${Array.from({ length: 18 }, (_, i) => {
+        const a = (i / 18) * Math.PI * 2;
+        return `<line x1="460" y1="420" x2="${(460 + Math.cos(a) * 560).toFixed(1)}" y2="${(420 + Math.sin(a) * 560).toFixed(1)}"/>`;
+      }).join('')}
+    </g>
+    <!-- Deco frame -->
+    <rect x="34" y="28" width="852" height="504" rx="18" fill="none" stroke="#f0c869" stroke-opacity=".4" stroke-width="2"/>
+    <rect x="46" y="40" width="828" height="480" rx="14" fill="none" stroke="#f0c869" stroke-opacity=".22" stroke-width="1"/>
+    <!-- Gold & champagne balloons -->
+    <g>
+      <path d="M148 310 Q162 390 142 470" stroke="#e8c87a" stroke-width="1.8" fill="none" opacity=".45"/>
+      <ellipse cx="148" cy="255" rx="48" ry="58" fill="#c9963b"/>
+      <ellipse cx="132" cy="236" rx="11" ry="18" fill="#fff4d4" opacity=".32"/>
+      <path d="M225 368 Q210 432 228 492" stroke="#e8c87a" stroke-width="1.6" fill="none" opacity=".45"/>
+      <ellipse cx="225" cy="322" rx="40" ry="48" fill="#f3e2b8"/>
+      <ellipse cx="212" cy="306" rx="9" ry="14" fill="#fff" opacity=".38"/>
+      <path d="M772 310 Q758 390 778 470" stroke="#e8c87a" stroke-width="1.8" fill="none" opacity=".45"/>
+      <ellipse cx="772" cy="255" rx="48" ry="58" fill="#d9ab4c"/>
+      <ellipse cx="756" cy="236" rx="11" ry="18" fill="#fff4d4" opacity=".32"/>
+      <path d="M695 368 Q710 432 692 492" stroke="#e8c87a" stroke-width="1.6" fill="none" opacity=".45"/>
+      <ellipse cx="695" cy="322" rx="40" ry="48" fill="#2e2620" stroke="#f0c869" stroke-width="2"/>
+    </g>
+    <!-- Champagne toast centerpiece below panel -->
+    <g transform="translate(380 340)">
+      <ellipse cx="80" cy="145" rx="90" ry="12" fill="#f0c869" opacity=".18"/>
+      <g stroke="#f0c869" stroke-width="3" fill="rgba(240,200,105,.18)" transform="rotate(-14 55 80)">
+        <path d="M40 16 L70 16 L64 78 Q55 92 46 78 Z"/>
+        <line x1="55" y1="88" x2="55" y2="132"/>
+        <line x1="38" y1="132" x2="72" y2="132"/>
+      </g>
+      <g stroke="#f0c869" stroke-width="3" fill="rgba(240,200,105,.18)" transform="rotate(14 105 80)">
+        <path d="M90 16 L120 16 L114 78 Q105 92 96 78 Z"/>
+        <line x1="105" y1="88" x2="105" y2="132"/>
+        <line x1="88" y1="132" x2="122" y2="132"/>
+      </g>
+      <circle cx="80" cy="12" r="5" fill="#fff2c2"/>
+      <circle cx="62" cy="-2" r="3" fill="#f0c869"/>
+      <circle cx="98" cy="2" r="3.5" fill="#f0c869"/>
+    </g>
+    <!-- Shimmer sparkles -->
+    <g fill="#ffe6a0" opacity=".75">
+      <circle cx="310" cy="390" r="3.5"/><circle cx="610" cy="405" r="4"/>
+      <circle cx="355" cy="465" r="2.5"/><circle cx="565" cy="472" r="3"/>
+    </g>
+  </svg>`;
+  const wallBabyShowerInvite = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="bswbg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#35524a"/>
+        <stop offset="0.55" stop-color="#4e6f63"/>
+        <stop offset="1" stop-color="#2c443e"/>
+      </linearGradient>
+    </defs>
+    <rect width="920" height="560" fill="url(#bswbg)"/>
+    <!-- Gentle bunting -->
+    <path d="M-20 46 Q230 98 460 54 T940 52" fill="none" stroke="#f7ebd2" stroke-width="2.5" opacity=".75"/>
+    <g>
+      <polygon points="48,60 98,70 66,112" fill="#f6e7cb"/>
+      <polygon points="128,74 178,80 148,124" fill="#d9e4d7"/>
+      <polygon points="208,82 258,83 232,126" fill="#f0c869"/>
+      <polygon points="532,52 582,48 560,92" fill="#f6e7cb"/>
+      <polygon points="612,48 662,49 636,92" fill="#d9e4d7"/>
+      <polygon points="692,50 742,52 716,96" fill="#f0c869"/>
+      <polygon points="772,53 822,55 796,98" fill="#f6e7cb"/>
+    </g>
+    <!-- Soft clouds & hanging stars -->
+    <g fill="#f7f1e3" opacity=".82">
+      <ellipse cx="170" cy="432" rx="68" ry="26"/>
+      <circle cx="138" cy="414" r="28"/>
+      <circle cx="178" cy="406" r="34"/>
+      <circle cx="212" cy="418" r="24"/>
+      <ellipse cx="748" cy="432" rx="68" ry="26"/>
+      <circle cx="716" cy="414" r="28"/>
+      <circle cx="756" cy="406" r="34"/>
+      <circle cx="790" cy="418" r="24"/>
+    </g>
+    <!-- Crescent moon & stars centered under panel -->
+    <g transform="translate(460 402)">
+      <circle cx="0" cy="0" r="56" fill="#f9e29c"/>
+      <circle cx="20" cy="-12" r="48" fill="#3f5f55"/>
+      <circle cx="-68" cy="-22" r="6" fill="#fff4cf"/>
+      <circle cx="74" cy="14" r="5" fill="#fff4cf"/>
+      <circle cx="-42" cy="54" r="4" fill="#ffe8a3"/>
+      <circle cx="48" cy="58" r="6" fill="#ffe8a3"/>
+    </g>
+  </svg>`;
+  const wallEngagementInvite = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="engbg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#101a2e"/>
+        <stop offset="0.55" stop-color="#1b2b4a"/>
+        <stop offset="1" stop-color="#121c30"/>
+      </linearGradient>
+    </defs>
+    <rect width="920" height="560" fill="url(#engbg)"/>
+    <!-- Soft champagne bokeh -->
+    <g fill="#f5dba0">
+      <circle cx="135" cy="140" r="52" opacity=".08"/>
+      <circle cx="790" cy="180" r="64" opacity=".09"/>
+      <circle cx="210" cy="430" r="46" opacity=".09"/>
+      <circle cx="715" cy="410" r="54" opacity=".08"/>
+      <circle cx="460" cy="410" r="110" opacity=".06"/>
+    </g>
+    <!-- Delicate double gold frame -->
+    <rect x="34" y="28" width="852" height="504" rx="18" fill="none" stroke="#f2cf7e" stroke-opacity=".35" stroke-width="1.8"/>
+    <!-- Intertwined gold rings centered below panel -->
+    <g transform="translate(460 406)">
+      <circle cx="-38" cy="8" r="56" fill="none" stroke="#f2cf7e" stroke-width="8"/>
+      <circle cx="38" cy="8" r="56" fill="none" stroke="#ffe7ae" stroke-width="8"/>
+      <!-- Diamond sparkle atop left ring -->
+      <polygon points="-38,-68 -24,-50 -38,-40 -52,-50" fill="#fff9e8" stroke="#f2cf7e" stroke-width="2"/>
+      <line x1="-38" y1="-82" x2="-38" y2="-70" stroke="#fff6d4" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="-54" y1="-68" x2="-46" y2="-60" stroke="#fff6d4" stroke-width="2" stroke-linecap="round"/>
+      <line x1="-22" y1="-68" x2="-30" y2="-60" stroke="#fff6d4" stroke-width="2" stroke-linecap="round"/>
+    </g>
+  </svg>`;
   const wallCraic = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="crbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07262b"/><stop offset="1" stop-color="#0e4a52"/></linearGradient></defs>
     <rect width="920" height="560" fill="url(#crbg)"/>
@@ -879,6 +1006,24 @@
       name: 'Kids Birthday Invite', emoji: '🎈', partyInvite: true,
       wall: wallKidsInvite,
       palette: { ink: '#fffaf2', panel: 'rgba(34,22,74,.84)', accent: '#ffd93d', floorA: '#352472', floorB: '#19143d', wrap: '#ff6b6b', ribbon: '#ffd93d', page: '#22184e', glow: 'rgba(255,217,61,.45)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'milestone-birthday-invite': {
+      name: 'Milestone Birthday', emoji: '✨', partyInvite: true,
+      wall: wallMilestoneInvite,
+      palette: { ink: '#fbf4e4', panel: 'rgba(20,16,14,.86)', accent: '#f0c869', floorA: '#241c16', floorB: '#0f0c0a', wrap: '#3a2b18', ribbon: '#f0c869', page: '#14100d', glow: 'rgba(240,200,105,.38)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'baby-shower-invite': {
+      name: 'Baby Shower', emoji: '🍼', partyInvite: true,
+      wall: wallBabyShowerInvite,
+      palette: { ink: '#fbf8f1', panel: 'rgba(42,64,56,.82)', accent: '#f9e29c', floorA: '#4a6b5f', floorB: '#283e37', wrap: '#5a7e70', ribbon: '#f9e29c', page: '#304a42', glow: 'rgba(249,226,156,.38)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'engagement-party-invite': {
+      name: 'Engagement Party', emoji: '💍', partyInvite: true,
+      wall: wallEngagementInvite,
+      palette: { ink: '#fbf6eb', panel: 'rgba(18,28,48,.84)', accent: '#f2cf7e', floorA: '#1c2d4d', floorB: '#0f182a', wrap: '#243a61', ribbon: '#f2cf7e', page: '#121d33', glow: 'rgba(242,207,126,.38)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'game-tictactoe': {

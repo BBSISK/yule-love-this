@@ -112,6 +112,21 @@ TEMPLATES = {
         "headline": "You're Invited!",
         "message": "Come celebrate our big day with cake, games & fun! Please RSVP below and add any allergies or dietary notes.",
     },
+    "milestone-birthday-invite": {
+        "name": "Milestone Birthday",
+        "headline": "Cheers to a Big One!",
+        "message": "Join us to raise a glass and celebrate a special milestone birthday! RSVP below and let us know if you can make it.",
+    },
+    "baby-shower-invite": {
+        "name": "Baby Shower",
+        "headline": "Baby Shower!",
+        "message": "A little one is on the way! Come join us for treats, laughs, and celebrations. Please RSVP below.",
+    },
+    "engagement-party-invite": {
+        "name": "Engagement Party",
+        "headline": "We're Engaged!",
+        "message": "Come celebrate with us as we toast to the next chapter! Please RSVP below and add any dietary notes.",
+    },
     "game-tictactoe": {
         "name": "X's & O's",
         "headline": "Game On!",
@@ -169,8 +184,8 @@ EMOJI = [
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
-GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "kids-birthday-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "group-craic"}
-INVITE_DESIGNS = {"party-invite", "kids-birthday-invite"}
+GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "group-craic"}
+INVITE_DESIGNS = {"party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite"}
 GAME_DESIGNS = {"game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots"}
 GROUP_DESIGNS = {"group-craic"}
 RSVP_STATUSES = ("going", "maybe", "declined")
@@ -206,6 +221,9 @@ TEMPLATE_CATEGORY = {
     "turn-the-page": "celebrations",
     "party-invite": "invitations",
     "kids-birthday-invite": "invitations",
+    "milestone-birthday-invite": "invitations",
+    "baby-shower-invite": "invitations",
+    "engagement-party-invite": "invitations",
     "game-tictactoe": "games",
     "game-chess": "games",
     "game-connect4": "games",
