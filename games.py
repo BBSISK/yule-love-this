@@ -83,6 +83,8 @@ def _player_url(token):
 
 def _fmt_clock(secs):
     s = max(0, int(round(secs or 0)))
+    if s >= 3600:
+        return f"{s // 3600}:{(s % 3600) // 60:02d}:{s % 60:02d}"
     return f"{s // 60:02d}:{s % 60:02d}"
 
 
@@ -319,7 +321,7 @@ def create_game():
                 mins = int(raw_mins)
             except (TypeError, ValueError):
                 mins = 0
-            if mins in (3, 5, 10, 15, 30):
+            if mins in (3, 5, 10, 15, 30, 60, 120):
                 secs = mins * 60
                 state["clock"] = {"limit_secs": secs, "rem_a": secs, "rem_b": secs, "turn_started_at": None, "timeout": False}
         turn = "a"

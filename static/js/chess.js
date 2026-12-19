@@ -14,6 +14,9 @@
 
   const fmtClock = (secs) => {
     const s = Math.max(0, Math.floor(secs || 0));
+    if (s >= 3600) {
+      return Math.floor(s / 3600) + ':' + String(Math.floor((s % 3600) / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }
     return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   };
   const clockLocked = () => !!(state.clock && state.status === 'active' && state.isMyTurn && !state.clock.running);
