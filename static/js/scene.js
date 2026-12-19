@@ -1064,9 +1064,9 @@
       later(() => {
         stage.classList.add('is-lifting');
         burst();
-      }, 320);
-      later(() => { stage.classList.add('is-open'); glStart(false); }, 620);
-      later(() => { stage.classList.add('is-settled'); settleOpen(false); if (opts.onOpen) opts.onOpen(); }, 3500);
+      }, 950);
+      later(() => { stage.classList.add('is-open'); glStart(false); }, 1650);
+      later(() => { stage.classList.add('is-settled'); settleOpen(false); if (opts.onOpen) opts.onOpen(); }, 5200);
     }
 
     function reset() {

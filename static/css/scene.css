@@ -156,16 +156,13 @@
   position: absolute; left: 4cqw; top: 3cqw; width: 92cqw; height: calc((var(--wall-h) + var(--floor-d)) * 1cqw);
   border: 0; padding: 0; cursor: pointer; border-radius: 1.8cqw; overflow: hidden; height: 110cqw !important;
   background:
-    radial-gradient(120cqw 90cqw at 30% 20%, rgba(255,255,255,.26), transparent 60%),
-    radial-gradient(circle at 50% 50%, rgba(255,255,255,.2) 0 .55cqw, transparent .65cqw) 0 0 / 9cqw 9cqw,
-    radial-gradient(circle at 50% 50%, rgba(255,255,255,.14) 0 .4cqw, transparent .5cqw) 4.5cqw 4.5cqw / 9cqw 9cqw,
-    repeating-linear-gradient(45deg, rgba(255,255,255,.045) 0 3cqw, transparent 3cqw 6cqw),
-    linear-gradient(160deg, rgba(255,255,255,.1), rgba(0,0,0,.18)),
-    var(--wrap, #b3202f);
-  box-shadow: 0 3.2cqw 8cqw rgba(0,0,0,.48), 0 0 0 .4cqw rgba(255,255,255,.25) inset;
+    linear-gradient(160deg, rgba(28, 10, 14, .18), rgba(14, 6, 8, .32)),
+    url('/static/img/gift-wrap-bg.jpg') center / cover no-repeat,
+    var(--wrap, #7d1925);
+  box-shadow: 0 3.6cqw 9cqw rgba(0,0,0,.55), 0 0 0 .45cqw rgba(255,222,148,.38) inset;
   transform-origin: 50% 18%; transform: translate3d(0, 0, 0) rotateX(0deg);
-  transition: transform .95s cubic-bezier(.34, 1.18, .64, 1), opacity .48s ease .45s, box-shadow .35s ease;
-  animation: ylt-wiggle 3.2s ease-in-out 1.2s infinite;
+  transition: transform 1.85s cubic-bezier(.28, 1.08, .48, 1), opacity .85s ease .95s, box-shadow .55s ease;
+  animation: ylt-wiggle 4.2s ease-in-out 1.4s infinite;
   z-index: 3; color: #fff; font-family: var(--font-body, system-ui, sans-serif);
   will-change: transform, opacity;
 }
@@ -207,20 +204,20 @@
   100% { opacity: 0; transform: scale(1.55); }
 }
 .is-anticipation .ylt-cover {
-  animation: ylt-exciting-shake .34s cubic-bezier(.36, .07, .19, .97) both;
-  box-shadow: 0 3cqw 10cqw rgba(255, 214, 102, .52), 0 0 0 .5cqw rgba(255, 232, 160, .6) inset;
+  animation: ylt-exciting-shake .92s cubic-bezier(.36, .07, .19, .97) both;
+  box-shadow: 0 3.5cqw 12cqw rgba(255, 214, 102, .58), 0 0 0 .6cqw rgba(255, 232, 160, .68) inset;
 }
 .is-anticipation .ylt-bow {
-  animation: ylt-bow-pop .65s cubic-bezier(.22, .85, .36, 1) forwards;
+  animation: ylt-bow-pop 1.35s cubic-bezier(.22, .85, .36, 1) .15s forwards;
 }
 .is-anticipation .ylt-ribbon-v {
-  animation: ylt-ribbon-slide-v .46s cubic-bezier(.55, .06, .68, .19) .06s forwards;
+  animation: ylt-ribbon-slide-v 1.15s cubic-bezier(.45, .06, .58, 1) .28s forwards;
 }
 .is-anticipation .ylt-ribbon-h {
-  animation: ylt-ribbon-slide-h .46s cubic-bezier(.55, .06, .68, .19) .06s forwards;
+  animation: ylt-ribbon-slide-h 1.15s cubic-bezier(.45, .06, .58, 1) .28s forwards;
 }
 .is-lifting .ylt-cover {
-  transform: translate3d(0, -24cqw, 26cqw) rotateX(-72deg) rotateZ(-5deg) scale(1.06);
+  transform: translate3d(0, -26cqw, 28cqw) rotateX(-74deg) rotateZ(-5deg) scale(1.07);
   opacity: 0;
   pointer-events: none;
   animation: none;
@@ -232,7 +229,7 @@
   pointer-events: none;
   z-index: 4;
   background: radial-gradient(circle at 50% 48%, rgba(255, 240, 178, .85) 0%, rgba(255, 200, 96, .35) 32%, transparent 66%);
-  animation: ylt-light-bloom 1.05s cubic-bezier(.2, .8, .25, 1) forwards;
+  animation: ylt-light-bloom 1.9s cubic-bezier(.2, .8, .25, 1) forwards;
 }
 .is-settled .ylt-cover { display: none; }
 .ylt-ribbon-v, .ylt-ribbon-h { position: absolute; background: var(--ribbon, #f4d27a); box-shadow: 0 0 1.4cqw rgba(0,0,0,.25); }
