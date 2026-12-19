@@ -5,7 +5,9 @@
   let counted = false, hintArmed = false;
   const card = YLT.renderCard(host, data, {
     onOpen: function () {
-      after.classList.add('show'); if (react) react.hidden = false;
+      after.classList.add('show');
+      if (react) react.hidden = false;
+      if (rsvp) rsvp.hidden = false;
       armPhotoHint();
       if (!counted) {
         counted = true;
@@ -34,6 +36,55 @@
       dlg.addEventListener('click', (e) => { if (e.target === dlg) closeV(); });
       document.body.append(dlg); document.addEventListener('keydown', onKeyV);
       const p = v.play(); if (p && p.catch) p.catch(function () { /* the controls are there if autoplay is blocked */ });
+    });
+  }
+  const rsvp = document.getElementById('rsvp');
+  if (rsvp && after.dataset.rsvpUrl) {
+    let rsvpStatus = null;
+    const rName = document.getElementById('rsvp-name');
+    const rGuestsWrap = document.getElementById('rsvp-guests-wrap');
+    const rGuests = document.getElementById('rsvp-guests');
+    const rNote = document.getElementById('rsvp-note');
+    const rSend = document.getElementById('rsvp-send');
+    const rDone = document.getElementById('rsvp-done');
+    const rErr = document.getElementById('rsvp-err');
+    const syncRsvpBtn = () => { rSend.disabled = !(rsvpStatus && rName.value.trim()); };
+    rName.addEventListener('input', syncRsvpBtn);
+    rsvp.querySelectorAll('.rsvp-status').forEach((b) => b.addEventListener('click', () => {
+      rsvpStatus = b.dataset.status;
+      rsvp.querySelectorAll('.rsvp-status').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      rGuestsWrap.hidden = rsvpStatus === 'declined';
+      syncRsvpBtn();
+    }));
+    rSend.addEventListener('click', async () => {
+      if (!rsvpStatus || !rName.value.trim()) return;
+      rSend.disabled = true; rErr.textContent = ''; rDone.hidden = true;
+      try {
+        const res = await fetch(after.dataset.rsvpUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: rName.value.trim(),
+            status: rsvpStatus,
+            guests: rsvpStatus === 'declined' ? 0 : parseInt(rGuests.value, 10) || 1,
+            note: rNote.value.trim(),
+          }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || "Sorry, that didn't save. Please try again.");
+        if (body.preview) {
+          rDone.textContent = 'Preview only: responses from you are not saved.';
+        } else {
+          const msg = { going: "You're on the list! See you there 🥂", maybe: "Got it — marked as Maybe! 🤞", declined: "Thanks for letting us know! 💌" };
+          rDone.textContent = (body.updated ? 'Updated! ' : '') + (msg[rsvpStatus] || 'RSVP saved!');
+        }
+        rDone.hidden = false;
+        rSend.textContent = 'Update RSVP';
+        rSend.disabled = false;
+      } catch (e) {
+        rErr.textContent = e.message;
+        syncRsvpBtn();
+      }
     });
   }
   const react = document.getElementById('react');
@@ -115,7 +166,7 @@
     const hint = document.getElementById('photo-hint');
     if (!hint || hintArmed) return;
     const tpl = (YLT.templates || {})[data.template] || {};
-    const zooms = tpl.candle || tpl.cracker || tpl.frost || tpl.sparkler || tpl.youGotThis || tpl.homeStretch || tpl.gl;
+    const zooms = tpl.candle || tpl.cracker || tpl.frost || tpl.snowGlobe || tpl.sparkler || tpl.youGotThis || tpl.homeStretch || tpl.partyInvite || tpl.gl;
     if (!zooms || !(data.photos || []).length) return;
     hintArmed = true;
     let showT = 0, hideT = 0;

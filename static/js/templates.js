@@ -662,6 +662,12 @@
       palette: { ink: '#fbf5ec', panel: 'rgba(26,16,12,.80)', accent: '#ffd76b', floorA: '#4c2c16', floorB: '#18100c', wrap: '#5a361f', ribbon: '#e8b94d', page: '#20130c', glow: 'rgba(255,214,122,.40)' },
       props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
     },
+    'party-invite': {
+      name: 'Party Invite', emoji: '🥂', partyInvite: true,
+      wall: wallCongratulations,
+      palette: { ink: '#f8f4ee', panel: 'rgba(18,13,24,.84)', accent: '#ffd76b', floorA: '#2a1d28', floorB: '#0c0912', wrap: '#2d1c36', ribbon: '#ffd76b', page: '#100b16', glow: 'rgba(255,214,118,.42)' },
+      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
+    },
   };
   YLT.templateIds = Object.keys(YLT.templates);
 })();

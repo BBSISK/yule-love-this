@@ -188,7 +188,7 @@
       e.stopPropagation();
       music.setMuted(!music.isMuted());
       paintSound();
-      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage && !tpl().snowGlobe) music.play(0.1);
+      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage && !tpl().snowGlobe && !tpl().partyInvite) music.play(0.1);
     });
     const crackerHost = el('div', 'ylt-cracker-host');
     stage.append(persp, crackerHost, fx);
@@ -674,6 +674,37 @@
         if (state === 'open' && !opts.preview) sg.open(true);
       }).catch(() => { stage.classList.remove('ylt-sg'); });
     }
+    /* ----- interactive Party Invite (designs flagged partyInvite:true) ----- */
+    let pi = null, piToken = 0;
+    function disposePartyInvite() { piToken++; if (pi) { pi.dispose(); pi = null; } crackerHost.textContent = ''; }
+    let piLoader = window.__yltPartyInvite;
+    function loadPartyInvite() {
+      if (YLT.partyInvite) return Promise.resolve();
+      if (!piLoader) {
+        piLoader = window.__yltPartyInvite = new Promise((ok, no) => {
+          const m = document.querySelector('meta[name="ylt-pi-js"]');
+          const s = document.createElement('script');
+          s.src = (m && m.content) || '/static/js/partyinvite.js'; s.onload = ok; s.onerror = no; document.head.append(s);
+        });
+      }
+      return piLoader;
+    }
+    function mountPartyInvite() {
+      const token = ++piToken;
+      loadPartyInvite().then(() => {
+        if (token !== piToken || !stage.isConnected || !YLT.partyInvite) return;
+        pi = YLT.partyInvite.create(crackerHost, cfg, {
+          preview: opts.preview,
+          reduce: reduceMotion(),
+          onOpen: () => {
+            state = 'open';
+            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            if (opts.onOpen) opts.onOpen();
+          },
+        });
+        if (state === 'open' && !opts.preview) pi.open(true);
+      }).catch(() => { stage.classList.remove('ylt-pi'); });
+    }
     function glStart(instant) {
       if (!gl) return;
       if (instant) gl.start(reduceMotion() ? 0 : -6000); else gl.start(0);
@@ -706,6 +737,7 @@
       disposeSkyLantern();
       disposeTurnThePage();
       disposeSnowGlobe();
+      disposePartyInvite();
       const isGL = !!tpl().gl;
       const isCracker = !!tpl().cracker;
       const isFrost = !!tpl().frost;
@@ -721,6 +753,7 @@
       const isSl = !!tpl().skyLantern;
       const isTp = !!tpl().turnThePage;
       const isSg = !!tpl().snowGlobe;
+      const isPi = !!tpl().partyInvite;
       stage.classList.toggle('ylt-gl', isGL);
       stage.classList.toggle('ylt-cracker', isCracker);
       stage.classList.toggle('ylt-frost', isFrost);
@@ -736,6 +769,7 @@
       stage.classList.toggle('ylt-sl', isSl);
       stage.classList.toggle('ylt-tp', isTp);
       stage.classList.toggle('ylt-sg', isSg);
+      stage.classList.toggle('ylt-pi', isPi);
       stage.style.touchAction = isGL ? 'pan-y' : '';
       if (isCracker) {
         patchText();
@@ -805,6 +839,11 @@
       if (isSg) {
         patchText();
         mountSnowGlobe();
+        return;
+      }
+      if (isPi) {
+        patchText();
+        mountPartyInvite();
         return;
       }
       wallArt.innerHTML = tpl().wall();
@@ -965,6 +1004,10 @@
         if (sg) sg.open(false);
         return;
       }
+      if (tpl().partyInvite) {
+        if (pi) pi.open(false);
+        return;
+      }
       if (state !== 'closed') return;
       state = 'opening';
       if (!opts.preview) { music.unlock(); music.play(1.2); }
@@ -999,6 +1042,7 @@
       if (sl) sl.reset();
       if (tp) tp.reset();
       if (sg) sg.reset();
+      if (pi) pi.reset();
       stage.classList.remove('is-lifting', 'is-open', 'is-settled');
       state = 'closed';
     }
@@ -1074,6 +1118,11 @@
         if (opts.preview && sg) sg.previewReveal(950);
         return;
       }
+      if (tpl().partyInvite) {
+        reset();
+        if (opts.preview && pi) pi.previewReveal(950);
+        return;
+      }
       reset();
       stage.classList.add('is-replaying');
       void stage.offsetWidth;
@@ -1127,10 +1176,13 @@
       } else if (tpl().snowGlobe && !tplChanged) {
         patchText();
         if (sg) sg.update(cfg);
+      } else if (tpl().partyInvite && !tplChanged) {
+        patchText();
+        if (pi) pi.update(cfg);
       } else if (tplChanged) {
         timers.forEach(clearTimeout); timers = [];
         buildScene();
-        if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage && !tpl().snowGlobe) {
+        if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage && !tpl().snowGlobe && !tpl().partyInvite) {
           stage.classList.remove('is-lifting', 'is-open', 'is-settled');
           state = 'closed';
           later(() => { if (stage.isConnected) open(); }, 950);
@@ -1147,7 +1199,7 @@
       if (emojiChanged) buildFloaters();
     }
 
-    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); disposeCandle(); disposeSparkler(); disposeYouGotThis(); disposeHomeStretch(); disposeThankYou(); disposeNewYear(); disposeCongratulations(); disposeBirthday(); disposeGoodLuck(); disposeSkyLantern(); disposeTurnThePage(); disposeSnowGlobe(); host.textContent = ''; }
+    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); disposeCandle(); disposeSparkler(); disposeYouGotThis(); disposeHomeStretch(); disposeThankYou(); disposeNewYear(); disposeCongratulations(); disposeBirthday(); disposeGoodLuck(); disposeSkyLantern(); disposeTurnThePage(); disposeSnowGlobe(); disposePartyInvite(); host.textContent = ''; }
 
     /* ----- pointer tilt: move your mouse or finger and the whole card leans with you ----- */
     stage.addEventListener('pointermove', (e) => {
@@ -1169,7 +1221,7 @@
 
     buildScene();
     buildFloaters();
-    if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage && !tpl().snowGlobe) { settleOpen(true); }
+    if (opts.preview && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage && !tpl().snowGlobe && !tpl().partyInvite) { settleOpen(true); }
 
     return { open, replay, update, destroy, get state() { return state; }, el: stage };
   }

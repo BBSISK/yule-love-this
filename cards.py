@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 from mailer import send_email
 from reminders import encrypt_phone, normalise_phone, whatsapp_enabled
-from models import Card, Photo, Reaction, Video, db, utcnow
+from models import Card, Photo, Reaction, RSVP, Video, db, utcnow
 from videos import BadVideo, process_recording, process_video
 
 bp = Blueprint("cards", __name__)
@@ -100,6 +100,7 @@ def create():
             "order": list(catalog.TEMPLATES.keys()),
             "categories": catalog.CATEGORIES,
             "templateCategory": catalog.TEMPLATE_CATEGORY,
+            "inviteDesigns": sorted(catalog.INVITE_DESIGNS),
             "templates": {k: {"name": v["name"], "headline": v["headline"], "message": v["message"]}
                           for k, v in catalog.TEMPLATES.items()},
             "headlines": catalog.HEADLINES,
@@ -300,6 +301,22 @@ def create_card():
     signoff = clean(data.get("signoff"), 40) if data.get("signoff") is not None else None  # None = default wording; "" = just the name
     message = clean(data.get("message"), cfg["MAX_MESSAGE_CHARS"], multiline=True)
     letter = clean(data.get("letter"), cfg["MAX_LETTER_CHARS"], multiline=True) or None
+    event_date = None
+    event_time = None
+    event_location = None
+    if template in catalog.INVITE_DESIGNS:
+        raw_ed = data.get("event_date")
+        if raw_ed:
+            try:
+                event_date = date.fromisoformat(str(raw_ed)[:10])
+            except ValueError:
+                return jsonify(error="That party date doesn't look right."), 400
+        raw_et = str(data.get("event_time") or "").strip()
+        if raw_et:
+            if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", raw_et):
+                return jsonify(error="Please pick a valid start time."), 400
+            event_time = raw_et
+        event_location = clean(data.get("event_location"), 160) or None
     opens_at = None
     opens_on = data.get("opens_on")
     if opens_on:
@@ -351,7 +368,9 @@ def create_card():
     import json
     card = Card(
         token=Card.new_token(), user_id=current_user.id, template=template, headline=headline,
-        to_name=to_name or None, from_name=from_name, signoff=signoff, message=message, letter=letter, opens_at=opens_at, notify_open=notify_open,
+        to_name=to_name or None, from_name=from_name, signoff=signoff, message=message, letter=letter,
+        event_date=event_date, event_time=event_time, event_location=event_location,
+        opens_at=opens_at, notify_open=notify_open,
         remind_sender=remind_sender, sender_phone_enc=phone_enc,
         emoji_json=json.dumps(emoji, ensure_ascii=False), expires_at=Card.default_expiry(),
     )
@@ -504,8 +523,114 @@ def view_card(token):
                                opens_label=_nice_date(card.opens_at),
                                og_url=f"{current_app.config['BASE_URL']}/c/{card.token}")
     return render_template("card.html", card=card, config=dict(card.public_config(), reactions=catalog.REACTIONS),
+                           is_invite=card.template in catalog.INVITE_DESIGNS,
                            owner_preview=_is_owner(card) and card.is_locked, is_owner=_is_owner(card),
                            og_url=f"{current_app.config['BASE_URL']}/c/{card.token}")
+
+
+def _ics_escape(s):
+    return str(s or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
+
+
+@bp.get("/c/<token>/invite.ics")
+@limiter.limit("60 per minute")
+def card_ics(token):
+    """Downloadable iCalendar (.ics) event file for Party Invitation cards."""
+    card = _live_card(token)
+    if not card or _blocked(card) or card.template not in catalog.INVITE_DESIGNS or not card.event_date:
+        abort(404)
+    d = card.event_date
+    if card.event_time:
+        hh, mm = (int(x) for x in card.event_time.split(":"))
+        start_local = datetime(d.year, d.month, d.day, hh, mm, tzinfo=DUBLIN)
+        end_local = start_local + timedelta(hours=3)
+        dt_start = f"DTSTART:{start_local.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+        dt_end = f"DTEND:{end_local.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+    else:
+        nxt = d + timedelta(days=1)
+        dt_start = f"DTSTART;VALUE=DATE:{d.strftime('%Y%m%d')}"
+        dt_end = f"DTEND;VALUE=DATE:{nxt.strftime('%Y%m%d')}"
+    summary = _ics_escape(card.headline or f"Party from {card.from_name}")
+    desc = _ics_escape(card.message)
+    loc = _ics_escape(card.event_location or "")
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Yule Love This//Party Invite//EN",
+        "CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT",
+        f"UID:ylt-{card.token}@yulelovethis",
+        f"DTSTAMP:{utcnow().strftime('%Y%m%dT%H%M%SZ')}",
+        dt_start,
+        dt_end,
+        f"SUMMARY:{summary}",
+        f"DESCRIPTION:{desc}",
+    ]
+    if loc:
+        lines.append(f"LOCATION:{loc}")
+    lines.extend(["END:VEVENT", "END:VCALENDAR", ""])
+    ics = "\r\n".join(lines)
+    return Response(
+        ics,
+        mimetype="text/calendar",
+        headers={
+            "Content-Disposition": f'attachment; filename="party-invite-{card.token[:8]}.ics"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@bp.post("/c/<token>/rsvp")
+@csrf.exempt  # guests have no session; rate-limited and capped below
+@limiter.limit("30 per hour; 10 per minute")
+def card_rsvp(token):
+    card = _live_card(token)
+    if not card or _blocked(card) or card.template not in catalog.INVITE_DESIGNS:
+        abort(404)
+    data = request.get_json(silent=True) or {}
+    guest_name = clean(data.get("name"), 80)
+    if not guest_name:
+        return jsonify(error="Please enter your name."), 400
+    status = str(data.get("status") or "").strip().lower()
+    if status not in catalog.RSVP_STATUSES:
+        return jsonify(error="Pick Going, Maybe, or Can't make it."), 400
+    try:
+        guests = int(data.get("guests", 1))
+    except (TypeError, ValueError):
+        guests = 1
+    guests = max(1, min(6, guests)) if status in ("going", "maybe") else 0
+    note = clean(data.get("note"), 200) or None
+
+    if _is_owner(card):
+        return jsonify(ok=True, preview=True, summary=card.rsvp_summary())
+
+    name_key = guest_name.lower()
+    existing = RSVP.query.filter_by(card_id=card.id, name_key=name_key).first()
+    updated = existing is not None
+    if existing:
+        existing.guest_name = guest_name
+        existing.status = status
+        existing.guests = guests
+        existing.note = note
+        existing.updated_at = utcnow()
+    else:
+        if len(card.rsvps) >= 200:
+            return jsonify(error="This invitation has reached its RSVP limit."), 429
+        db.session.add(RSVP(
+            card_id=card.id, guest_name=guest_name, name_key=name_key,
+            status=status, guests=guests, note=note,
+        ))
+    db.session.commit()
+
+    labels = {"going": "is going", "maybe": "replied Maybe", "declined": "can't make it"}
+    g_txt = f" ({guests} {'guest' if guests == 1 else 'guests'})" if guests > 1 else ""
+    verb = "updated their RSVP:" if updated else ""
+    _notify_sender(
+        card,
+        f"🎉 {guest_name} {labels[status]} · {card.headline}",
+        f"{guest_name} {verb} {labels[status]}{g_txt}." + (f'\nNote: "{note}"' if note else ""),
+    )
+    return jsonify(ok=True, updated=updated, summary=card.rsvp_summary())
 
 
 @bp.get("/c/<token>/photo/<int:index>")

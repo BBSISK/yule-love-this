@@ -20,6 +20,35 @@
         </p>
       </div>
       <p class="small muted" style="margin:0">“{{ c.message[:110] }}{% if c.message|length > 110 %}…{% endif %}”</p>
+      {% if c.template == 'party-invite' %}
+      {% set rs = c.rsvp_summary() %}
+      <div class="rsvp-dash">
+        {% if c.event_date or c.event_location %}
+        <p class="small muted" style="margin:0 0 .45rem">
+          {% if c.event_date %}<span>📅 {{ c.event_label() }}</span>{% endif %}
+          {% if c.event_location %} · <span>📍 {{ c.event_location }}</span>{% endif %}
+        </p>
+        {% endif %}
+        <div class="rsvp-tallies">
+          <span class="badge ok">✅ {{ rs.goingGuests }} going{% if rs.going != rs.goingGuests %} ({{ rs.going }} repl{{ 'y' if rs.going == 1 else 'ies' }}){% endif %}</span>
+          <span class="badge">❓ {{ rs.maybe }} maybe</span>
+          <span class="badge">❌ {{ rs.declined }} declined</span>
+        </div>
+        {% if c.rsvps %}
+        <ul class="rsvp-list" aria-label="Guest RSVPs">
+          {% for r in c.rsvps %}
+          <li>
+            <strong>{{ r.guest_name }}</strong>
+            <span class="badge{% if r.status == 'going' %} ok{% endif %}">{% if r.status == 'going' %}Going · {{ r.guests }}{% elif r.status == 'maybe' %}Maybe · {{ r.guests }}{% else %}Can't make it{% endif %}</span>
+            {% if r.note %}<span class="muted">“{{ r.note }}”</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="small muted" style="margin:.45rem 0 0">No RSVPs yet — share the link in your WhatsApp group to start tracking.</p>
+        {% endif %}
+      </div>
+      {% endif %}
       {% if c.reactions %}
       <ul class="reply-list" aria-label="Replies">
         {% for r in c.reactions %}<li>{{ r.emoji }}{% if r.note %} “{{ r.note }}”{% endif %}</li>{% endfor %}

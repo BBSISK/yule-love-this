@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}{{ card.from_name }} sent you a Christmas card 🎄{% endblock %}
+{% block title %}{% if is_invite %}{{ card.from_name }} invited you to a party 🥂{% else %}{{ card.from_name }} sent you a Christmas card 🎄{% endif %}{% endblock %}
 {% block meta %}
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="🎁 {{ card.from_name }} {% if card.template in general_designs %}has a message for you{% else %}sent you a pop-up Christmas card{% endif %}">
-<meta property="og:description" content="Tap to open your card.">
+<meta property="og:title" content="{% if is_invite %}🥂 {{ card.from_name }} invited you to a party!{% elif card.template in general_designs %}🎁 {{ card.from_name }} has a message for you{% else %}🎁 {{ card.from_name }} sent you a pop-up Christmas card{% endif %}">
+<meta property="og:description" content="{% if is_invite %}{% if card.event_date %}{{ card.event_label() }}{% if card.event_location %} · {{ card.event_location }}{% endif %} · {% endif %}Tap to open & RSVP.{% else %}Tap to open your card.{% endif %}">
 <meta property="og:url" content="{{ og_url }}">
 <meta property="og:image" content="{{ base_url }}{{ url_for('static', filename='img/og-' ~ card.template ~ '.jpg') }}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -18,7 +18,8 @@
       <div id="card-host" data-opened-url="{{ url_for('cards.card_opened', token=card.token) }}"></div>
       <p class="photo-hint" id="photo-hint" aria-live="polite" hidden><span class="tw tw1" aria-hidden="true">✦</span><span class="tw tw2" aria-hidden="true">✧</span><span class="tw tw3" aria-hidden="true">✦</span><span class="ph-text">Psst… tap a photo for a closer look</span></p>
     </div>
-    <div class="after-open" id="after-open" data-react-url="{{ url_for('cards.card_react', token=card.token) }}">
+    <div class="after-open" id="after-open" data-react-url="{{ url_for('cards.card_react', token=card.token) }}"{% if is_invite %} data-rsvp-url="{{ url_for('cards.card_rsvp', token=card.token) }}"{% endif %}>
+      {% if is_invite and card.event_date %}<a class="btn" id="add-cal" href="{{ url_for('cards.card_ics', token=card.token) }}">📅 Add to Calendar</a>{% endif %}
       {% if card.video %}<button class="btn" id="watch-video" type="button" aria-haspopup="dialog">{% if card.video.kind == 'audio' %}🎙️ Play my voice note{% else %}🎥 Watch my video{% endif %}</button>{% endif %}
       {% if card.letter %}<button class="btn" id="read-letter" type="button" aria-haspopup="dialog">💌 Read my letter</button>{% endif %}
       <button class="btn btn-ghost" id="save-pic" type="button">🖼️ Save as picture</button>
@@ -36,6 +37,45 @@
       </div>
     </div>
     {% if owner_preview %}<p class="tiny-brand">👀 Sender preview: your recipient sees a countdown until this card unlocks.</p>{% endif %}
+    {% if is_invite %}
+    <div class="rsvp-box panel" id="rsvp" hidden>
+      <h3 class="rsvp-title">RSVP for this party</h3>
+      {% if card.event_date or card.event_location %}
+      <p class="rsvp-meta small muted">
+        {% if card.event_date %}<span>📅 {{ card.event_label() }}</span>{% endif %}
+        {% if card.event_location %}<span>📍 {{ card.event_location }}</span>{% endif %}
+      </p>
+      {% endif %}
+      <div class="field">
+        <label for="rsvp-name">Your name</label>
+        <input type="text" id="rsvp-name" maxlength="80" placeholder="e.g. Sarah Murphy" autocomplete="name">
+      </div>
+      <div class="rsvp-pills" role="group" aria-label="Are you coming?">
+        <button type="button" class="chip rsvp-status" data-status="going" aria-pressed="false">✅ Going</button>
+        <button type="button" class="chip rsvp-status" data-status="maybe" aria-pressed="false">❓ Maybe</button>
+        <button type="button" class="chip rsvp-status" data-status="declined" aria-pressed="false">❌ Can't make it</button>
+      </div>
+      <div class="field" id="rsvp-guests-wrap" hidden>
+        <label for="rsvp-guests">Number of guests <span class="muted">(including you)</span></label>
+        <select id="rsvp-guests">
+          <option value="1">1 guest (just me)</option>
+          <option value="2">2 guests</option>
+          <option value="3">3 guests</option>
+          <option value="4">4 guests</option>
+          <option value="5">5 guests</option>
+          <option value="6">6 guests</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="rsvp-note">Note <span class="muted">(optional)</span></label>
+        <input type="text" id="rsvp-note" maxlength="200" placeholder="e.g. Can't wait! I'll bring bubbles">
+      </div>
+      <button class="btn btn-block" type="button" id="rsvp-send" disabled>Send RSVP</button>
+      <p class="react-done" id="rsvp-done" hidden></p>
+      <p class="react-err" id="rsvp-err" role="alert"></p>
+      <p class="hint" style="margin:0">Changed your plans? Submit again with the same name to update your RSVP.</p>
+    </div>
+    {% else %}
     <div class="react" id="react" hidden>
       <p class="react-title">Say thanks to {{ card.from_name }}</p>
       <div class="react-emoji" role="group" aria-label="Pick a reaction">
@@ -46,6 +86,7 @@
       <p class="react-done" id="react-done" hidden>{% if is_owner %}Preview only: replies from you aren't saved or emailed.{% else %}Sent! 💌{% endif %}</p>
       <p class="react-err" id="react-err" role="alert"></p>
     </div>
+    {% endif %}
     {% if card.notify_open %}<p class="tiny-brand">{{ card.from_name }} asked to be told when you open this card or reply. Nothing else about you is shared.</p>{% endif %}
     <p class="tiny-brand">Sent with <a href="{{ url_for('pages.home') }}">Yule Love This</a> · this card is deleted automatically</p>
   </div>

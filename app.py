@@ -144,6 +144,11 @@ def register_cli(app):
             with db.engine.begin() as conn:
                 conn.execute(text("ALTER TABLE cards ADD COLUMN letter TEXT"))
             click.echo("Added cards.letter column.")
+        for name, ddl in (("event_date", "DATE"), ("event_time", "VARCHAR(5)"), ("event_location", "VARCHAR(160)")):
+            if name not in cols:
+                with db.engine.begin() as conn:
+                    conn.execute(text(f"ALTER TABLE cards ADD COLUMN {name} {ddl}"))
+                click.echo(f"Added cards.{name} column.")
         vcols = {c["name"] for c in inspect(db.engine).get_columns("videos")}
         if "kind" not in vcols:
             with db.engine.begin() as conn:

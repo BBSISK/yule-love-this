@@ -102,11 +102,17 @@ TEMPLATES = {
         "headline": "Happy New Year!",
         "message": "Tear off the old year and welcome a brand-new chapter! Here's to fresh starts, big laughs, and brilliant days ahead.",
     },
+    "party-invite": {
+        "name": "Party Invite",
+        "headline": "You're Invited!",
+        "message": "Pop the cork and save the date! Would love to see you there for drinks, laughs, and a brilliant night.",
+    },
 }
 
 HEADLINES = [
     "Merry Christmas!", "Nollaig Shona Duit!", "Happy Christmas!", "Happy Holidays!", "Ho Ho Hello!", "Season's Greetings!",
     "You've Got This!", "Great Job!", "Thank You!", "Happy New Year!", "Congratulations!", "Happy Birthday!", "Good Luck!",
+    "You're Invited!", "Save the Date!", "Party Time!",
 ]
 
 EMOJI = [
@@ -114,11 +120,13 @@ EMOJI = [
     "🕯️", "🍪", "🥛", "🧦", "🍷", "🥂", "🍾", "🎶", "🧣", "🧤",
     "☃️", "🍫", "🍬", "🍭", "🎉", "✨", "❤️", "💚", "🤍", "🐧",
     "🧝", "🛷", "🌲", "🍊", "🥧", "🐑", "☘️", "😀", "😂", "🥰",
-    "☀️", "🎂", "🎈", "🍀", "🏆", "👏", "💐", "🏮", "🗓️",
+    "☀️", "🎂", "🎈", "🍀", "🏆", "👏", "💐", "🏮", "🗓️", "🥳", "💃", "🪩",
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
-GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page"}
+GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite"}
+INVITE_DESIGNS = {"party-invite"}
+RSVP_STATUSES = ("going", "maybe", "declined")
 
 CATEGORIES = [
     {"id": "all", "label": "All"},
@@ -146,6 +154,7 @@ TEMPLATE_CATEGORY = {
     "new-year": "celebrations",
     "sky-lantern": "celebrations",
     "turn-the-page": "celebrations",
+    "party-invite": "celebrations",
     "congratulations": "celebrations",
     "birthday": "celebrations",
 }
@@ -154,6 +163,8 @@ TEMPLATE_CATEGORY = {
 def share_line(from_name, template, when=""):
     """The opening words of the WhatsApp message. Plain text on purpose: a leading emoji showed up as a
     broken box in some WhatsApp apps."""
+    if template in INVITE_DESIGNS:
+        return f"{from_name} invited you to a party!{when}"
     if template in GENERAL_DESIGNS:
         return f"{from_name} has a message for you!{when}"
     return f"{from_name} made you a pop-up Christmas card!{when}"

@@ -10,8 +10,10 @@
     headline: data.templates[ids[0]].headline,
     to: '', from: data.defaultFrom || '', signoff: 'With love from',
     message: data.templates[ids[0]].message,
+    eventDate: '', eventTime: '', eventLocation: '',
     emoji: [], photos: [], // photos: { tmp: blobURL, id: serverId|null, busy: bool }
   };
+  const isInviteTpl = (id) => (data.inviteDesigns || []).includes(id);
   const touched = { headline: false, message: false, emoji: false };
   let suggestIdx = -1;
   const catOf = (id) => (data.templateCategory && data.templateCategory[id]) || 'christmas';
@@ -46,6 +48,7 @@
   const cfg = () => ({
     template: state.template, headline: state.headline, to: state.to, from: state.from, signoff: state.signoff,
     message: state.message, emoji: state.emoji.slice(), photos: state.photos.map((p) => p.tmp),
+    eventDate: state.eventDate, eventTime: state.eventTime, eventLocation: state.eventLocation,
   });
   const preview = YLT.renderCard($('#preview'), cfg(), { preview: true });
   let timer = 0;
@@ -69,7 +72,7 @@
     overlay.hidden = false; document.body.style.overflow = 'hidden';
     big = YLT.renderCard($('#full-host'), cfg(), {});
     const curTpl = YLT.templates[state.template];
-    if (!(curTpl && (curTpl.cracker || curTpl.frost || curTpl.candle || curTpl.sparkler || curTpl.youGotThis || curTpl.homeStretch || curTpl.thankYou || curTpl.newYear || curTpl.congratulations || curTpl.birthday || curTpl.goodLuck || curTpl.skyLantern || curTpl.turnThePage || curTpl.snowGlobe))) {
+    if (!(curTpl && (curTpl.cracker || curTpl.frost || curTpl.candle || curTpl.sparkler || curTpl.youGotThis || curTpl.homeStretch || curTpl.thankYou || curTpl.newYear || curTpl.congratulations || curTpl.birthday || curTpl.goodLuck || curTpl.skyLantern || curTpl.turnThePage || curTpl.snowGlobe || curTpl.partyInvite))) {
       setTimeout(() => big && big.open(), 500);
     }
     $('#full-close').focus();
@@ -88,6 +91,7 @@
     'new-year': ['🥂', '🎉', '✨'],
     'sky-lantern': ['🏮', '✨', '🌟'],
     'turn-the-page': ['🎉', '✨', '🥂'],
+    'party-invite': ['🥂', '🥳', '🎉'],
     'thank-you': ['💐', '✨', '❤️'],
   };
   const DEFAULT_EMOJI_BY_CAT = {
@@ -112,6 +116,15 @@
     if (!touched.headline || state.headline === prev.headline) { state.headline = next.headline; $('#headline').value = state.headline; touched.headline = false; }
     if (!touched.message || state.message === prev.message) { state.message = next.message; $('#message').value = state.message; touched.message = false; counter(); }
     state.template = id;
+    const invBox = $('#invite-fields');
+    if (invBox) invBox.hidden = !isInviteTpl(id);
+    if (isInviteTpl(id) && state.signoff === 'With love from') {
+      state.signoff = 'Hosted by';
+      $('#signoff').value = state.signoff;
+    } else if (!isInviteTpl(id) && state.signoff === 'Hosted by') {
+      state.signoff = 'With love from';
+      $('#signoff').value = state.signoff;
+    }
     if (prevCat !== nextCat) suggestIdx = -1;
     if (!touched.emoji) {
       state.emoji = defaultEmojiFor(id);
@@ -169,7 +182,7 @@
   const chips = $('#headline-chips');
   const HEADLINES_BY_CAT = {
     christmas: ['Merry Christmas!', 'Nollaig Shona Duit!', 'Happy Christmas!', 'Happy Holidays!', 'Ho Ho Hello!', "Season's Greetings!"],
-    celebrations: ['Happy Birthday!', 'Congratulations!', 'Happy New Year!'],
+    celebrations: ["You're Invited!", 'Save the Date!', 'Party Time!', 'Happy Birthday!', 'Congratulations!', 'Happy New Year!'],
     everyday: ['Good Luck!', 'Thank You!', "You've Got This!", 'Great Job!'],
   };
   let showAllHeadlines = false;
@@ -199,7 +212,7 @@
   const soChips = $('#signoff-chips');
   const SIGNOFFS_BY_CAT = {
     christmas: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Love,', 'From', 'Merry Christmas from', 'Just my name'],
-    celebrations: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Cheers from', 'Love,', 'From', 'Just my name'],
+    celebrations: ['With love from', 'Hosted by', 'Best wishes from', 'Cheers from', 'Love,', 'From', 'Just my name'],
     everyday: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Love,', 'From', 'Just my name'],
   };
   function syncSo() { soChips.querySelectorAll('.chip').forEach((b) => { const w = b.textContent === 'Just my name' ? '' : b.textContent; b.setAttribute('aria-pressed', w === state.signoff ? 'true' : 'false'); }); }
@@ -221,6 +234,18 @@
     state[key] = e.target.value; if (onTouch) touched[key] = true; if (key === 'headline') syncChips(); if (key === 'message') counter(); reopenForEdit(); refresh();
   });
   bind('#headline', 'headline', true); bind('#to', 'to'); bind('#from', 'from'); bind('#message', 'message', true);
+  const evDateEl = $('#event-date'), evTimeEl = $('#event-time'), evLocEl = $('#event-location');
+  if (evDateEl) {
+    const syncEvDate = () => { state.eventDate = evDateEl.value; reopenForEdit(); refresh(); };
+    evDateEl.addEventListener('input', syncEvDate);
+    evDateEl.addEventListener('change', syncEvDate);
+  }
+  if (evTimeEl) {
+    const syncEvTime = () => { state.eventTime = evTimeEl.value; reopenForEdit(); refresh(); };
+    evTimeEl.addEventListener('input', syncEvTime);
+    evTimeEl.addEventListener('change', syncEvTime);
+  }
+  if (evLocEl) evLocEl.addEventListener('input', (e) => { state.eventLocation = e.target.value; reopenForEdit(); refresh(); });
   function counter() { $('#count').textContent = state.message.length; }
   counter();
   state.letter = '';
@@ -506,7 +531,7 @@
       const res = await fetch('/api/cards', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
-        body: JSON.stringify({ template: state.template, headline: state.headline, to: state.to, from: state.from, signoff: state.signoff, message: state.message, letter: state.letter.trim(), opens_on: opensOn.value || null, notify_open: $('#notify').checked, remind_sender: !!opensOn.value && $('#remind').checked, whatsapp: $('#wa-num').value.trim() || null, video: state.video && state.video.id ? state.video.id : null, emoji: state.emoji, photos: state.photos.map((p) => p.id) }),
+        body: JSON.stringify({ template: state.template, headline: state.headline, to: state.to, from: state.from, signoff: state.signoff, message: state.message, letter: state.letter.trim(), event_date: isInviteTpl(state.template) ? (state.eventDate || null) : null, event_time: isInviteTpl(state.template) ? (state.eventTime || null) : null, event_location: isInviteTpl(state.template) ? (state.eventLocation.trim() || null) : null, opens_on: opensOn.value || null, notify_open: $('#notify').checked, remind_sender: !!opensOn.value && $('#remind').checked, whatsapp: $('#wa-num').value.trim() || null, video: state.video && state.video.id ? state.video.id : null, emoji: state.emoji, photos: state.photos.map((p) => p.id) }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'Something went wrong. Please try again.');

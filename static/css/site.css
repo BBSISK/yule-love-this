@@ -241,6 +241,27 @@ input::placeholder, textarea::placeholder { color: #9b8bb8; }
 .opt .check input { margin-top: .25rem; width: 1.1rem; height: 1.1rem; }
 .reply-list { margin: .5rem 0 0; padding: 0; list-style: none; font-size: .95rem; }
 
+/* Party invitation builder fields, guest RSVP card, and host dashboard */
+input[type=time], select {
+  width: 100%; font: inherit; font-size: 1rem; color: var(--ink);
+  background: rgba(255,255,255,.08); border: 1px solid var(--line);
+  border-radius: 12px; padding: .72rem .85rem; color-scheme: dark;
+}
+.invite-fields {
+  margin: .2rem 0 .9rem; padding: .85rem .9rem; border-radius: 14px;
+  background: rgba(255, 214, 118, .08); border: 1px solid rgba(255, 214, 118, .28);
+}
+.rsvp-box { margin: 1rem 0 .4rem; display: flex; flex-direction: column; gap: .65rem; }
+.rsvp-box[hidden] { display: none; }
+.rsvp-title { margin: 0; font-size: 1.25rem; text-align: center; }
+.rsvp-meta { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; text-align: center; }
+.rsvp-pills { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: center; }
+.rsvp-pills .chip { flex: 1 1 auto; text-align: center; }
+.rsvp-dash { margin-top: .25rem; padding: .7rem .8rem; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+.rsvp-tallies { display: flex; flex-wrap: wrap; gap: .4rem; }
+.rsvp-list { margin: .6rem 0 0; padding: 0; list-style: none; display: grid; gap: .4rem; font-size: .92rem; }
+.rsvp-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+
 /* Recording a video or voice note */
 .media-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .recorder { display: flex; flex-direction: column; gap: .7rem; align-items: center; margin: .6rem 0; padding: .8rem; border-radius: 14px; background: rgba(255,255,255,.06); }

@@ -40,6 +40,9 @@ class Card(db.Model):
     signoff = db.Column(db.String(60))  # wording before the sender's name; None = default "With love from", "" = just the name
     message = db.Column(db.Text, nullable=False)
     letter = db.Column(db.Text)  # optional longer letter, opened on tap
+    event_date = db.Column(db.Date)  # optional party invitation date
+    event_time = db.Column(db.String(5))  # optional HH:MM (24h)
+    event_location = db.Column(db.String(160))  # optional venue / address
     notify_open = db.Column(db.Boolean, default=False, nullable=False)  # sender opted in to emails
     opens_at = db.Column(db.DateTime)  # naive UTC; card stays wrapped until then
     remind_sender = db.Column(db.Boolean, default=False, nullable=False)
@@ -54,6 +57,8 @@ class Card(db.Model):
     video = db.relationship("Video", backref="card", uselist=False, lazy="select")
     reactions = db.relationship("Reaction", backref="card", cascade="all, delete-orphan",
                                 order_by="Reaction.created_at", lazy="select")
+    rsvps = db.relationship("RSVP", backref="card", cascade="all, delete-orphan",
+                            order_by="RSVP.created_at", lazy="select")
 
     @staticmethod
     def new_token():
@@ -82,6 +87,27 @@ class Card(db.Model):
     def is_expired(self):
         return self.expires_at <= utcnow()
 
+    def event_label(self):
+        parts = []
+        if self.event_date:
+            parts.append(f"{self.event_date.strftime('%a')} {self.event_date.day} {self.event_date.strftime('%b %Y')}")
+        if self.event_time:
+            parts.append(self.event_time)
+        return " · ".join(parts)
+
+    def rsvp_summary(self):
+        going_people = sum(r.guests for r in self.rsvps if r.status == "going")
+        going_count = sum(1 for r in self.rsvps if r.status == "going")
+        maybe_count = sum(1 for r in self.rsvps if r.status == "maybe")
+        declined_count = sum(1 for r in self.rsvps if r.status == "declined")
+        return {
+            "going": going_count,
+            "goingGuests": going_people,
+            "maybe": maybe_count,
+            "declined": declined_count,
+            "total": len(self.rsvps),
+        }
+
     def public_config(self):
         """Exactly what the recipient's browser needs to render the card. Nothing about the sender's account."""
         return {
@@ -96,6 +122,10 @@ class Card(db.Model):
             "videoKind": self.video.kind if self.video else None,
             "emoji": self.emoji,
             "photos": [f"/c/{self.token}/photo/{i}" for i, _ in enumerate(self.photos)],
+            "eventDate": self.event_date.isoformat() if self.event_date else "",
+            "eventTime": self.event_time or "",
+            "eventLocation": self.event_location or "",
+            "eventLabel": self.event_label(),
         }
 
 
@@ -130,6 +160,20 @@ class Reaction(db.Model):
     emoji = db.Column(db.String(16), nullable=False)
     note = db.Column(db.String(200))
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+
+class RSVP(db.Model):
+    """A guest's RSVP response on a Party Invitation card. Updated in place if the same name submits again."""
+    __tablename__ = "rsvps"
+    id = db.Column(db.Integer, primary_key=True)
+    card_id = db.Column(db.Integer, db.ForeignKey("cards.id"), nullable=False, index=True)
+    guest_name = db.Column(db.String(80), nullable=False)
+    name_key = db.Column(db.String(80), nullable=False, index=True)  # lowercased, stripped for upsert
+    status = db.Column(db.String(12), nullable=False)  # going | maybe | declined
+    guests = db.Column(db.Integer, default=1, nullable=False)  # total attending including guest (1..6)
+    note = db.Column(db.String(200))
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow, nullable=False)
 
 
 class MagicLink(db.Model):

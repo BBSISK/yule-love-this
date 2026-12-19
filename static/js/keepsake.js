@@ -46,6 +46,7 @@
     const slMeta = document.querySelector('meta[name="ylt-sl-sky"]');
     const tpMeta = document.querySelector('meta[name="ylt-tp-dawn"]');
     const sgMeta = document.querySelector('meta[name="ylt-sg-world"]');
+    const piMeta = document.querySelector('meta[name="ylt-pi-party"]');
     const wallPromise = tpl.cracker
       ? loadImg((bgMeta && bgMeta.content) || '/static/img/cracker-bg.jpg')
       : tpl.frost
@@ -70,7 +71,9 @@
                           ? loadImg((tpMeta && tpMeta.content) || '/static/img/tp-dawn.jpg')
                           : tpl.snowGlobe
                             ? loadImg((sgMeta && sgMeta.content) || '/static/img/sg-wonderland.jpg')
-                            : svgImg(tpl.wall());
+                            : tpl.partyInvite
+                              ? loadImg((piMeta && piMeta.content) || '/static/img/pi-party.jpg')
+                              : svgImg(tpl.wall());
     const [scene, ...photos] = await Promise.all([wallPromise, ...data.photos.slice(0, 3).map(loadImg)]);
     const pics = photos.filter(Boolean);
 

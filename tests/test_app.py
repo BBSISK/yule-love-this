@@ -622,7 +622,7 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert client.get("/static/img/sparkler-sky.jpg").status_code == 200
     assert client.get("/static/img/og-sparkler.jpg").status_code == 200
 
-    assert order[-9:] == ["you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page"]
+    assert order[-10:] == ["you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite"]
     r3 = make_card(client, template="you-got-this", headline="You've Got This!")
     assert r3.status_code == 201, r3.get_data(as_text=True)
     page3 = client.get(r3.get_json()["url"].replace("http://testserver", ""))
@@ -723,6 +723,32 @@ def test_frost_design_is_second_and_landing_page_uses_3d_cabin(app, client):
     assert client.get("/static/img/tp-dec31.jpg").status_code == 200
     assert client.get("/static/img/tp-dawn.jpg").status_code == 200
     assert client.get("/static/img/og-turn-the-page.jpg").status_code == 200
+
+    r12 = make_card(
+        client, template="party-invite", headline="You're Invited!",
+        event_date="2027-01-16", event_time="20:00", event_location="The Murphy Arms, Dublin",
+    )
+    assert r12.status_code == 201, r12.get_data(as_text=True)
+    assert "invited you to a party" in r12.get_json()["share_text"]
+    token12 = r12.get_json()["url"].rsplit("/", 1)[1]
+    page12 = client.get(f"/c/{token12}")
+    assert page12.status_code == 200 and b"party-invite" in page12.data and b"ylt-pi-js" in page12.data and b"rsvp-send" in page12.data
+    js12 = client.get("/static/js/partyinvite.js")
+    assert js12.status_code == 200 and b"YLT.partyInvite" in js12.data
+    assert client.get("/static/img/pi-party.jpg").status_code == 200
+    assert client.get("/static/img/og-party-invite.jpg").status_code == 200
+    ics = client.get(f"/c/{token12}/invite.ics")
+    assert ics.status_code == 200 and b"BEGIN:VCALENDAR" in ics.data and b"The Murphy Arms" in ics.data
+
+    guest = app.test_client()
+    rv1 = guest.post(f"/c/{token12}/rsvp", json={"name": "Sarah", "status": "going", "guests": 2, "note": "Bringing fizz!"})
+    assert rv1.status_code == 200 and rv1.get_json()["summary"]["goingGuests"] == 2
+    # Updating same guest name replaces instead of duplicating
+    rv2 = guest.post(f"/c/{token12}/rsvp", json={"name": "sarah", "status": "declined", "guests": 0, "note": "Sorry!"})
+    assert rv2.status_code == 200 and rv2.get_json()["updated"] is True
+    assert rv2.get_json()["summary"]["goingGuests"] == 0 and rv2.get_json()["summary"]["declined"] == 1
+    my_html = client.get("/my").data
+    assert b"Sarah" in my_html and b"Can&#39;t make it" in my_html
 
 
 def test_clone_media_allows_repurposing_card_for_second_recipient(app, client, tmp_path):
