@@ -258,6 +258,9 @@
 /* ---- real-3D designs (WebGL diorama) ---- */
 .ylt-gl .ylt-floor { display: none; }
 .ylt-gl .ylt-wall { border-radius: 1.6cqw; }
+/* ---- 1:1 game previews: sleek dark lounge card, zero snow/Christmas props ---- */
+.ylt-is-game .ylt-floor, .ylt-is-game .ylt-snow, .ylt-is-game .ylt-floaters { display: none !important; }
+.ylt-is-game .ylt-wall { border-radius: 2.2cqw; box-shadow: 0 3cqw 7cqw rgba(0,0,0,.55), 0 0 0 .35cqw rgba(255,215,107,.32) inset; }
 .ylt-wall-art canvas.ylt-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
 .ylt-wall-art canvas.ylt-3d:active { cursor: grabbing; }
 .ylt-stage.ylt-gl { --wall-h: 96; }

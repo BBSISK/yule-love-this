@@ -144,7 +144,10 @@
     if (isInviteTpl(id) && state.signoff === 'With love from') {
       state.signoff = 'Hosted by';
       $('#signoff').value = state.signoff;
-    } else if (!isInviteTpl(id) && state.signoff === 'Hosted by') {
+    } else if (gameOn && (state.signoff === 'With love from' || state.signoff === 'Hosted by')) {
+      state.signoff = 'Challenge from';
+      $('#signoff').value = state.signoff;
+    } else if (!isInviteTpl(id) && !gameOn && (state.signoff === 'Hosted by' || state.signoff === 'Challenge from')) {
       state.signoff = 'With love from';
       $('#signoff').value = state.signoff;
     }

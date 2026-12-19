@@ -106,6 +106,7 @@
     <ellipse cx="70" cy="54" rx="12" ry="11" class="ylt-bow-knot"/><ellipse cx="70" cy="54" rx="12" ry="11" fill="url(#ylt-bw-l)"/></g></svg>`;
 
   function layoutProps(cfg, t) {
+    if (t.isGame) return [];
     const photos = cfg.photos || [];
     const out = [];
     const P = t.props;
@@ -754,6 +755,7 @@
       const isTp = !!tpl().turnThePage;
       const isSg = !!tpl().snowGlobe;
       const isPi = !!tpl().partyInvite;
+      const isGame = !!tpl().isGame;
       stage.classList.toggle('ylt-gl', isGL);
       stage.classList.toggle('ylt-cracker', isCracker);
       stage.classList.toggle('ylt-frost', isFrost);
@@ -770,6 +772,8 @@
       stage.classList.toggle('ylt-tp', isTp);
       stage.classList.toggle('ylt-sg', isSg);
       stage.classList.toggle('ylt-pi', isPi);
+      stage.classList.toggle('ylt-is-game', isGame);
+      if (isGame) { stopSnow(); floaters.textContent = ''; }
       stage.style.touchAction = isGL ? 'pan-y' : '';
       if (isCracker) {
         patchText();
@@ -876,6 +880,7 @@
 
     function buildFloaters() {
       floaters.textContent = '';
+      if (tpl().isGame) return;
       (cfg.emoji || []).forEach((e, i) => {
         for (let k = 0; k < 3; k++) {
           const s = el('span', 'ylt-floater');
@@ -889,7 +894,7 @@
 
     /* ----- snow ----- */
     function startSnow() {
-      if (snow || reduceMotion()) return;
+      if (snow || reduceMotion() || tpl().isGame) return;
       const ctx = canvas.getContext('2d');
       let w = 0, h = 0, raf = 0, last = 0;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);

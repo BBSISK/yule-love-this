@@ -485,30 +485,32 @@
     <circle cx="460" cy="280" r="220" fill="url(#slglow)"/>
   </svg>`;
   const wallChess = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-    <defs><linearGradient id="chbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14111c"/><stop offset="1" stop-color="#2a1f18"/></linearGradient></defs>
+    <defs><linearGradient id="chbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1715"/><stop offset=".5" stop-color="#172420"/><stop offset="1" stop-color="#1f1712"/></linearGradient>
+    <radialGradient id="chgl" cx="50%" cy="18%" r="65%"><stop offset="0" stop-color="#ffd76b" stop-opacity=".24"/><stop offset="1" stop-color="#ffd76b" stop-opacity="0"/></radialGradient></defs>
     <rect width="920" height="560" fill="url(#chbg)"/>
-    <g transform="translate(260 80)">
+    <rect width="920" height="560" fill="url(#chgl)"/>
+    <g transform="translate(270 110)">
       ${Array.from({ length: 64 }, (_, i) => {
         const r = (i / 8) | 0, c = i % 8;
-        return `<rect x="${c * 50}" y="${r * 50}" width="50" height="50" fill="${(r + c) % 2 === 0 ? '#e8d8bc' : '#5e402b'}"/>`;
+        return `<rect x="${c * 47.5}" y="${r * 47.5}" width="47.5" height="47.5" fill="${(r + c) % 2 === 0 ? '#ead9bc' : '#6f4c34'}"/>`;
       }).join('')}
-      <rect width="400" height="400" fill="none" stroke="#ffd76b" stroke-opacity=".6" stroke-width="6"/>
+      <rect width="380" height="380" rx="8" fill="none" stroke="#ffd76b" stroke-opacity=".68" stroke-width="5"/>
     </g>
-    <text x="460" y="315" text-anchor="middle" font-size="130" fill="#ffd76b" opacity=".9">♞</text>
+    <text x="460" y="340" text-anchor="middle" font-size="140" fill="#ffd76b" opacity=".92" font-family="Georgia, serif">♞</text>
   </svg>`;
   const wallTicTacToe = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
-    <defs><linearGradient id="ttbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1628"/><stop offset=".55" stop-color="#14233e"/><stop offset="1" stop-color="#251a3a"/></linearGradient>
-    <radialGradient id="ttgl"><stop offset="0" stop-color="#ffd76b" stop-opacity=".28"/><stop offset="1" stop-color="#ffd76b" stop-opacity="0"/></radialGradient></defs>
+    <defs><linearGradient id="ttbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1715"/><stop offset=".5" stop-color="#172420"/><stop offset="1" stop-color="#1f1712"/></linearGradient>
+    <radialGradient id="ttgl" cx="50%" cy="22%" r="62%"><stop offset="0" stop-color="#ffd76b" stop-opacity=".22"/><stop offset="1" stop-color="#ffd76b" stop-opacity="0"/></radialGradient></defs>
     <rect width="920" height="560" fill="url(#ttbg)"/>
-    <circle cx="460" cy="280" r="260" fill="url(#ttgl)"/>
-    <g stroke="#ffd76b" stroke-opacity=".55" stroke-width="10" stroke-linecap="round">
-      <line x1="395" y1="115" x2="395" y2="445"/><line x1="525" y1="115" x2="525" y2="445"/>
-      <line x1="265" y1="225" x2="655" y2="225"/><line x1="265" y1="335" x2="655" y2="335"/>
+    <rect width="920" height="560" fill="url(#ttgl)"/>
+    <g stroke="#ffd76b" stroke-opacity=".6" stroke-width="9" stroke-linecap="round">
+      <line x1="395" y1="125" x2="395" y2="455"/><line x1="525" y1="125" x2="525" y2="455"/>
+      <line x1="265" y1="235" x2="655" y2="235"/><line x1="265" y1="345" x2="655" y2="345"/>
     </g>
-    <g stroke="#ffe599" stroke-width="14" stroke-linecap="round" fill="none">
-      <line x1="428" y1="250" x2="492" y2="310"/><line x1="492" y1="250" x2="428" y2="310"/>
+    <g stroke="#ffd76b" stroke-width="14" stroke-linecap="round" fill="none">
+      <line x1="428" y1="260" x2="492" y2="320"/><line x1="492" y1="260" x2="428" y2="320"/>
     </g>
-    <circle cx="330" cy="170" r="34" stroke="#7dffc3" stroke-width="14" fill="none"/>
+    <circle cx="330" cy="180" r="34" stroke="#7dffc3" stroke-width="14" fill="none"/>
   </svg>`;
   const wallTurnThePage = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="tpsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120c18"/><stop offset=".55" stop-color="#4c2c16"/><stop offset="1" stop-color="#d89d48"/></linearGradient>
@@ -695,16 +697,16 @@
       props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine('#1b5e4a', '#35a07e'), w: 15, h: 23 }, front: [], front2: [] },
     },
     'game-tictactoe': {
-      name: "X's & O's", emoji: '🎮',
+      name: "X's & O's", emoji: '🎮', isGame: true,
       wall: wallTicTacToe,
-      palette: { ink: '#f4f8ff', panel: 'rgba(12,22,42,.82)', accent: '#ffd76b', floorA: '#162442', floorB: '#0b1426', wrap: '#1b2f58', ribbon: '#ffd76b', page: '#0d182d', glow: 'rgba(255,215,107,.34)' },
-      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine(), w: 15, h: 23 }, front: [], front2: [] },
+      palette: { ink: '#f4f8f6', panel: 'rgba(13,22,20,.88)', accent: '#ffd76b', floorA: '#121d1a', floorB: '#0c1311', wrap: '#162823', ribbon: '#ffd76b', page: '#0f1816', glow: 'rgba(255,215,107,.24)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'game-chess': {
-      name: 'Chess', emoji: '♟️',
+      name: 'Chess', emoji: '♟️', isGame: true,
       wall: wallChess,
-      palette: { ink: '#f7f2e8', panel: 'rgba(24,18,16,.84)', accent: '#ffd76b', floorA: '#3b281c', floorB: '#160f0b', wrap: '#422c1d', ribbon: '#ffd76b', page: '#1a120d', glow: 'rgba(255,215,107,.36)' },
-      props: { hero: { art: snowman, w: 22, h: 34 }, left: { art: () => pine(), w: 17, h: 26 }, right: { art: () => pine(), w: 15, h: 23 }, front: [], front2: [] },
+      palette: { ink: '#f7f2e8', panel: 'rgba(16,22,19,.88)', accent: '#ffd76b', floorA: '#1b1612', floorB: '#0f0c09', wrap: '#1d2b24', ribbon: '#ffd76b', page: '#101815', glow: 'rgba(255,215,107,.28)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
   };
   YLT.templateIds = Object.keys(YLT.templates);
