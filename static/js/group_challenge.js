@@ -53,10 +53,17 @@
     $('#grp-wa').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
   }
 
-  // Prefill player's own name from localStorage for convenience
+  // Prefill player's own name from localStorage and any returned score from Craic the Map
   try {
     const savedName = localStorage.getItem('ylt_grp_name');
     if (savedName && !$('#grp-name').value) $('#grp-name').value = savedName;
+  } catch (e) {}
+  try {
+    const sp = new URLSearchParams(location.search);
+    const retScore = sp.get('ylt_score');
+    if (retScore !== null && retScore !== '' && /^\d+$/.test(retScore) && !$('#grp-score').value) {
+      $('#grp-score').value = retScore;
+    }
   } catch (e) {}
 
   $('#grp-form').addEventListener('submit', async (ev) => {

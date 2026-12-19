@@ -1,6 +1,6 @@
 """Private 1-to-many WhatsApp group challenges wrapping Craic the Map suite."""
 import re
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 
 from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -101,6 +101,9 @@ def _scores_payload(ch):
 def challenge_summary(ch):
     meta = CRAIC_GAMES.get(ch.game_slug, CRAIC_GAMES["craic"])
     board = _scores_payload(ch)
+    ret_url = _challenge_url(ch.token)
+    sep = "&" if "?" in ch.game_url else "?"
+    launch_url = f"{ch.game_url}{sep}{urlencode({'ylt': ch.token, 'ylt_ret': ret_url})}"
     return {
         "id": ch.id,
         "token": ch.token,
@@ -109,12 +112,12 @@ def challenge_summary(ch):
         "gameName": meta["name"],
         "gameEmoji": meta["emoji"],
         "gameHint": meta["hint"],
-        "gameUrl": ch.game_url,
+        "gameUrl": launch_url,
         "hostName": ch.host_name,
         "roundLabel": ch.round_label or "",
         "note": ch.note or "",
         "daysLeft": ch.days_left,
-        "url": _challenge_url(ch.token),
+        "url": ret_url,
         "shareText": _share_text(ch),
         "playerCount": len(board),
         "leader": board[0] if board else None,
@@ -193,24 +196,44 @@ def view_challenge(token):
     )
 
 
-@bp.post("/grp/<token>/score")
+def _cors_origin():
+    origin = (request.headers.get("Origin") or "").rstrip("/")
+    allowed = {current_app.config["CRAIC_THE_MAP_URL"].rstrip("/"), current_app.config["BASE_URL"].rstrip("/")}
+    if origin in allowed or origin.startswith("http://localhost:") or origin.startswith("http://127.0.0.1:"):
+        return origin
+    return None
+
+
+def _with_cors(resp):
+    origin = _cors_origin()
+    if origin:
+        resp.headers["Access-Control-Allow-Origin"] = origin
+        resp.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+        resp.headers["Access-Control-Allow-Headers"] = "Content-Type"
+        resp.headers["Vary"] = "Origin"
+    return resp
+
+
+@bp.route("/grp/<token>/score", methods=["POST", "OPTIONS"])
 @csrf.exempt  # group players have no accounts; rate-limited and capped below
 @limiter.limit("60 per hour; 15 per minute")
 def submit_score(token):
+    if request.method == "OPTIONS":
+        return _with_cors(current_app.response_class(status=204))
     ch = _live_challenge(token)
     if not ch:
-        return jsonify(error="This group challenge has expired or no longer exists."), 404
+        return _with_cors(jsonify(error="This group challenge has expired or no longer exists.")), 404
     data = request.get_json(silent=True) or {}
     name = clean(data.get("name"), 40)
     note = clean(data.get("note"), 140) or None
     if not name:
-        return jsonify(error="Enter your name for the leaderboard."), 400
+        return _with_cors(jsonify(error="Enter your name for the leaderboard.")), 400
     try:
         score = int(data.get("score"))
     except (TypeError, ValueError):
-        return jsonify(error="Enter your score as a number."), 400
+        return _with_cors(jsonify(error="Enter your score as a number.")), 400
     if score < 0 or score > 100000:
-        return jsonify(error="Enter a valid score between 0 and 100,000."), 400
+        return _with_cors(jsonify(error="Enter a valid score between 0 and 100,000.")), 400
 
     name_key = name.strip().lower()[:40]
     row = GroupScore.query.filter_by(challenge_id=ch.id, name_key=name_key).first()
@@ -221,7 +244,7 @@ def submit_score(token):
         row.submitted_at = utcnow()
     else:
         if len(ch.scores) >= 100:
-            return jsonify(error="This leaderboard is full (100 players)."), 429
+            return _with_cors(jsonify(error="This leaderboard is full (100 players).")), 429
         db.session.add(GroupScore(
             challenge_id=ch.id,
             player_name=name,
@@ -230,7 +253,7 @@ def submit_score(token):
             note=note,
         ))
     db.session.commit()
-    return jsonify(challenge_summary(ch))
+    return _with_cors(jsonify(challenge_summary(ch)))
 
 
 @bp.post("/my/group-challenges/<int:challenge_id>/delete")
