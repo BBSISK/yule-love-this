@@ -1,0 +1,280 @@
+/* Yule Love This: bespoke interactive reveals for our invitation variants.
+ *   - balloonPop:    Kids Birthday Invite (tap balloons to pop into rainbow confetti!)
+ *   - curtainReveal: Milestone Birthday   (pull the gold cord to part velvet curtains!)
+ *   - cloudPart:     Baby Shower          (tap the gold star to part fluffy clouds!)
+ *   - ringBox:       Engagement Party     (open the velvet ring box for a diamond flash!)
+ *
+ * Self-hosted, strict-CSP safe (zero innerHTML, zero external dependencies).
+ */
+(function () {
+  const YLT = (window.YLT = window.YLT || {});
+
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = String(text);
+    return n;
+  }
+
+  /* ---- Gentle Web Audio SFX (respects global mute toggle) ---- */
+  const SFX = (function () {
+    let ctx = null;
+    const muted = () => !!(YLT.music && YLT.music.isMuted && YLT.music.isMuted());
+    function ensure() {
+      if (muted()) return null;
+      try {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          ctx = new AC();
+        }
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      } catch (e) {
+        return null;
+      }
+    }
+    function tone(freq, delay, dur, vol, type) {
+      const c = ensure();
+      if (!c) return;
+      const t = c.currentTime + (delay || 0);
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = type || 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol || 0.04, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.4));
+      o.connect(g);
+      g.connect(c.destination);
+      o.start(t);
+      o.stop(t + (dur || 0.4) + 0.04);
+    }
+    function pop() {
+      const c = ensure();
+      if (!c) return;
+      const t = c.currentTime;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(220, t);
+      o.frequency.exponentialRampToValueAtTime(680, t + 0.03);
+      o.frequency.exponentialRampToValueAtTime(110, t + 0.09);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(0.22, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+      o.connect(g);
+      g.connect(c.destination);
+      o.start(t);
+      o.stop(t + 0.13);
+    }
+    function chime(notes) {
+      notes.forEach((f, i) => tone(f, i * 0.085, 1.35, 0.032, 'sine'));
+    }
+    return { pop, chime };
+  })();
+
+  /* ---- Shared lightweight confetti/stardust burst ---- */
+  function burst(host, colors, count, originY) {
+    const canvas = el('canvas', 'ir-burst');
+    canvas.setAttribute('aria-hidden', 'true');
+    host.append(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) { canvas.remove(); return; }
+    const rect = host.getBoundingClientRect();
+    const w = Math.max(280, rect.width || 360);
+    const h = Math.max(240, rect.height || 340);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.scale(dpr, dpr);
+
+    const parts = [];
+    for (let i = 0; i < (count || 64); i++) {
+      parts.push({
+        x: w * 0.5 + (Math.random() - 0.5) * w * 0.35,
+        y: h * (originY != null ? originY : 0.45),
+        vx: (Math.random() - 0.5) * 9,
+        vy: -4 - Math.random() * 7,
+        sz: 4 + Math.random() * 6,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.25,
+        c: colors[i % colors.length],
+        round: i % 3 === 0,
+      });
+    }
+    const start = performance.now();
+    const dur = 1900;
+    (function frame(now) {
+      const dt = now - start;
+      if (dt >= dur || !canvas.isConnected) { canvas.remove(); return; }
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalAlpha = dt > 1200 ? Math.max(0, 1 - (dt - 1200) / 700) : 1;
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        p.vy += 0.2;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.c;
+        if (p.round) {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.sz * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.sz * 0.5, -p.sz * 0.3, p.sz, p.sz * 0.6);
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(frame);
+    })(start);
+  }
+
+  function create(host, cfg, opts) {
+    const kind = (opts && opts.kind) || 'curtainReveal';
+    const reduce = !!(opts && opts.reduce);
+    const onOpen = (opts && opts.onOpen) || function () {};
+    let opened = false;
+    let disposed = false;
+
+    host.textContent = '';
+    const overlay = el('div', 'ir-overlay ir-' + kind);
+    overlay.setAttribute('role', 'region');
+    overlay.setAttribute('aria-label', 'Open invitation');
+
+    function finish(delayMs) {
+      if (opened || disposed) return;
+      opened = true;
+      overlay.classList.add('is-opening');
+      const wait = reduce ? 120 : (delayMs || 900);
+      setTimeout(() => {
+        if (disposed) return;
+        overlay.classList.add('is-done');
+        onOpen();
+        setTimeout(() => { if (!disposed) overlay.hidden = true; }, 450);
+      }, wait);
+    }
+
+    if (kind === 'balloonPop') {
+      const title = el('p', 'ir-prompt', '🎈 Pop a balloon to open!');
+      const field = el('div', 'ir-balloons');
+      const palette = ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff', '#ff8fab'];
+      let popped = 0;
+      const target = 3;
+
+      const triggerAll = () => {
+        if (!reduce) {
+          SFX.pop();
+          SFX.chime([523.25, 659.25, 783.99, 1046.5]);
+          burst(overlay, palette, 85, 0.45);
+        }
+        field.querySelectorAll('.ir-balloon').forEach((b) => b.classList.add('is-popped'));
+        finish(720);
+      };
+
+      palette.forEach((col, i) => {
+        const btn = el('button', 'ir-balloon b' + i);
+        btn.type = 'button';
+        btn.style.setProperty('--bcol', col);
+        btn.setAttribute('aria-label', 'Pop balloon');
+        btn.addEventListener('click', () => {
+          if (opened || btn.classList.contains('is-popped')) return;
+          btn.classList.add('is-popped');
+          popped++;
+          if (!reduce) { SFX.pop(); burst(overlay, [col, '#fff6cc', '#ffd93d'], 24, 0.48); }
+          if (popped >= target) triggerAll();
+          else title.textContent = `🎈 Pop ${target - popped} more!`;
+        });
+        field.append(btn);
+      });
+
+      const skipBtn = el('button', 'btn ir-cta', 'Open invite 🎉');
+      skipBtn.type = 'button';
+      skipBtn.addEventListener('click', triggerAll);
+      overlay.append(title, field, skipBtn);
+    } else if (kind === 'curtainReveal') {
+      const left = el('div', 'ir-curtain is-left');
+      const right = el('div', 'ir-curtain is-right');
+      const spotlight = el('div', 'ir-spotlight');
+      const center = el('div', 'ir-center');
+      const cord = el('button', 'ir-cord-btn', '✨ Pull to reveal');
+      cord.type = 'button';
+      cord.addEventListener('click', () => {
+        if (opened) return;
+        if (!reduce) {
+          SFX.chime([392.0, 493.88, 587.33, 783.99, 987.77]);
+          burst(overlay, ['#f0c869', '#ffe8a3', '#ffffff', '#c9963b'], 72, 0.42);
+        }
+        finish(950);
+      });
+      center.append(el('p', 'ir-kicker', 'YOU ARE INVITED'), cord);
+      overlay.append(spotlight, left, right, center);
+    } else if (kind === 'cloudPart') {
+      const left = el('div', 'ir-cloud is-left');
+      const right = el('div', 'ir-cloud is-right');
+      const center = el('div', 'ir-center');
+      const star = el('button', 'ir-star-btn', '⭐');
+      star.type = 'button';
+      star.setAttribute('aria-label', 'Tap the golden star to open');
+      const cap = el('p', 'ir-prompt', 'Tap the golden star');
+      const go = () => {
+        if (opened) return;
+        if (!reduce) {
+          SFX.chime([523.25, 659.25, 783.99, 1046.5, 1318.5]);
+          burst(overlay, ['#f9e29c', '#fff6d8', '#d9e4d7', '#ffffff'], 58, 0.48);
+        }
+        finish(950);
+      };
+      star.addEventListener('click', go);
+      center.append(star, cap);
+      overlay.append(left, right, center);
+    } else {
+      /* ringBox: midnight velvet jewellery box with diamond flash */
+      const flash = el('div', 'ir-diamond-flash');
+      const stage = el('div', 'ir-ring-stage');
+      const box = el('button', 'ir-ring-box');
+      box.type = 'button';
+      box.setAttribute('aria-label', 'Tap to open ring box');
+      const lid = el('div', 'ir-box-lid');
+      const base = el('div', 'ir-box-base');
+      const ring = el('div', 'ir-ring-gem', '💍');
+      const clasp = el('div', 'ir-box-clasp');
+      base.append(ring, clasp);
+      box.append(lid, base);
+      const cap = el('p', 'ir-prompt', 'Tap to open ✨');
+      box.addEventListener('click', () => {
+        if (opened) return;
+        if (!reduce) {
+          SFX.chime([587.33, 739.99, 880.0, 1174.66, 1479.98]);
+          burst(overlay, ['#fff8e0', '#f2cf7e', '#ffffff', '#ffd86b'], 65, 0.45);
+        }
+        finish(1050);
+      });
+      stage.append(box, cap);
+      overlay.append(flash, stage);
+    }
+
+    host.append(overlay);
+
+    return {
+      open(instant) {
+        if (instant) {
+          opened = true;
+          overlay.classList.add('is-opening', 'is-done');
+          overlay.hidden = true;
+          return;
+        }
+        finish(600);
+      },
+      dispose() {
+        disposed = true;
+        overlay.remove();
+      },
+    };
+  }
+
+  YLT.inviteReveals = { create };
+})();

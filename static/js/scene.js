@@ -706,6 +706,37 @@
         if (state === 'open' && !opts.preview) pi.open(true);
       }).catch(() => { stage.classList.remove('ylt-pi'); });
     }
+    let ir = null, irToken = 0;
+    function disposeInviteReveal() { irToken++; if (ir) { ir.dispose(); ir = null; } }
+    let irLoader = window.__yltInviteReveals;
+    function loadInviteReveals() {
+      if (YLT.inviteReveals) return Promise.resolve();
+      if (!irLoader) {
+        irLoader = window.__yltInviteReveals = new Promise((ok, no) => {
+          const m = document.querySelector('meta[name="ylt-ir-js"]');
+          const s = document.createElement('script');
+          s.src = (m && m.content) || '/static/js/invite-reveals.js'; s.onload = ok; s.onerror = no; document.head.append(s);
+        });
+      }
+      return irLoader;
+    }
+    function mountInviteReveal(kind) {
+      const token = ++irToken;
+      loadInviteReveals().then(() => {
+        if (token !== irToken || !stage.isConnected || !YLT.inviteReveals) return;
+        ir = YLT.inviteReveals.create(crackerHost, cfg, {
+          kind,
+          preview: opts.preview,
+          reduce: reduceMotion(),
+          onOpen: () => {
+            state = 'open';
+            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            if (opts.onOpen) opts.onOpen();
+          },
+        });
+        if (state === 'open' && !opts.preview) ir.open(true);
+      }).catch(() => {});
+    }
     function glStart(instant) {
       if (!gl) return;
       if (instant) gl.start(reduceMotion() ? 0 : -6000); else gl.start(0);
@@ -739,6 +770,7 @@
       disposeTurnThePage();
       disposeSnowGlobe();
       disposePartyInvite();
+      disposeInviteReveal();
       const isGL = !!tpl().gl;
       const isCracker = !!tpl().cracker;
       const isFrost = !!tpl().frost;
@@ -755,6 +787,7 @@
       const isTp = !!tpl().turnThePage;
       const isSg = !!tpl().snowGlobe;
       const isPi = !!tpl().partyInvite;
+      const irKind = tpl().inviteReveal || '';
       const isGame = !!tpl().isGame;
       stage.classList.toggle('ylt-gl', isGL);
       stage.classList.toggle('ylt-cracker', isCracker);
@@ -848,6 +881,11 @@
       if (isPi) {
         patchText();
         mountPartyInvite();
+        return;
+      }
+      if (irKind && !opts.preview) {
+        patchText();
+        mountInviteReveal(irKind);
         return;
       }
       wallArt.innerHTML = tpl().wall();
@@ -1204,7 +1242,7 @@
       if (emojiChanged) buildFloaters();
     }
 
-    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); disposeCandle(); disposeSparkler(); disposeYouGotThis(); disposeHomeStretch(); disposeThankYou(); disposeNewYear(); disposeCongratulations(); disposeBirthday(); disposeGoodLuck(); disposeSkyLantern(); disposeTurnThePage(); disposeSnowGlobe(); disposePartyInvite(); host.textContent = ''; }
+    function destroy() { reset(); disposeGL(); disposeCracker(); disposeFrost(); disposeCandle(); disposeSparkler(); disposeYouGotThis(); disposeHomeStretch(); disposeThankYou(); disposeNewYear(); disposeCongratulations(); disposeBirthday(); disposeGoodLuck(); disposeSkyLantern(); disposeTurnThePage(); disposeSnowGlobe(); disposePartyInvite(); disposeInviteReveal(); host.textContent = ''; }
 
     /* ----- pointer tilt: move your mouse or finger and the whole card leans with you ----- */
     stage.addEventListener('pointermove', (e) => {

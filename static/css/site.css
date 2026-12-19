@@ -1109,3 +1109,306 @@ input[type=time], select {
   color: #ffd86b;
   font-size: 1.08rem;
 }
+
+/* ---- Bespoke Invitation Reveals (Balloon Pop, Velvet Curtains, Cloud Part, Ring Box) ---- */
+.ir-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  overflow: hidden;
+  transition: opacity .45s ease;
+}
+
+.ir-overlay.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ir-burst {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.ir-prompt {
+  margin: .35rem 0;
+  font-weight: 800;
+  font-size: 1.08rem;
+  color: #fff8e8;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .55);
+  z-index: 3;
+}
+
+.ir-kicker {
+  margin: 0 0 .5rem;
+  font-size: .78rem;
+  letter-spacing: .24em;
+  font-weight: 700;
+  color: #f0c869;
+  z-index: 3;
+}
+
+.ir-center {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: opacity .35s ease, transform .35s ease;
+}
+
+.ir-overlay.is-opening .ir-center {
+  opacity: 0;
+  transform: scale(.92);
+}
+
+/* 1. Kids Birthday: Balloon Pop */
+.ir-balloonPop {
+  background: radial-gradient(circle at 50% 35%, #4b2f8f 0%, #241957 70%, #17123d 100%);
+  gap: .65rem;
+  padding: 1rem;
+}
+
+.ir-balloons {
+  position: relative;
+  width: min(300px, 90%);
+  height: 175px;
+}
+
+.ir-balloon {
+  position: absolute;
+  width: 58px;
+  height: 70px;
+  border: 0;
+  border-radius: 50% 50% 48% 48%;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .55) 0%, var(--bcol) 36%, rgba(0, 0, 0, .18) 100%);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .35);
+  cursor: pointer;
+  transition: transform .22s ease, opacity .22s ease;
+  animation: irBob 2.8s ease-in-out infinite;
+}
+
+.ir-balloon::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 98%;
+  width: 2px;
+  height: 36px;
+  background: rgba(255, 245, 215, .55);
+  transform: translateX(-50%);
+}
+
+.ir-balloon.b0 { left: 4%; top: 28%; animation-delay: 0s; }
+.ir-balloon.b1 { left: 23%; top: 10%; animation-delay: .4s; }
+.ir-balloon.b2 { left: 42%; top: 32%; animation-delay: .8s; }
+.ir-balloon.b3 { left: 61%; top: 8%; animation-delay: .2s; }
+.ir-balloon.b4 { left: 79%; top: 26%; animation-delay: .6s; }
+
+.ir-balloon.is-popped {
+  transform: scale(1.65);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes irBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+.ir-cta {
+  z-index: 3;
+}
+
+/* 2. Milestone Birthday: Velvet Curtain Reveal */
+.ir-curtainReveal {
+  background: #0d0a0c;
+}
+
+.ir-spotlight {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(240, 200, 105, .36) 0%, transparent 62%);
+  opacity: .5;
+  transition: opacity .8s ease;
+}
+
+.ir-curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  background: repeating-linear-gradient(90deg, #1b0b12 0px, #351420 18px, #16090f 36px);
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, .65);
+  transition: transform .95s cubic-bezier(.65, 0, .25, 1);
+  z-index: 2;
+}
+
+.ir-curtain.is-left { left: 0; border-right: 3px solid #f0c869; }
+.ir-curtain.is-right { right: 0; border-left: 3px solid #f0c869; }
+
+.ir-overlay.is-opening .ir-curtain.is-left { transform: translateX(-102%); }
+.ir-overlay.is-opening .ir-curtain.is-right { transform: translateX(102%); }
+.ir-overlay.is-opening .ir-spotlight { opacity: 1; }
+
+.ir-cord-btn {
+  padding: .75rem 1.45rem;
+  border-radius: 99px;
+  border: 2px solid #f0c869;
+  background: rgba(20, 14, 10, .86);
+  color: #ffe8a3;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(240, 200, 105, .28);
+}
+
+/* 3. Baby Shower: Cloud Part */
+.ir-cloudPart {
+  background: linear-gradient(160deg, #3f6257 0%, #2b453d 100%);
+}
+
+.ir-cloud {
+  position: absolute;
+  top: -12%;
+  bottom: -12%;
+  width: 66%;
+  background: radial-gradient(circle at 60% 45%, #fffaf0 0%, #efe6d4 72%, #d9e4d7 100%);
+  border-radius: 50%;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .22);
+  transition: transform 1s cubic-bezier(.55, 0, .25, 1), opacity .9s ease;
+  z-index: 2;
+}
+
+.ir-cloud.is-left { left: -18%; }
+.ir-cloud.is-right { right: -18%; }
+
+.ir-overlay.is-opening .ir-cloud.is-left { transform: translateX(-85%); opacity: .35; }
+.ir-overlay.is-opening .ir-cloud.is-right { transform: translateX(85%); opacity: .35; }
+
+.ir-star-btn {
+  width: 78px;
+  height: 78px;
+  border-radius: 99px;
+  border: 2px solid #f9e29c;
+  background: radial-gradient(circle, #fff3c4 0%, #d8a93e 100%);
+  font-size: 2.2rem;
+  cursor: pointer;
+  box-shadow: 0 0 28px rgba(249, 226, 156, .65);
+  animation: irPulse 2s ease-in-out infinite;
+}
+
+@keyframes irPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+/* 4. Engagement Party: Velvet Ring Box */
+.ir-ringBox {
+  background: radial-gradient(circle at 50% 42%, #24385f 0%, #10192c 70%, #0b1120 100%);
+}
+
+.ir-diamond-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 48%, rgba(255, 249, 222, .92) 0%, rgba(242, 207, 126, .35) 35%, transparent 68%);
+  opacity: 0;
+  transform: scale(.4);
+  transition: opacity .65s ease, transform .75s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.ir-overlay.is-opening .ir-diamond-flash {
+  opacity: 1;
+  transform: scale(1.35);
+}
+
+.ir-ring-stage {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .85rem;
+}
+
+.ir-ring-box {
+  position: relative;
+  width: 138px;
+  height: 112px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  perspective: 520px;
+}
+
+.ir-box-lid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 54px;
+  border-radius: 16px 16px 6px 6px;
+  background: linear-gradient(160deg, #1d2f52 0%, #0f182a 100%);
+  border: 2px solid #f2cf7e;
+  border-bottom-width: 1px;
+  transform-origin: center top;
+  transition: transform .75s cubic-bezier(.4, 0, .2, 1);
+  z-index: 3;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .45);
+}
+
+.ir-box-base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 62px;
+  border-radius: 6px 6px 16px 16px;
+  background: linear-gradient(160deg, #16243f 0%, #0c1322 100%);
+  border: 2px solid #f2cf7e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, .5);
+}
+
+.ir-box-clasp {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 24px;
+  height: 12px;
+  border-radius: 6px;
+  background: #f2cf7e;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+
+.ir-ring-gem {
+  font-size: 2.3rem;
+  transform: translateY(-6px) scale(.85);
+  transition: transform .7s ease;
+}
+
+.ir-overlay.is-opening .ir-box-lid {
+  transform: rotateX(118deg) translateY(-10px);
+}
+
+.ir-overlay.is-opening .ir-ring-gem {
+  transform: translateY(-34px) scale(1.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ir-balloon, .ir-star-btn { animation: none; }
+}
