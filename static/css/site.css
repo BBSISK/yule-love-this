@@ -378,7 +378,9 @@ input[type=time], select {
 .chess-board {
   display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1;
   border-radius: 10px; overflow: hidden; border: 2px solid rgba(255, 215, 107, .45);
+  transition: opacity .2s ease;
 }
+.chess-board.is-waiting { opacity: .68; }
 .chess-sq {
   position: relative; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation;
   display: grid; place-items: center; aspect-ratio: 1;

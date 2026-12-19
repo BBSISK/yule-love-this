@@ -634,12 +634,20 @@
     $('#send-area').hidden = true; $('#sent-area').hidden = false;
     const isChess = g.game_type === 'chess';
     const h3 = $('#sent-area h3'); if (h3) h3.textContent = isChess ? 'Your Chess game is ready ♟️' : 'Your game is ready 🎮';
-    const sub = $('#sent-area p.muted'); if (sub) sub.textContent = isChess ? 'In Chess, White moves first. Open your board to make Move #1 (you get the WhatsApp button right after), or send the challenge link now.' : 'Send this link to your opponent on WhatsApp so they can make their move.';
+    const sub = $('#sent-area p.muted'); if (sub) sub.textContent = isChess ? 'White moves first — make Move #1 on your board first, then tap Send on WhatsApp right after so your opponent can play immediately.' : 'Send this link to your opponent on WhatsApp so they can make their move.';
     $('#wa-btn').href = 'https://wa.me/?text=' + encodeURIComponent(g.share_text);
     $('#share-link').value = g.url;
     const viewBtn = $('#view-btn');
     viewBtn.href = g.my_url;
-    viewBtn.textContent = isChess ? 'Open my board (White · Move #1)' : 'Open my game board';
+    viewBtn.textContent = isChess ? '1. Open my board (White · Move #1)' : 'Open my game board';
+    if (isChess) {
+      viewBtn.className = 'btn btn-lg btn-block';
+      $('#wa-btn').textContent = '2. Send blank invite on WhatsApp (before moving)';
+      $('#wa-btn').className = 'btn btn-ghost btn-block';
+    } else {
+      viewBtn.className = 'btn btn-ghost';
+      $('#wa-btn').className = 'btn btn-wa btn-lg btn-block';
+    }
     $('#sent-area').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   function showSent(c) {

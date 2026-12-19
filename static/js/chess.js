@@ -59,7 +59,9 @@
       pill.textContent = `${state.inCheck ? '⚠️ CHECK · ' : '🟢 '}Your turn (${state.myMark}) · #${state.moveCount + 1}`;
     } else {
       pill.classList.add('is-wait');
-      pill.textContent = `⏳ Waiting for ${state.oppName} (${state.oppMark})`;
+      pill.textContent = state.moveCount === 0
+        ? `⏳ Waiting for ${state.oppName} (${state.oppMark}) to make Move #1`
+        : `⏳ Waiting for ${state.oppName} (${state.oppMark})`;
     }
   }
 
@@ -126,6 +128,7 @@
     const lm = state.lastMove || {};
     const myKing = state.role === 'a' ? 'K' : 'k';
     const flipped = state.role === 'b';
+    boardEl.classList.toggle('is-waiting', state.status === 'active' && !state.isMyTurn);
 
     for (let vi = 0; vi < 64; vi++) {
       const idx = flipped ? (63 - vi) : vi;
