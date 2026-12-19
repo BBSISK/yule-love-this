@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block meta %}
 <meta property="og:type" content="website">
-<meta property="og:title" content="Yule Love This · Pop-up 3D Christmas cards for WhatsApp">
-<meta property="og:description" content="Pick an interactive design, add your photos and message, and send a pop-up Christmas card on WhatsApp in under a minute.">
+<meta property="og:title" content="Yule Love This · Cards, Invitations &amp; Games for WhatsApp">
+<meta property="og:description" content="Send interactive 3D pop-up cards, party invitations with live RSVP tracking, and 1:1 or group games on WhatsApp in under a minute.">
 <meta property="og:url" content="{{ base_url }}/">
 <meta property="og:image" content="{{ base_url }}{{ url_for('static', filename='img/og-cabin-3d.jpg') }}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -12,22 +12,23 @@
 <div class="wrap">
   <section class="hero">
     <div class="hero-copy">
-      <h1>Send a Christmas card that pops out of WhatsApp.</h1>
-      <p class="lede">Pick a design, add your photos and a few words, and send a real 3D pop-up card to anyone in under a minute. No app for them to install.</p>
+      <h1>Cards, invites &amp; games that pop out of WhatsApp.</h1>
+      <p class="lede">Send interactive 3D pop-up cards, party invitations with live RSVP tracking, and 1:1 or group games in under a minute. No app for anyone to install.</p>
       <div class="hero-cta">
         <a class="btn btn-lg" href="{{ url_for('cards.create') }}">Make a card</a>
+        <a class="btn btn-lg btn-ghost" href="{{ url_for('cards.create') }}?cat=games">Play a game</a>
         <a class="btn btn-lg btn-ghost" href="#how">How it works</a>
       </div>
-      <p class="small muted">Free to use. Private by design. Your card disappears after {{ retention_days }} days.</p>
+      <p class="small muted">Free to use. Private by design. Cards and links disappear after {{ retention_days }} days.</p>
     </div>
     <div class="hero-card"><div id="demo-card"></div></div>
   </section>
 
   <section id="how" class="steps" aria-labelledby="how-title">
     <h2 id="how-title" class="sr-only">How it works</h2>
-    <div class="step"><b>1</b><div><h3>Choose a design</h3><p class="muted">Interactive scenes — from a glowing candle, pull-apart Christmas cracker, frosty window, sparkler sky and 3D cabin to cosy hand-drawn pop-ups.</p></div></div>
-    <div class="step"><b>2</b><div><h3>Add your touch</h3><p class="muted">Photos, your message and a few festive emoji that float across the scene.</p></div></div>
-    <div class="step"><b>3</b><div><h3>Send it on WhatsApp</h3><p class="muted">One tap shares a link. They open it and the card unwraps and pops up in their hands.</p></div></div>
+    <div class="step"><b>1</b><div><h3>Choose a card, invite or game</h3><p class="muted">Festive 3D pop-up cards (cracker, glowing candle, frosty window, sparkler sky &amp; cabin), party invitations with live RSVPs, and 1:1 or group WhatsApp games.</p></div></div>
+    <div class="step"><b>2</b><div><h3>Make it yours</h3><p class="muted">Add photos and a message, set the date and place for an invite, or launch Chess, Connect Four, Draughts, Battleships, Hangman, Dots &amp; Boxes, or Craic the Map.</p></div></div>
+    <div class="step"><b>3</b><div><h3>Share on WhatsApp</h3><p class="muted">One tap shares a private link. Friends unwrap the card, RSVP in seconds, or play their next move right in the browser.</p></div></div>
   </section>
 
   <section class="promises" aria-labelledby="privacy-title">
