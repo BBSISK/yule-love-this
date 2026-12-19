@@ -99,6 +99,7 @@
     'milestone-birthday-invite': ['🥂', '✨', '🎉'],
     'baby-shower-invite': ['🍼', '⭐', '💛'],
     'engagement-party-invite': ['💍', '🥂', '✨'],
+    'christmas-drinks-invite': ['🍷', '🎄', '🕯️'],
     'thank-you': ['💐', '✨', '❤️'],
   };
   const DEFAULT_EMOJI_BY_CAT = {

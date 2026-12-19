@@ -1412,3 +1412,29 @@ input[type=time], select {
 @media (prefers-reduced-motion: reduce) {
   .ir-balloon, .ir-star-btn { animation: none; }
 }
+
+/* 5. Christmas Drinks & Dinner: Candlelight Bloom */
+.ir-hearth-dim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 52%, rgba(28, 18, 12, .58) 0%, rgba(10, 14, 12, .92) 72%);
+  transition: opacity 1.1s ease, transform 1.1s ease;
+  z-index: 2;
+}
+
+.ir-overlay.is-opening .ir-hearth-dim {
+  opacity: 0;
+  transform: scale(1.18);
+}
+
+.ir-flame-btn {
+  width: 82px;
+  height: 82px;
+  border-radius: 99px;
+  border: 2px solid #ffd86b;
+  background: radial-gradient(circle, rgba(255, 224, 130, .92) 0%, rgba(196, 112, 34, .88) 100%);
+  font-size: 2.3rem;
+  cursor: pointer;
+  box-shadow: 0 0 32px rgba(255, 198, 92, .72);
+  animation: irPulse 2.1s ease-in-out infinite;
+}

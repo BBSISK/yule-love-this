@@ -149,6 +149,7 @@
       curtainReveal: '/static/img/milestone-birthday-bg.jpg',
       cloudPart: '/static/img/baby-shower-bg.jpg',
       ringBox: '/static/img/engagement-party-bg.jpg',
+      hearthGlow: '/static/img/christmas-drinks-bg.jpg',
     };
     if (bgMap[kind]) {
       overlay.style.backgroundImage = 'linear-gradient(rgba(10,10,18,.42), rgba(10,10,18,.52)), url("' + bgMap[kind] + '")';
@@ -242,6 +243,23 @@
       star.addEventListener('click', go);
       center.append(star, cap);
       overlay.append(left, right, center);
+    } else if (kind === 'hearthGlow') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const flame = el('button', 'ir-flame-btn', '🕯️');
+      flame.type = 'button';
+      flame.setAttribute('aria-label', 'Light the candles to open');
+      const cap = el('p', 'ir-prompt', 'Light the candles to open');
+      flame.addEventListener('click', () => {
+        if (opened) return;
+        if (!reduce) {
+          SFX.chime([392.0, 493.88, 659.25, 783.99, 987.77]);
+          burst(overlay, ['#ffd86b', '#ffab4c', '#fff2c2', '#e86f38'], 68, 0.54);
+        }
+        finish(1050);
+      });
+      center.append(flame, cap);
+      overlay.append(dim, center);
     } else {
       /* ringBox: midnight velvet jewellery box with diamond flash */
       const flash = el('div', 'ir-diamond-flash');

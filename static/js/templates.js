@@ -588,6 +588,10 @@
     <image href="/static/img/engagement-party-bg.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMid slice"/>
     <rect width="920" height="560" fill="rgba(8,14,26,.14)"/>
   </svg>`;
+  const wallChristmasDrinksInvite = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <image href="/static/img/christmas-drinks-bg.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMid slice"/>
+    <rect width="920" height="560" fill="rgba(16,12,8,.16)"/>
+  </svg>`;
   const wallCraic = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="crbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07262b"/><stop offset="1" stop-color="#0e4a52"/></linearGradient></defs>
     <rect width="920" height="560" fill="url(#crbg)"/>
@@ -850,6 +854,12 @@
       name: 'Engagement Party', emoji: '💍', inviteReveal: 'ringBox',
       wall: wallEngagementInvite,
       palette: { ink: '#fbf6eb', panel: 'rgba(18,28,48,.84)', accent: '#f2cf7e', floorA: '#1c2d4d', floorB: '#0f182a', wrap: '#243a61', ribbon: '#f2cf7e', page: '#121d33', glow: 'rgba(242,207,126,.38)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'christmas-drinks-invite': {
+      name: 'Christmas Drinks', emoji: '🍷', inviteReveal: 'hearthGlow',
+      wall: wallChristmasDrinksInvite,
+      palette: { ink: '#fdf6ea', panel: 'rgba(24,18,14,.84)', accent: '#ffd86b', floorA: '#2c1e16', floorB: '#120d0a', wrap: '#5a1e24', ribbon: '#ffd86b', page: '#1a120d', glow: 'rgba(255,216,107,.42)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'game-tictactoe': {
