@@ -307,8 +307,7 @@
         sub.textContent = `Tap below to send your move to ${state.oppName} on WhatsApp.`;
         $('#chess-wa').textContent = 'Send move on WhatsApp';
       }
-      $('#chess-wa').href = (window.YLT && YLT.gameActions) ? YLT.gameActions.buildWaUrl(state) : ('https://wa.me/?text=' + encodeURIComponent(state.shareText));
-      if (window.YLT && YLT.gameActions) YLT.gameActions.enhanceHandoff(handoff, $('#chess-wa'), state);
+      $('#chess-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);
       $('#chess-opp-link').value = state.oppUrl;
     } else {
       handoff.hidden = true;

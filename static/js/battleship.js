@@ -141,8 +141,7 @@
         sub.textContent = `Tap below to send your shot to ${state.oppName} on WhatsApp.`;
         $('#bs-wa').textContent = 'Send shot on WhatsApp';
       }
-      $('#bs-wa').href = (window.YLT && YLT.gameActions) ? YLT.gameActions.buildWaUrl(state) : ('https://wa.me/?text=' + encodeURIComponent(state.shareText));
-      if (window.YLT && YLT.gameActions) YLT.gameActions.enhanceHandoff(handoff, $('#bs-wa'), state);
+      $('#bs-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);
       $('#bs-opp-link').value = state.oppUrl;
     } else {
       handoff.hidden = true;

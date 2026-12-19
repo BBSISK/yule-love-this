@@ -736,67 +736,7 @@ input[type=time], select {
   gap: .35rem;
 }
 
-/* ---- WhatsApp Direct Tools & Mid-Game Restart / Resign ---- */
-.wa-direct-tools {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: .45rem;
-  margin-top: .25rem;
-}
-
-.wa-copy-msg {
-  width: 100%;
-  justify-content: center;
-  font-size: .88rem;
-  padding: .48rem .75rem;
-}
-
-.wa-phone-box {
-  width: 100%;
-  text-align: left;
-  padding: .45rem .65rem;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, .04);
-  border: 1px solid rgba(255, 255, 255, .1);
-}
-
-.wa-phone-summary {
-  cursor: pointer;
-  font-size: .82rem;
-  font-weight: 600;
-  color: rgba(255, 233, 168, .88);
-  user-select: none;
-}
-
-.wa-phone-row {
-  display: flex;
-  gap: .4rem;
-  margin-top: .45rem;
-}
-
-.wa-phone-input {
-  flex: 1;
-  min-width: 0;
-  padding: .45rem .65rem;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, .18);
-  background: rgba(0, 0, 0, .28);
-  color: #fff;
-  font-size: .9rem;
-}
-
-.wa-phone-save {
-  padding: .45rem .75rem;
-  font-size: .85rem;
-}
-
-.wa-phone-note {
-  margin: .35rem 0 0;
-  font-size: .78rem;
-  color: rgba(255, 255, 255, .64);
-}
-
+/* ---- Mid-Game Restart / Resign ---- */
 .game-restart-banner {
   margin: .5rem 0;
   padding: .85rem .9rem;
