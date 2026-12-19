@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Connect Four · {{ payload.myName }} vs {{ payload.oppName }}{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🔴🟡 Connect Four: {{ payload.myName }} vs {{ payload.oppName }}">
+<meta property="og:description" content="{% if payload.isMyTurn %}Your turn ({{ payload.myMark }} · Move #{{ payload.moveCount + 1 }})! Tap a column to drop.{% elif payload.status == 'active' %}Waiting for {{ payload.oppName }}'s move.{% else %}Game finished! Tap to see the final board or play a rematch.{% endif %}">
+<meta property="og:url" content="{{ og_url }}">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="recipient game-wrap is-gaming">
+  <div class="narrow game-shell chess-shell">
+    <div class="game-top">
+      <p class="game-kicker">🔴🟡 1:1 WHATSAPP GAME</p>
+      <h1 class="game-title">Connect Four</h1>
+      <div class="game-status" id="c4-status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="game-series" id="c4-series" aria-label="Series score"></div>
+    <div class="game-last" id="c4-last" hidden></div>
+
+    <div class="game-controls" id="c4-controls" hidden>
+      <button type="button" class="btn btn-lg btn-block" id="c4-send" disabled>Tap a column to drop a disc</button>
+      <input type="text" id="c4-note" maxlength="140" placeholder="Optional banter note" aria-label="Optional banter note">
+      <p class="react-err" id="c4-err" role="alert"></p>
+    </div>
+
+    <div class="panel game-handoff" id="c4-handoff" hidden>
+      <div class="rsvp-check" aria-hidden="true">✓</div>
+      <h3 class="rsvp-confirm-title" id="c4-handoff-title">Move sent!</h3>
+      <p class="small muted" id="c4-handoff-sub" style="margin:0"></p>
+      <a class="btn btn-wa btn-lg btn-block" id="c4-wa" href="#" target="_blank" rel="noopener">Send move on WhatsApp</a>
+      <div class="linkbox" style="width:100%;margin:.2rem 0 0">
+        <input id="c4-opp-link" type="text" readonly aria-label="Opponent link">
+        <button class="btn btn-ghost" type="button" id="c4-copy">Copy</button>
+      </div>
+    </div>
+
+    <div class="panel c4-board-panel">
+      <div class="c4-col-arrows" id="c4-arrows" aria-hidden="true"></div>
+      <div class="c4-board" id="c4-board" role="group" aria-label="Connect Four board"></div>
+    </div>
+
+    <div class="game-finish" id="c4-finish" hidden>
+      <button type="button" class="btn btn-lg btn-block" id="c4-rematch">🔁 Play rematch</button>
+      <p class="react-err" id="c4-rematch-err" role="alert"></p>
+    </div>
+
+    <p class="tiny-brand">
+      Played on <a href="{{ url_for('pages.home') }}">Yule Love This</a> ·
+      <a href="{{ url_for('cards.create') }}">New game</a> ·
+      deletes in {{ payload.daysLeft }} day{{ '' if payload.daysLeft == 1 else 's' }}
+    </p>
+  </div>
+</div>
+<script type="application/json" id="ylt-c4">{{ payload | tojson }}</script>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/connect4.js') }}"></script>
+{% endblock %}

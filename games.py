@@ -30,6 +30,37 @@ def _check_ttt_outcome(board):
     return "active", None
 
 
+def _check_c4_outcome(board):
+    """6 rows x 7 cols flat list (row * 7 + col)."""
+    R, C = 6, 7
+    for r in range(R):
+        for c in range(C):
+            p = board[r * C + c]
+            if not p:
+                continue
+            for dr, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):
+                line = [r * C + c]
+                for k in range(1, 4):
+                    nr, nc = r + dr * k, c + dc * k
+                    if 0 <= nr < R and 0 <= nc < C and board[nr * C + nc] == p:
+                        line.append(nr * C + nc)
+                    else:
+                        break
+                if len(line) == 4:
+                    return f"won_{p}", line
+    if all(cell for cell in board):
+        return "draw", None
+    return "active", None
+
+
+def _game_label(game_type):
+    if game_type == "chess":
+        return "Chess"
+    if game_type == "connect4":
+        return "Connect Four"
+    return "X's & O's"
+
+
 def _series_score(series_id):
     rows = Game.query.filter_by(series_id=series_id).all()
     return {
@@ -53,7 +84,7 @@ def _share_text(game, sender_role):
     last_move = st.get("last_move") or {}
     last_note = last_move.get("note")
     note_txt = f' "{last_note}"' if last_note else ""
-    label = "Chess" if game.game_type == "chess" else "X's & O's"
+    label = _game_label(game.game_type)
     san_txt = f" ({last_move['san']})" if last_move.get("san") else ""
 
     if game.status == f"won_{sender_role}":
@@ -76,7 +107,7 @@ def _notify_opponent_move(game, moved_role, note):
         if not creator:
             return
         url = _player_url(game.token_a)
-        label = "Chess" if game.game_type == "chess" else "X's & O's"
+        label = _game_label(game.game_type)
         if game.status == "won_b":
             subj = f"{game.player_b_name} won your {label} game"
             body = f"{game.player_b_name} just played the winning move (Move #{game.move_count})."
@@ -108,19 +139,22 @@ def game_payload_for(game, role):
     opp_token = game.token_b if opp_role == "b" else game.token_a
     can_handoff = (game.turn == opp_role) or (game.status != "active")
     is_chess = game.game_type == "chess"
+    is_c4 = game.game_type == "connect4"
+    my_mark = ("White" if role == "a" else "Black") if is_chess else (("Yellow" if role == "a" else "Red") if is_c4 else ("X" if role == "a" else "O"))
+    opp_mark = ("Black" if role == "a" else "White") if is_chess else (("Red" if role == "a" else "Yellow") if is_c4 else ("O" if role == "a" else "X"))
     base = {
         "id": game.id,
         "gameType": game.game_type,
         "role": role,
         "myName": game.player_a_name if role == "a" else game.player_b_name,
         "oppName": game.player_b_name if role == "a" else game.player_a_name,
-        "myMark": ("White" if role == "a" else "Black") if is_chess else ("X" if role == "a" else "O"),
-        "oppMark": ("Black" if role == "a" else "White") if is_chess else ("O" if role == "a" else "X"),
+        "myMark": my_mark,
+        "oppMark": opp_mark,
         "turn": game.turn,
         "isMyTurn": game.status == "active" and game.turn == role,
         "status": game.status,
         "moveCount": game.move_count,
-        "board": st.get("board") or ([""] * (64 if is_chess else 9)),
+        "board": st.get("board") or ([""] * (64 if is_chess else (42 if is_c4 else 9))),
         "lastMove": st.get("last_move"),
         "winLine": st.get("win_line"),
         "series": _series_score(game.series_id),
@@ -146,7 +180,7 @@ def create_game():
     cfg = current_app.config
     data = request.get_json(silent=True) or {}
     game_type = str(data.get("game_type") or "tictactoe").strip()
-    if game_type not in ("tictactoe", "chess"):
+    if game_type not in ("tictactoe", "chess", "connect4"):
         return jsonify(error="Pick a valid game."), 400
     player_a = clean(data.get("from"), cfg["MAX_NAME_CHARS"])
     player_b = clean(data.get("to"), cfg["MAX_NAME_CHARS"])
@@ -161,6 +195,10 @@ def create_game():
         state = chess_rules.initial_state()
         if note:
             state["last_move"] = {"from": None, "to": None, "san": None, "by": "a", "note": note}
+        move_count = 0
+        turn = "a"
+    elif game_type == "connect4":
+        state = {"board": [""] * 42, "last_move": {"col": None, "idx": None, "by": "a", "note": note} if note else None, "history": [], "win_line": None}
         move_count = 0
         turn = "a"
     else:
@@ -221,7 +259,7 @@ def view_game(token):
     if not game:
         return render_template("gone.html"), 410
     payload = game_payload_for(game, role)
-    tpl_name = "chess.html" if game.game_type == "chess" else "game.html"
+    tpl_name = "chess.html" if game.game_type == "chess" else ("connect4.html" if game.game_type == "connect4" else "game.html")
     return render_template(
         tpl_name,
         game=game,
@@ -260,6 +298,36 @@ def make_move(token):
         game.status = next_state["status"]
         game.turn = "b" if role == "a" else "a"
         game.set_state(next_state)
+        game.updated_at = utcnow()
+        db.session.commit()
+        _notify_opponent_move(game, role, note)
+        return jsonify(game_payload_for(game, role))
+
+    if game.game_type == "connect4":
+        try:
+            col = int(data.get("col"))
+        except (TypeError, ValueError):
+            return jsonify(error="Pick a column."), 400
+        if not (0 <= col <= 6):
+            return jsonify(error="Pick a column."), 400
+        st = game.state
+        board = list(st.get("board") or [""] * 42)
+        target = None
+        for r in range(5, -1, -1):
+            if not board[r * 7 + col]:
+                target = r * 7 + col
+                break
+        if target is None:
+            return jsonify(error="That column is full — pick another one."), 400
+        board[target] = role
+        game.move_count += 1
+        status, win_line = _check_c4_outcome(board)
+        game.status = status
+        game.turn = "b" if role == "a" else "a"
+        last_move = {"col": col, "idx": target, "by": role, "note": note}
+        history = list(st.get("history") or [])
+        history.append(last_move)
+        game.set_state({"board": board, "last_move": last_move, "history": history, "win_line": win_line})
         game.updated_at = utcnow()
         db.session.commit()
         _notify_opponent_move(game, role, note)
@@ -324,6 +392,8 @@ def rematch(token):
     )
     if game.game_type == "chess":
         next_game.set_state(chess_rules.initial_state())
+    elif game.game_type == "connect4":
+        next_game.set_state({"board": [""] * 42, "last_move": None, "history": [], "win_line": None})
     else:
         next_game.set_state({"board": [""] * 9, "last_move": None, "history": [], "win_line": None})
     db.session.add(next_game)

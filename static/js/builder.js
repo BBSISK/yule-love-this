@@ -125,14 +125,15 @@
     const gameBox = $('#game-fields');
     const gameOn = isGameTpl(id);
     const isChess = id === 'game-chess';
+    const isC4 = id === 'game-connect4';
     if (gameBox) gameBox.hidden = !gameOn;
     const tttWrap = $('#ttt-mini'), tttLabel = tttWrap && tttWrap.previousElementSibling;
-    if (tttWrap) tttWrap.hidden = isChess;
-    if (tttLabel) tttLabel.hidden = isChess;
+    if (tttWrap) tttWrap.hidden = isChess || isC4;
+    if (tttLabel) tttLabel.hidden = isChess || isC4;
     const mediaSec = $('#step-media'), emojiSec = $('#step-emoji'), createBtn = $('#create');
     if (mediaSec) mediaSec.hidden = gameOn;
     if (emojiSec) emojiSec.hidden = gameOn;
-    if (createBtn) createBtn.textContent = isChess ? 'Start Chess & open board' : (gameOn ? 'Start game & send invite' : 'Create my card');
+    if (createBtn) createBtn.textContent = isChess ? 'Start Chess' : (isC4 ? 'Start Connect Four' : (gameOn ? 'Start game & send invite' : 'Create my card'));
     const msgField = $('#message') && $('#message').closest('.field');
     const soField = $('#signoff') && $('#signoff').closest('.field');
     const hlField = $('#headline') && $('#headline').closest('.field');
@@ -579,10 +580,10 @@
           method: 'POST', credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
           body: JSON.stringify({
-            game_type: state.template === 'game-chess' ? 'chess' : 'tictactoe',
+            game_type: state.template === 'game-chess' ? 'chess' : (state.template === 'game-connect4' ? 'connect4' : 'tictactoe'),
             from: state.from.trim(),
             to: state.to.trim(),
-            first_move: state.template === 'game-chess' ? null : state.gameFirstMove,
+            first_move: state.template === 'game-tictactoe' ? state.gameFirstMove : null,
             note: state.gameNote.trim() || null,
             notify_turn: $('#notify').checked,
           }),
@@ -633,14 +634,15 @@
     status('');
     $('#send-area').hidden = true; $('#sent-area').hidden = false;
     const isChess = g.game_type === 'chess';
-    const h3 = $('#sent-area h3'); if (h3) h3.textContent = isChess ? 'Your Chess game is ready ♟️' : 'Your game is ready 🎮';
-    const sub = $('#sent-area p.muted'); if (sub) sub.textContent = isChess ? 'In Chess, White moves first. Open your board to make Move #1 — you get the WhatsApp link right after.' : 'Send this link to your opponent on WhatsApp so they can make their move.';
+    const isC4 = g.game_type === 'connect4';
+    const h3 = $('#sent-area h3'); if (h3) h3.textContent = isChess ? 'Your Chess game is ready ♟️' : (isC4 ? 'Your Connect Four game is ready 🔴' : 'Your game is ready 🎮');
+    const sub = $('#sent-area p.muted'); if (sub) sub.textContent = (isChess || isC4) ? 'Open your board to drop Move #1 — you get the WhatsApp link right after.' : 'Send this link to your opponent on WhatsApp so they can make their move.';
     $('#wa-btn').href = 'https://wa.me/?text=' + encodeURIComponent(g.share_text);
     $('#share-link').value = g.url;
     const viewBtn = $('#view-btn');
     viewBtn.href = g.my_url;
-    viewBtn.textContent = isChess ? 'Open my board (White · Move #1)' : 'Open my game board';
-    if (isChess) {
+    viewBtn.textContent = isChess ? 'Open my board (White · Move #1)' : (isC4 ? 'Open my board (Yellow · Move #1)' : 'Open my game board');
+    if (isChess || isC4) {
       viewBtn.className = 'btn btn-lg btn-block';
       $('#wa-btn').hidden = true;
       const linkBox = $('#share-link').closest('.linkbox'); if (linkBox) linkBox.hidden = true;
