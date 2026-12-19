@@ -807,6 +807,7 @@
       stage.classList.toggle('ylt-pi', isPi);
       stage.classList.toggle('ylt-is-game', isGame);
       if (isGame) { stopSnow(); floaters.textContent = ''; }
+      else if (tpl().noSnow) { stopSnow(); }
       stage.style.touchAction = isGL ? 'pan-y' : '';
       if (isCracker) {
         patchText();
