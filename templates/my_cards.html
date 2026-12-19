@@ -12,7 +12,7 @@
         <h3>{% if r.occasion_type == 'birthday' %}🎂{% else %}🥂{% endif %} {{ r.person_name }} · {{ r.occasion_type|capitalize }}</h3>
         <p class="muted small" style="margin:.2rem 0 0">
           <span class="badge ok">{{ r.date_label }}</span>
-          <span class="badge">Email reminder 1 day before, every year</span>
+          <span class="badge">Email reminder on the day, every year</span>
         </p>
       </div>
       <div class="actions">
