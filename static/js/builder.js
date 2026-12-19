@@ -89,6 +89,7 @@
   const tileMap = new Map();
   const DEFAULT_EMOJI_BY_TPL = {
     birthday: ['🎂', '🎉', '✨'],
+    anniversary: ['🥂', '❤️', '✨'],
     'good-luck': ['🍀', '✨', '🌟'],
     congratulations: ['🥂', '🎉', '✨'],
     'new-year': ['🥂', '🎉', '✨'],
@@ -128,6 +129,8 @@
     state.template = id;
     const invBox = $('#invite-fields');
     if (invBox) invBox.hidden = !isInviteTpl(id);
+    const annBox = $('#annual-remind-box');
+    if (annBox) annBox.hidden = !(id === 'birthday' || id === 'anniversary');
     const gameBox = $('#game-fields');
     const gameOn = isGameTpl(id);
     const groupOn = isGroupTpl(id);
@@ -611,6 +614,16 @@
     }
   }
 
+  const remNextYear = $('#remind-next-year'), occDateWrap = $('#occasion-date-wrap'), occDateInput = $('#occasion-date');
+  if (remNextYear && occDateWrap) {
+    remNextYear.addEventListener('change', () => {
+      occDateWrap.hidden = !remNextYear.checked;
+      if (remNextYear.checked && occDateInput && !occDateInput.value) {
+        const d = new Date();
+        occDateInput.value = d.toISOString().slice(0, 10);
+      }
+    });
+  }
   $('#card-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (isGroupTpl(state.template)) {
@@ -682,7 +695,7 @@
       const res = await fetch('/api/cards', {
         method: 'POST', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
-        body: JSON.stringify({ template: state.template, headline: state.headline, to: state.to, from: state.from, signoff: state.signoff, message: state.message, letter: state.letter.trim(), event_date: isInviteTpl(state.template) ? (state.eventDate || null) : null, event_time: isInviteTpl(state.template) ? (state.eventTime || null) : null, event_location: isInviteTpl(state.template) ? (state.eventLocation.trim() || null) : null, opens_on: opensOn.value || null, notify_open: $('#notify').checked, remind_sender: !!opensOn.value && $('#remind').checked, whatsapp: $('#wa-num').value.trim() || null, video: state.video && state.video.id ? state.video.id : null, emoji: state.emoji, photos: state.photos.map((p) => p.id) }),
+        body: JSON.stringify({ template: state.template, headline: state.headline, to: state.to, from: state.from, signoff: state.signoff, message: state.message, letter: state.letter.trim(), event_date: isInviteTpl(state.template) ? (state.eventDate || null) : null, event_time: isInviteTpl(state.template) ? (state.eventTime || null) : null, event_location: isInviteTpl(state.template) ? (state.eventLocation.trim() || null) : null, remind_next_year: (state.template === 'birthday' || state.template === 'anniversary') && !!($('#remind-next-year') && $('#remind-next-year').checked), occasion_date: ($('#occasion-date') && $('#occasion-date').value) || null, opens_on: opensOn.value || null, notify_open: $('#notify').checked, remind_sender: !!opensOn.value && $('#remind').checked, whatsapp: $('#wa-num').value.trim() || null, video: state.video && state.video.id ? state.video.id : null, emoji: state.emoji, photos: state.photos.map((p) => p.id) }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'Something went wrong. Please try again.');

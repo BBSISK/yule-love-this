@@ -331,3 +331,25 @@ class PushSubscription(db.Model):
     p256dh = db.Column(db.String(255), nullable=False)
     auth = db.Column(db.String(128), nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+
+class OccasionReminder(db.Model):
+    """Annual day-before reminder for Birthday or Anniversary cards (persists beyond 30-day card expiry)."""
+    __tablename__ = "occasion_reminders"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    occasion_type = db.Column(db.String(20), nullable=False)  # "birthday" | "anniversary"
+    person_name = db.Column(db.String(60), nullable=False)
+    occasion_month = db.Column(db.Integer, nullable=False)    # 1..12
+    occasion_day = db.Column(db.Integer, nullable=False)      # 1..31
+    last_sent_year = db.Column(db.Integer, nullable=True)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+    user = db.relationship("User", backref=db.backref("occasion_reminders", lazy="select"))
+
+    @property
+    def date_label(self):
+        import calendar
+        m = calendar.month_abbr[self.occasion_month] if 1 <= self.occasion_month <= 12 else ""
+        return f"{self.occasion_day} {m}"

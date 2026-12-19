@@ -112,4 +112,36 @@ def send_due_reminders():
         else:
             failed += 1
         db.session.commit()
-    return {"sent": sent, "failed": failed}
+
+    # Annual day-before reminders for saved Birthdays & Anniversaries (persist beyond 30-day card expiry).
+    from models import OccasionReminder
+    tomorrow = (now + timedelta(days=1)).date()
+    occ_due = (
+        OccasionReminder.query.filter(
+            OccasionReminder.occasion_month == tomorrow.month,
+            OccasionReminder.occasion_day == tomorrow.day,
+            (OccasionReminder.last_sent_year.is_(None)) | (OccasionReminder.last_sent_year != tomorrow.year),
+        ).all()
+    )
+    occ_sent = 0
+    for r in occ_due:
+        try:
+            emoji = "🎂" if r.occasion_type == "birthday" else "🥂"
+            label = "Birthday" if r.occasion_type == "birthday" else "Anniversary"
+            create_url = f"{current_app.config['BASE_URL']}/create?cat=celebrations"
+            my_url = f"{current_app.config['BASE_URL']}/my"
+            subj = f"{emoji} Reminder: {r.person_name}'s {label} is tomorrow!"
+            body = (
+                f"Just a quick heads-up — {r.person_name}'s {label} ({r.date_label}) is tomorrow!\n\n"
+                f"Make a 3D pop-up {label.lower()} card in under a minute:\n{create_url}\n\n"
+                f"You can manage or remove this annual reminder anytime in My cards:\n{my_url}"
+            )
+            send_email(r.user.email, subj, body)
+            r.last_sent_year = tomorrow.year
+            occ_sent += 1
+        except Exception:
+            current_app.logger.exception("Occasion reminder failed for id %s", r.id)
+            failed += 1
+        db.session.commit()
+
+    return {"sent": sent, "occasion_sent": occ_sent, "failed": failed}

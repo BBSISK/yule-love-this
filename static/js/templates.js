@@ -592,6 +592,10 @@
     <image href="/static/img/christmas-drinks-bg.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMid slice"/>
     <rect width="920" height="560" fill="rgba(16,12,8,.16)"/>
   </svg>`;
+  const wallAnniversary = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <image href="/static/img/cg-toast.jpg" x="0" y="0" width="920" height="560" preserveAspectRatio="xMidYMid slice"/>
+    <rect width="920" height="560" fill="rgba(12,10,18,.18)"/>
+  </svg>`;
   const wallCraic = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="crbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07262b"/><stop offset="1" stop-color="#0e4a52"/></linearGradient></defs>
     <rect width="920" height="560" fill="url(#crbg)"/>
@@ -860,6 +864,12 @@
       name: 'Christmas Drinks', emoji: '🍷', inviteReveal: 'hearthGlow',
       wall: wallChristmasDrinksInvite,
       palette: { ink: '#fdf6ea', panel: 'rgba(24,18,14,.84)', accent: '#ffd86b', floorA: '#2c1e16', floorB: '#120d0a', wrap: '#5a1e24', ribbon: '#ffd86b', page: '#1a120d', glow: 'rgba(255,216,107,.42)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'anniversary': {
+      name: 'Anniversary', emoji: '🥂', inviteReveal: 'ringBox',
+      wall: wallAnniversary,
+      palette: { ink: '#fdf6ea', panel: 'rgba(18,14,26,.84)', accent: '#ffd86b', floorA: '#221a2e', floorB: '#0f0c18', wrap: '#3d2240', ribbon: '#ffd86b', page: '#141020', glow: 'rgba(255,216,107,.44)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'game-tictactoe': {

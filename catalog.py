@@ -87,6 +87,11 @@ TEMPLATES = {
         "headline": "Happy Birthday!",
         "message": "Make a big wish and blow out the candles! Wishing you a brilliant birthday filled with laughter, cake, and your favourite people.",
     },
+    "anniversary": {
+        "name": "Anniversary",
+        "headline": "Happy Anniversary!",
+        "message": "Here's to another wonderful year together — cheers to love, laughs, and every adventure still ahead!",
+    },
     "good-luck": {
         "name": "Good Luck",
         "headline": "Good Luck!",
@@ -189,7 +194,7 @@ EMOJI = [
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
-GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "group-craic"}
+GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "anniversary", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "christmas-drinks-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "group-craic"}
 INVITE_DESIGNS = {"party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "christmas-drinks-invite"}
 GAME_DESIGNS = {"game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots"}
 GROUP_DESIGNS = {"group-craic"}
@@ -240,6 +245,7 @@ TEMPLATE_CATEGORY = {
     "group-craic": "groups",
     "congratulations": "celebrations",
     "birthday": "celebrations",
+    "anniversary": "celebrations",
 }
 
 

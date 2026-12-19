@@ -382,6 +382,30 @@ def create_card():
         photo.position = i
     if video:
         video.card_id = card.id
+
+    # Optional annual day-before reminder for Birthday / Anniversary cards
+    if template in ("birthday", "anniversary") and data.get("remind_next_year"):
+        raw_occ = str(data.get("occasion_date") or "").strip()
+        occ_dt = None
+        if raw_occ:
+            try:
+                from datetime import date as _date
+                occ_dt = _date.fromisoformat(raw_occ[:10])
+            except ValueError:
+                occ_dt = None
+        if not occ_dt:
+            occ_dt = utcnow().date()
+        from models import OccasionReminder
+        db.session.add(OccasionReminder(
+            user_id=current_user.id,
+            occasion_type=template,
+            person_name=to_name or ("Loved One" if template == "anniversary" else "Friend"),
+            occasion_month=occ_dt.month,
+            occasion_day=occ_dt.day,
+            # Don't fire tomorrow if the user just created today's card for tomorrow unless explicitly dated ahead
+            last_sent_year=occ_dt.year if occ_dt <= utcnow().date() else None,
+        ))
+
     db.session.commit()
     return jsonify(card_payload(card)), 201
 
@@ -484,19 +508,35 @@ def card_payload(card):
 def my_cards():
     from games import game_payload_for, rivalry_leaderboard
     from groups import challenge_summary
-    from models import GroupChallenge
+    from models import GroupChallenge, OccasionReminder
     cards = (Card.query.filter(Card.user_id == current_user.id, Card.expires_at > utcnow())
              .order_by(Card.created_at.desc()).all())
     active_games = (Game.query.filter(Game.user_id == current_user.id, Game.expires_at > utcnow())
                     .order_by(Game.updated_at.desc()).all())
     challenges = (GroupChallenge.query.filter(GroupChallenge.user_id == current_user.id, GroupChallenge.expires_at > utcnow())
                   .order_by(GroupChallenge.created_at.desc()).all())
+    reminders = (OccasionReminder.query.filter(OccasionReminder.user_id == current_user.id)
+                 .order_by(OccasionReminder.occasion_month, OccasionReminder.occasion_day).all())
     return render_template("my_cards.html", cards=cards,
                            payloads={c.id: card_payload(c) for c in cards},
                            games=active_games,
                            game_payloads={g.id: game_payload_for(g, "a") for g in active_games},
                            rivalries=rivalry_leaderboard(current_user.id),
-                           group_challenges=[challenge_summary(ch) for ch in challenges])
+                           group_challenges=[challenge_summary(ch) for ch in challenges],
+                           reminders=reminders)
+
+
+@bp.post("/my/reminders/<int:reminder_id>/delete")
+@login_required
+def delete_reminder(reminder_id):
+    from models import OccasionReminder
+    rem = db.session.get(OccasionReminder, reminder_id)
+    if not rem or rem.user_id != current_user.id:
+        abort(404)
+    db.session.delete(rem)
+    db.session.commit()
+    flash("Annual reminder removed.", "ok")
+    return redirect(url_for("cards.my_cards"))
 
 
 @bp.post("/my/<int:card_id>/delete")

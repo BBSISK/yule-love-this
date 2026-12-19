@@ -170,6 +170,14 @@
       <section class="panel" aria-labelledby="s5">
         <h2 class="step-title" id="s5"><span>5</span> Send it</h2>
         <div id="send-area">
+          <div class="opt" id="annual-remind-box" hidden>
+            <label class="check"><input type="checkbox" id="remind-next-year"> <span>📅 Remind me next year (1 day before)</span></label>
+            <div class="field" id="occasion-date-wrap" hidden style="margin-top:.5rem">
+              <label for="occasion-date">Date of birthday / anniversary</label>
+              <input type="date" id="occasion-date">
+              <p class="hint" style="margin:0">We'll email you the day before every year — even after this card expires.</p>
+            </div>
+          </div>
           <div class="opt">
             <label for="opens-on">🎁 Keep it a surprise until… <span class="muted">(optional)</span></label>
             <input type="date" id="opens-on">

@@ -3,6 +3,27 @@
 {% block content %}
 <div class="narrow" style="width:min(720px,100% - 2rem)">
   <h1 style="font-size:2.4rem">My cards</h1>
+  {% if reminders %}
+  <h2 style="font-size:1.45rem;margin:.2rem 0 .7rem">📅 Annual Reminders</h2>
+  <div class="card-list" style="margin-bottom:1.6rem">
+    {% for r in reminders %}
+    <article class="panel card-item">
+      <div>
+        <h3>{% if r.occasion_type == 'birthday' %}🎂{% else %}🥂{% endif %} {{ r.person_name }} · {{ r.occasion_type|capitalize }}</h3>
+        <p class="muted small" style="margin:.2rem 0 0">
+          <span class="badge ok">{{ r.date_label }}</span>
+          <span class="badge">Email reminder 1 day before, every year</span>
+        </p>
+      </div>
+      <div class="actions">
+        <form method="post" action="{{ url_for('cards.delete_reminder', reminder_id=r.id) }}" data-confirm="Remove this annual reminder?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost" type="submit">Remove</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
   {% if rivalries %}
   <h2 style="font-size:1.45rem;margin:.2rem 0 .7rem">🏆 Head-to-Head Rivalries</h2>
   <div class="panel rivalry-board">
