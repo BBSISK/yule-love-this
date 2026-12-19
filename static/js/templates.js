@@ -484,6 +484,22 @@
     <rect width="920" height="560" fill="url(#slsky)"/>
     <circle cx="460" cy="280" r="220" fill="url(#slglow)"/>
   </svg>`;
+  const wallDraughts = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <defs><linearGradient id="drbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1715"/><stop offset="1" stop-color="#1f1712"/></linearGradient></defs>
+    <rect width="920" height="560" fill="url(#drbg)"/>
+    <g transform="translate(270 90)">
+      ${Array.from({ length: 64 }, (_, i) => {
+        const r = (i / 8) | 0, c = i % 8;
+        const dark = (r + c) % 2 === 1;
+        const sq = `<rect x="${c * 47.5}" y="${r * 47.5}" width="47.5" height="47.5" fill="${dark ? '#2b3e35' : '#e8dcc4'}"/>`;
+        if (!dark) return sq;
+        if (r <= 1) return sq + `<circle cx="${c * 47.5 + 23.75}" cy="${r * 47.5 + 23.75}" r="16" fill="#d93845" stroke="#ff9ca4" stroke-width="2"/>`;
+        if (r >= 6) return sq + `<circle cx="${c * 47.5 + 23.75}" cy="${r * 47.5 + 23.75}" r="16" fill="#f0c14b" stroke="#fff0b3" stroke-width="2"/>`;
+        return sq;
+      }).join('')}
+      <rect width="380" height="380" rx="8" fill="none" stroke="#ffd76b" stroke-opacity=".62" stroke-width="5"/>
+    </g>
+  </svg>`;
   const wallConnect4 = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="c4bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0d1715"/><stop offset="1" stop-color="#1f1712"/></linearGradient></defs>
     <rect width="920" height="560" fill="url(#c4bg)"/>
@@ -724,6 +740,12 @@
       name: 'Connect Four', emoji: '🔴', isGame: true,
       wall: wallConnect4,
       palette: { ink: '#f7f4ec', panel: 'rgba(12,24,38,.88)', accent: '#ffd34d', floorA: '#122238', floorB: '#09111c', wrap: '#17385e', ribbon: '#ffd34d', page: '#0c1826', glow: 'rgba(255,211,77,.28)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'game-draughts': {
+      name: 'Draughts', emoji: '⛃', isGame: true,
+      wall: wallDraughts,
+      palette: { ink: '#f7f4ec', panel: 'rgba(14,24,20,.88)', accent: '#ffd76b', floorA: '#182b24', floorB: '#0b1411', wrap: '#203a30', ribbon: '#ffd76b', page: '#0d1714', glow: 'rgba(255,215,107,.28)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
   };

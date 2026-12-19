@@ -442,6 +442,17 @@ input[type=time], select {
 @keyframes c4-drop { from { transform: translateY(-220%); } to { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .c4-disc.is-drop { animation: none; } }
 
+/* Draughts / Checkers pieces */
+.dr-light { background: #e8dcc4; }
+.dr-dark { background: #2b3e35; }
+.dr-piece {
+  width: 78%; height: 78%; border-radius: 50%; display: grid; place-items: center;
+  font-size: clamp(.9rem, 4.5vw, 1.3rem); line-height: 1; font-weight: 800; pointer-events: none;
+  box-shadow: 0 3px 6px rgba(0,0,0,.45), inset 0 -3px 5px rgba(0,0,0,.28), inset 0 2px 3px rgba(255,255,255,.35);
+}
+.dr-gold { background: radial-gradient(circle at 35% 30%, #fff0a8, #f0c14b 50%, #9f7014); border: 2px solid #ffe799; color: #3a2400; }
+.dr-red { background: radial-gradient(circle at 35% 30%, #ff9ea6, #d93845 52%, #7a131e); border: 2px solid #ff9ca4; color: #fff5f5; }
+
 /* Recording a video or voice note */
 .media-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .recorder { display: flex; flex-direction: column; gap: .7rem; align-items: center; margin: .6rem 0; padding: .8rem; border-radius: 14px; background: rgba(255,255,255,.06); }

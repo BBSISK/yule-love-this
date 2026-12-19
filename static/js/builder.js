@@ -126,19 +126,21 @@
     const gameOn = isGameTpl(id);
     const isChess = id === 'game-chess';
     const isC4 = id === 'game-connect4';
+    const isDr = id === 'game-draughts';
     if (gameBox) gameBox.hidden = !gameOn;
     const tttWrap = $('#ttt-mini'), tttLabel = tttWrap && tttWrap.previousElementSibling;
-    if (tttWrap) tttWrap.hidden = isChess || isC4;
-    if (tttLabel) tttLabel.hidden = isChess || isC4;
+    if (tttWrap) tttWrap.hidden = isChess || isC4 || isDr;
+    if (tttLabel) tttLabel.hidden = isChess || isC4 || isDr;
     const qsWrap = $('#quick-start-wrap'), qsHint = $('#quick-start-hint');
-    if (qsWrap) qsWrap.hidden = !(isChess || isC4);
+    if (qsWrap) qsWrap.hidden = !(isChess || isC4 || isDr);
     if (qsHint) qsHint.textContent = isChess
       ? 'Quick start opens at the classic Italian Game (1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5) — ready for castling and tactics.'
-      : (isC4 ? 'Quick start drops 6 balanced discs (3 Yellow, 3 Red) in the center so the action starts right away.' : '');
+      : (isC4 ? 'Quick start drops 6 balanced discs (3 Yellow, 3 Red) in the center so the action starts right away.'
+        : (isDr ? 'Quick start skips the first 2 moves per side so pieces meet in the middle right away.' : ''));
     const mediaSec = $('#step-media'), emojiSec = $('#step-emoji'), createBtn = $('#create');
     if (mediaSec) mediaSec.hidden = gameOn;
     if (emojiSec) emojiSec.hidden = gameOn;
-    if (createBtn) createBtn.textContent = isChess ? 'Start Chess' : (isC4 ? 'Start Connect Four' : (gameOn ? 'Start game & send invite' : 'Create my card'));
+    if (createBtn) createBtn.textContent = isChess ? 'Start Chess' : (isC4 ? 'Start Connect Four' : (isDr ? 'Start Draughts' : (gameOn ? 'Start game & send invite' : 'Create my card')));
     const msgField = $('#message') && $('#message').closest('.field');
     const soField = $('#signoff') && $('#signoff').closest('.field');
     const hlField = $('#headline') && $('#headline').closest('.field');
@@ -592,11 +594,11 @@
           method: 'POST', credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
           body: JSON.stringify({
-            game_type: state.template === 'game-chess' ? 'chess' : (state.template === 'game-connect4' ? 'connect4' : 'tictactoe'),
+            game_type: state.template === 'game-chess' ? 'chess' : (state.template === 'game-connect4' ? 'connect4' : (state.template === 'game-draughts' ? 'draughts' : 'tictactoe')),
             from: state.from.trim(),
             to: state.to.trim(),
             first_move: state.template === 'game-tictactoe' ? state.gameFirstMove : null,
-            quick_start: (state.template === 'game-chess' || state.template === 'game-connect4') && state.gameQuickStart,
+            quick_start: (state.template === 'game-chess' || state.template === 'game-connect4' || state.template === 'game-draughts') && state.gameQuickStart,
             note: state.gameNote.trim() || null,
             notify_turn: $('#notify').checked,
           }),
@@ -648,14 +650,15 @@
     $('#send-area').hidden = true; $('#sent-area').hidden = false;
     const isChess = g.game_type === 'chess';
     const isC4 = g.game_type === 'connect4';
-    const h3 = $('#sent-area h3'); if (h3) h3.textContent = isChess ? 'Your Chess game is ready ♟️' : (isC4 ? 'Your Connect Four game is ready 🔴' : 'Your game is ready 🎮');
-    const sub = $('#sent-area p.muted'); if (sub) sub.textContent = (isChess || isC4) ? 'Open your board to drop Move #1 — you get the WhatsApp link right after.' : 'Send this link to your opponent on WhatsApp so they can make their move.';
+    const isDr = g.game_type === 'draughts';
+    const h3 = $('#sent-area h3'); if (h3) h3.textContent = isChess ? 'Your Chess game is ready ♟️' : (isC4 ? 'Your Connect Four game is ready 🔴' : (isDr ? 'Your Draughts game is ready ⛃' : 'Your game is ready 🎮'));
+    const sub = $('#sent-area p.muted'); if (sub) sub.textContent = (isChess || isC4 || isDr) ? 'Open your board to make Move #1 — you get the WhatsApp link right after.' : 'Send this link to your opponent on WhatsApp so they can make their move.';
     $('#wa-btn').href = 'https://wa.me/?text=' + encodeURIComponent(g.share_text);
     $('#share-link').value = g.url;
     const viewBtn = $('#view-btn');
     viewBtn.href = g.my_url;
-    viewBtn.textContent = isChess ? 'Open my board (White · Move #1)' : (isC4 ? 'Open my board (Yellow · Move #1)' : 'Open my game board');
-    if (isChess || isC4) {
+    viewBtn.textContent = isChess ? 'Open my board (White · Move #1)' : (isC4 ? 'Open my board (Yellow · Move #1)' : (isDr ? 'Open my board (Gold · Move #1)' : 'Open my game board'));
+    if (isChess || isC4 || isDr) {
       viewBtn.className = 'btn btn-lg btn-block';
       $('#wa-btn').hidden = true;
       const linkBox = $('#share-link').closest('.linkbox'); if (linkBox) linkBox.hidden = true;

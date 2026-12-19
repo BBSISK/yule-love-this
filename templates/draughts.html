@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Draughts · {{ payload.myName }} vs {{ payload.oppName }}{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="⛃ Draughts: {{ payload.myName }} vs {{ payload.oppName }}">
+<meta property="og:description" content="{% if payload.isMyTurn %}Your turn ({{ payload.myMark }} · Move #{{ payload.moveCount + 1 }})! Tap to play.{% elif payload.status == 'active' %}Waiting for {{ payload.oppName }}'s move.{% else %}Game finished! Tap to see the final board or play a rematch.{% endif %}">
+<meta property="og:url" content="{{ og_url }}">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="recipient game-wrap is-gaming">
+  <div class="narrow game-shell chess-shell">
+    <div class="game-top">
+      <p class="game-kicker">⛃ 1:1 WHATSAPP DRAUGHTS</p>
+      <div class="game-status" id="dr-status" role="status" aria-live="polite"></div>
+    </div>
+
+    <div class="game-series" id="dr-series" aria-label="Series score"></div>
+    <div class="game-last" id="dr-last" hidden></div>
+
+    <div class="game-controls" id="dr-controls" hidden>
+      <div class="chess-action-row">
+        <button type="button" class="btn btn-lg" id="dr-send" disabled style="flex:1">Tap a piece to move</button>
+        <button type="button" class="btn btn-ghost" id="dr-undo" hidden>Undo</button>
+      </div>
+      <input type="text" id="dr-note" maxlength="140" placeholder="Optional banter note" aria-label="Optional banter note">
+      <p class="react-err" id="dr-err" role="alert"></p>
+    </div>
+
+    <div class="panel game-handoff" id="dr-handoff" hidden>
+      <div class="rsvp-check" aria-hidden="true">✓</div>
+      <h3 class="rsvp-confirm-title" id="dr-handoff-title">Move sent!</h3>
+      <p class="small muted" id="dr-handoff-sub" style="margin:0"></p>
+      <a class="btn btn-wa btn-lg btn-block" id="dr-wa" href="#" target="_blank" rel="noopener">Send move on WhatsApp</a>
+      <div class="linkbox" style="width:100%;margin:.2rem 0 0">
+        <input id="dr-opp-link" type="text" readonly aria-label="Opponent link">
+        <button class="btn btn-ghost" type="button" id="dr-copy">Copy</button>
+      </div>
+    </div>
+
+    <div class="chess-captured" id="dr-cap-row" aria-label="Captured pieces"></div>
+    <div class="panel chess-board-panel">
+      <div class="chess-board" id="dr-board" role="group" aria-label="Draughts board"></div>
+    </div>
+
+    <div class="game-finish" id="dr-finish" hidden>
+      <button type="button" class="btn btn-lg btn-block" id="dr-rematch">🔁 Play rematch</button>
+      <p class="react-err" id="dr-rematch-err" role="alert"></p>
+    </div>
+
+    <p class="tiny-brand">
+      Played on <a href="{{ url_for('pages.home') }}">Yule Love This</a> ·
+      <a href="{{ url_for('cards.create') }}">New game</a> ·
+      deletes in {{ payload.daysLeft }} day{{ '' if payload.daysLeft == 1 else 's' }}
+    </p>
+  </div>
+</div>
+<script type="application/json" id="ylt-dr">{{ payload | tojson }}</script>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/draughts.js') }}"></script>
+{% endblock %}
