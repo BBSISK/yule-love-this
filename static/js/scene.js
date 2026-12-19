@@ -887,6 +887,7 @@
       }
       if (irKind && !opts.preview) {
         patchText();
+        wallArt.innerHTML = tpl().wall();
         mountInviteReveal(irKind);
         return;
       }
