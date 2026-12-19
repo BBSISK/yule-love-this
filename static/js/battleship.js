@@ -158,6 +158,7 @@
     renderEnemy();
     renderOwn();
     syncControls();
+    if (window.YLT && YLT.gameEnd) YLT.gameEnd.render($('#game-end-host'), state);
   }
 
   $('#bs-fire').addEventListener('click', async () => {

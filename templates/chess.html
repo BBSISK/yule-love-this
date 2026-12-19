@@ -17,6 +17,7 @@
     </div>
 
     <div class="game-series" id="chess-series" aria-label="Series score"></div>
+    <div id="game-end-host" hidden></div>
 
     <div class="chess-clocks" id="chess-clocks" hidden>
       <div class="clock-box is-me" id="clock-me-box">
@@ -97,5 +98,6 @@
 {% endblock %}
 {% block footer %}{% endblock %}
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/game-end.js') }}"></script>
 <script src="{{ url_for('static', filename='js/chess.js') }}"></script>
 {% endblock %}

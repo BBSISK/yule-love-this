@@ -3,6 +3,24 @@
 {% block content %}
 <div class="narrow" style="width:min(720px,100% - 2rem)">
   <h1 style="font-size:2.4rem">My cards</h1>
+  {% if rivalries %}
+  <h2 style="font-size:1.45rem;margin:.2rem 0 .7rem">🏆 Head-to-Head Rivalries</h2>
+  <div class="panel rivalry-board">
+    {% for r in rivalries %}
+    <div class="rivalry-board-item">
+      <div class="rivalry-board-head">
+        <strong>vs {{ r.oppName }}</strong>
+        <span class="badge ok">{{ r.wins }}–{{ r.losses }}{% if r.draws %} ({{ r.draws }}d){% endif %} overall</span>
+      </div>
+      <div class="rivalry-board-games">
+        {% for gname, gs in r.games.items() %}
+        <span class="badge">{{ gname }}: {{ gs.w }}–{{ gs.l }}{% if gs.d %} ({{ gs.d }}d){% endif %}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
   {% if games %}
   <h2 style="font-size:1.45rem;margin:.2rem 0 .7rem">🎮 Active 1:1 Games</h2>
   <div class="card-list" style="margin-bottom:1.6rem">

@@ -18,6 +18,7 @@
     </div>
 
     <div class="game-series" id="c4-series" aria-label="Series score"></div>
+    <div id="game-end-host" hidden></div>
     <div class="game-last" id="c4-last" hidden></div>
 
     <div class="game-controls" id="c4-controls" hidden>
@@ -58,5 +59,6 @@
 {% endblock %}
 {% block footer %}{% endblock %}
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/game-end.js') }}"></script>
 <script src="{{ url_for('static', filename='js/connect4.js') }}"></script>
 {% endblock %}

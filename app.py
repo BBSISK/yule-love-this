@@ -155,6 +155,18 @@ def register_cli(app):
             with db.engine.begin() as conn:
                 conn.execute(text("ALTER TABLE videos ADD COLUMN kind VARCHAR(8) NOT NULL DEFAULT 'video'"))
             click.echo("Added videos.kind column.")
+        gcols = {c["name"] for c in inspect(db.engine).get_columns("games")}
+        if "pair_key" not in gcols:
+            with db.engine.begin() as conn:
+                conn.execute(text("ALTER TABLE games ADD COLUMN pair_key VARCHAR(120)"))
+            click.echo("Added games.pair_key column.")
+        # Backfill pair_key for any games created before this column existed
+        missing = Game.query.filter(Game.pair_key.is_(None)).all()
+        if missing:
+            for g in missing:
+                g.pair_key = Game.make_pair_key(g.user_id, g.player_b_name)
+            db.session.commit()
+            click.echo(f"Backfilled pair_key for {len(missing)} games.")
         click.echo("Database ready.")
 
     @app.cli.command("send-reminders")

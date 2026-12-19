@@ -77,6 +77,65 @@ def _series_score(series_id):
     }
 
 
+def _rivalry_stats(game):
+    """Persistent head-to-head record between these two players (this game type + overall)."""
+    pk = game.pair_key or Game.make_pair_key(game.user_id, game.player_b_name)
+    rows = Game.query.filter(
+        Game.pair_key == pk,
+        Game.status.in_(("won_a", "won_b", "draw")),
+    ).all()
+    overall = {"a": 0, "b": 0, "draw": 0, "total": 0}
+    by_game = {}
+    for g in rows:
+        gt = g.game_type
+        rec = by_game.setdefault(gt, {"label": _game_label(gt), "a": 0, "b": 0, "draw": 0, "total": 0})
+        if g.status == "won_a":
+            overall["a"] += 1
+            rec["a"] += 1
+        elif g.status == "won_b":
+            overall["b"] += 1
+            rec["b"] += 1
+        elif g.status == "draw":
+            overall["draw"] += 1
+            rec["draw"] += 1
+        overall["total"] += 1
+        rec["total"] += 1
+    this_game = by_game.get(game.game_type, {"label": _game_label(game.game_type), "a": 0, "b": 0, "draw": 0, "total": 0})
+    return {"overall": overall, "thisGame": this_game, "byGame": list(by_game.values())}
+
+
+def rivalry_leaderboard(user_id):
+    """Overall head-to-head summary per opponent for the My Cards dashboard."""
+    rows = Game.query.filter(
+        Game.user_id == user_id,
+        Game.status.in_(("won_a", "won_b", "draw")),
+    ).order_by(Game.updated_at.desc()).all()
+    by_opp = {}
+    for g in rows:
+        pk = g.pair_key or Game.make_pair_key(g.user_id, g.player_b_name)
+        entry = by_opp.setdefault(pk, {
+            "oppName": g.player_b_name,
+            "wins": 0, "losses": 0, "draws": 0, "total": 0,
+            "games": {},
+        })
+        if g.status == "won_a":
+            entry["wins"] += 1
+        elif g.status == "won_b":
+            entry["losses"] += 1
+        elif g.status == "draw":
+            entry["draws"] += 1
+        entry["total"] += 1
+        lbl = _game_label(g.game_type)
+        g_rec = entry["games"].setdefault(lbl, {"w": 0, "l": 0, "d": 0})
+        if g.status == "won_a":
+            g_rec["w"] += 1
+        elif g.status == "won_b":
+            g_rec["l"] += 1
+        else:
+            g_rec["d"] += 1
+    return sorted(by_opp.values(), key=lambda x: x["total"], reverse=True)
+
+
 def _player_url(token):
     return f"{current_app.config['BASE_URL']}/g/{token}"
 
@@ -247,6 +306,7 @@ def game_payload_for(game, role):
         "lastMove": st.get("last_move"),
         "winLine": st.get("win_line"),
         "series": _series_score(game.series_id),
+        "rivalry": _rivalry_stats(game) if game.status != "active" else None,
         "daysLeft": game.days_left,
         "myUrl": _player_url(game.token_a if role == "a" else game.token_b),
         "oppUrl": _player_url(opp_token) if can_handoff else None,
@@ -387,6 +447,7 @@ def create_game():
     game = Game(
         user_id=current_user.id,
         series_id=Game.new_token(),
+        pair_key=Game.make_pair_key(current_user.id, player_b),
         game_type=game_type,
         token_a=Game.new_token(),
         token_b=Game.new_token(),
@@ -623,6 +684,7 @@ def rematch(token):
     next_game = Game(
         user_id=game.user_id,
         series_id=game.series_id,
+        pair_key=game.pair_key or Game.make_pair_key(game.user_id, game.player_b_name),
         game_type=game.game_type,
         token_a=Game.new_token(),
         token_b=Game.new_token(),

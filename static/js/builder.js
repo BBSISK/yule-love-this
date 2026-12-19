@@ -213,6 +213,14 @@
       });
       catPills.append(btn);
     });
+    const wantedCat = new URLSearchParams(location.search).get('cat');
+    if (wantedCat) {
+      const idx = categories.findIndex((c) => c.id === wantedCat);
+      if (idx >= 0) {
+        const targetBtn = catPills.querySelectorAll('.cat-pill')[idx];
+        if (targetBtn) targetBtn.click();
+      }
+    }
   }
 
   /* ---- 2. words ---- */

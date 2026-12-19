@@ -219,6 +219,7 @@
     renderCaptured();
     renderBoard();
     syncControls();
+    if (window.YLT && YLT.gameEnd) YLT.gameEnd.render($('#game-end-host'), state);
   }
 
   $('#dr-undo').addEventListener('click', () => {

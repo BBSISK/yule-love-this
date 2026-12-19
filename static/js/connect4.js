@@ -169,6 +169,7 @@
     renderLast();
     renderBoard();
     syncControls();
+    if (window.YLT && YLT.gameEnd) YLT.gameEnd.render($('#game-end-host'), state);
   }
 
   $('#c4-send').addEventListener('click', async () => {

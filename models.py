@@ -62,7 +62,11 @@ class Card(db.Model):
 
     @staticmethod
     def new_token():
-        return secrets.token_urlsafe(16)  # 128 bits, unguessable
+        return secrets.token_urlsafe(16)
+
+    @staticmethod
+    def make_pair_key(user_id, player_b_name):
+        return f"{user_id}:{(player_b_name or '').strip().lower()}"[:120]  # 128 bits, unguessable
 
     @staticmethod
     def default_expiry():
@@ -192,6 +196,7 @@ class Game(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
     series_id = db.Column(db.String(32), nullable=False, index=True)
+    pair_key = db.Column(db.String(120), index=True)  # "<user_id>:<lower opp name>" for persistent head-to-head stats
     game_type = db.Column(db.String(32), nullable=False, default="tictactoe")
     token_a = db.Column(db.String(32), unique=True, nullable=False, index=True)
     token_b = db.Column(db.String(32), unique=True, nullable=False, index=True)
@@ -209,6 +214,10 @@ class Game(db.Model):
     @staticmethod
     def new_token():
         return secrets.token_urlsafe(16)
+
+    @staticmethod
+    def make_pair_key(user_id, player_b_name):
+        return f"{user_id}:{(player_b_name or '').strip().lower()}"[:120]
 
     @staticmethod
     def default_expiry():

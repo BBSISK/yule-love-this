@@ -163,6 +163,7 @@
     renderLastMove();
     renderBoard();
     syncControls();
+    if (window.YLT && YLT.gameEnd) YLT.gameEnd.render($('#game-end-host'), state);
   }
 
   $('#send-move').addEventListener('click', async () => {

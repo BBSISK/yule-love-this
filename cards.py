@@ -482,7 +482,7 @@ def card_payload(card):
 @bp.get("/my")
 @login_required
 def my_cards():
-    from games import game_payload_for
+    from games import game_payload_for, rivalry_leaderboard
     cards = (Card.query.filter(Card.user_id == current_user.id, Card.expires_at > utcnow())
              .order_by(Card.created_at.desc()).all())
     active_games = (Game.query.filter(Game.user_id == current_user.id, Game.expires_at > utcnow())
@@ -490,7 +490,8 @@ def my_cards():
     return render_template("my_cards.html", cards=cards,
                            payloads={c.id: card_payload(c) for c in cards},
                            games=active_games,
-                           game_payloads={g.id: game_payload_for(g, "a") for g in active_games})
+                           game_payloads={g.id: game_payload_for(g, "a") for g in active_games},
+                           rivalries=rivalry_leaderboard(current_user.id))
 
 
 @bp.post("/my/<int:card_id>/delete")
