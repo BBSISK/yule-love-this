@@ -142,6 +142,11 @@ TEMPLATES = {
         "headline": "Claim the Grid!",
         "message": "Connect two dots per turn — close a box to score a point and go again!",
     },
+    "group-craic": {
+        "name": "Craic the Map Group",
+        "headline": "Group Challenge!",
+        "message": "Play today's Craic the Map suite game and post your score to our private WhatsApp leaderboard!",
+    },
 }
 
 HEADLINES = [
@@ -159,9 +164,10 @@ EMOJI = [
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
-GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots"}
+GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "group-craic"}
 INVITE_DESIGNS = {"party-invite"}
 GAME_DESIGNS = {"game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots"}
+GROUP_DESIGNS = {"group-craic"}
 RSVP_STATUSES = ("going", "maybe", "declined")
 
 CATEGORIES = [
@@ -169,6 +175,7 @@ CATEGORIES = [
     {"id": "celebrations", "label": "🎉 Celebrations"},
     {"id": "invitations", "label": "💌 Invitations"},
     {"id": "games", "label": "🎮 1:1 Games"},
+    {"id": "groups", "label": "👥 Group Games"},
     {"id": "everyday", "label": "💛 Everyday & Luck"},
     {"id": "christmas", "label": "🎄 Christmas"},
 ]
@@ -200,6 +207,7 @@ TEMPLATE_CATEGORY = {
     "game-battleship": "games",
     "game-hangman": "games",
     "game-dots": "games",
+    "group-craic": "groups",
     "congratulations": "celebrations",
     "birthday": "celebrations",
 }

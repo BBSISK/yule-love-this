@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ payload.title }} · {{ payload.gameName }}{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ payload.gameEmoji }} {{ payload.title }} — {{ payload.gameName }} Challenge">
+<meta property="og:description" content="{{ payload.hostName }} challenged the group! Play {{ payload.gameName }} and post your score to the leaderboard.">
+<meta property="og:url" content="{{ og_url }}">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="recipient game-wrap is-gaming">
+  <div class="narrow game-shell chess-shell">
+    <div class="game-top">
+      <p class="game-kicker">{{ payload.gameEmoji }} WHATSAPP GROUP CHALLENGE</p>
+      <h1 class="game-title">{{ payload.title }}</h1>
+      <p class="small muted" style="margin:.15rem 0 0">
+        {{ payload.gameName }}{% if payload.roundLabel %} · {{ payload.roundLabel }}{% endif %} · hosted by {{ payload.hostName }}
+      </p>
+    </div>
+
+    {% if payload.note %}
+    <div class="game-last">
+      <span class="gl-who">{{ payload.hostName }}:</span> <span class="gl-note">“{{ payload.note }}”</span>
+    </div>
+    {% endif %}
+
+    <div class="panel grp-step">
+      <span class="grp-step-num">1</span>
+      <div class="grp-step-body">
+        <strong>Play {{ payload.gameName }}</strong>
+        <p class="small muted" style="margin:.1rem 0 .5rem">{{ payload.gameHint }}</p>
+        <a class="btn btn-lg btn-block" href="{{ payload.gameUrl }}" target="_blank" rel="noopener">{{ payload.gameEmoji }} Open {{ payload.gameName }}</a>
+      </div>
+    </div>
+
+    <div class="panel grp-step">
+      <span class="grp-step-num">2</span>
+      <div class="grp-step-body">
+        <strong>Log your score</strong>
+        <form id="grp-form" class="grp-form">
+          <div class="row">
+            <div class="field">
+              <label for="grp-name">Your name</label>
+              <input id="grp-name" type="text" maxlength="40" placeholder="e.g. Barry" required>
+            </div>
+            <div class="field">
+              <label for="grp-score">Your score</label>
+              <input id="grp-score" type="number" inputmode="numeric" min="0" max="100000" placeholder="e.g. 920" required>
+            </div>
+          </div>
+          <div class="field">
+            <input id="grp-note" type="text" maxlength="140" placeholder="Quick banter note (optional)" aria-label="Optional banter note">
+          </div>
+          <button type="submit" class="btn btn-lg btn-block" id="grp-submit">Submit score to leaderboard</button>
+          <p class="react-err" id="grp-err" role="alert"></p>
+          <p class="small" id="grp-ok" style="color:#7dffc3;margin:0" hidden></p>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel grp-board-panel">
+      <div class="grp-board-head">
+        <strong>🏆 Group Leaderboard</strong>
+        <span class="small muted" id="grp-count"></span>
+      </div>
+      <ol class="grp-board" id="grp-board"></ol>
+      <p class="small muted center" id="grp-empty" hidden>No scores yet — be the first on the board!</p>
+    </div>
+
+    <div class="panel game-handoff" style="margin-top:.65rem">
+      <a class="btn btn-wa btn-lg btn-block" id="grp-wa" href="#" target="_blank" rel="noopener">Share leaderboard on WhatsApp</a>
+      <div class="linkbox" style="width:100%;margin:.2rem 0 0">
+        <input id="grp-link" type="text" readonly value="{{ payload.url }}" aria-label="Group challenge link">
+        <button class="btn btn-ghost" type="button" id="grp-copy">Copy</button>
+      </div>
+    </div>
+
+    <p class="tiny-brand">
+      Hosted on <a href="{{ url_for('pages.home') }}">Yule Love This</a> ·
+      <a href="{{ url_for('cards.create') }}?cat=groups">Start your own group challenge</a> ·
+      deletes in {{ payload.daysLeft }} day{{ '' if payload.daysLeft == 1 else 's' }}
+    </p>
+  </div>
+</div>
+<script type="application/json" id="ylt-grp">{{ payload | tojson }}</script>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/group_challenge.js') }}"></script>
+{% endblock %}

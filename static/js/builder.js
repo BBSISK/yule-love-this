@@ -16,6 +16,7 @@
   };
   const isInviteTpl = (id) => (data.inviteDesigns || []).includes(id);
   const isGameTpl = (id) => (data.gameDesigns || []).includes(id);
+  const isGroupTpl = (id) => id === 'group-craic';
   const touched = { headline: false, message: false, emoji: false };
   let suggestIdx = -1;
   const catOf = (id) => (data.templateCategory && data.templateCategory[id]) || 'christmas';
@@ -124,6 +125,10 @@
     if (invBox) invBox.hidden = !isInviteTpl(id);
     const gameBox = $('#game-fields');
     const gameOn = isGameTpl(id);
+    const groupOn = isGroupTpl(id);
+    const grpBox = $('#group-fields');
+    if (grpBox) grpBox.hidden = !groupOn;
+    const hideCardBits = gameOn || groupOn;
     const isChess = id === 'game-chess';
     const isC4 = id === 'game-connect4';
     const isDr = id === 'game-draughts';
@@ -146,15 +151,17 @@
         : (isDr ? 'Quick start skips the first 2 moves per side so pieces meet in the middle right away.'
           : (isDt ? 'Quick start pre-draws 8 balanced corner lines so box captures start sooner.' : '')));
     const mediaSec = $('#step-media'), emojiSec = $('#step-emoji'), createBtn = $('#create');
-    if (mediaSec) mediaSec.hidden = gameOn;
-    if (emojiSec) emojiSec.hidden = gameOn;
-    if (createBtn) createBtn.textContent = isChess ? 'Start Chess' : (isC4 ? 'Start Connect Four' : (isDr ? 'Start Draughts' : (isBs ? 'Start Battleships' : (isHm ? 'Start Hangman' : (isDt ? 'Start Dots & Boxes' : (gameOn ? 'Start game & send invite' : 'Create my card'))))));
+    if (mediaSec) mediaSec.hidden = hideCardBits;
+    if (emojiSec) emojiSec.hidden = hideCardBits;
+    if (createBtn) createBtn.textContent = groupOn ? 'Create group challenge' : (isChess ? 'Start Chess' : (isC4 ? 'Start Connect Four' : (isDr ? 'Start Draughts' : (isBs ? 'Start Battleships' : (isHm ? 'Start Hangman' : (isDt ? 'Start Dots & Boxes' : (gameOn ? 'Start game & send invite' : 'Create my card')))))));
     const msgField = $('#message') && $('#message').closest('.field');
     const soField = $('#signoff') && $('#signoff').closest('.field');
     const hlField = $('#headline') && $('#headline').closest('.field');
-    if (msgField) msgField.hidden = gameOn;
-    if (soField) soField.hidden = gameOn;
-    if (hlField) hlField.hidden = gameOn;
+    const toField = $('#to') && $('#to').closest('.field');
+    if (msgField) msgField.hidden = hideCardBits;
+    if (soField) soField.hidden = hideCardBits;
+    if (hlField) hlField.hidden = hideCardBits;
+    if (toField) toField.hidden = groupOn;
     const toLabel = document.querySelector('label[for="to"]');
     if (toLabel) toLabel.textContent = gameOn ? 'Opponent name' : 'To (optional)';
     if (isInviteTpl(id) && state.signoff === 'With love from') {
@@ -601,6 +608,35 @@
 
   $('#card-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isGroupTpl(state.template)) {
+      if (!state.from.trim()) { const m = 'Add your name so the group knows who started it.'; status(m, true); focusField('#from', m); return; }
+      const title = ($('#grp-title') && $('#grp-title').value.trim()) || '';
+      if (!title) { const m = 'Give your group challenge a name (e.g. Sisk Family).'; status(m, true); focusField('#grp-title', m); return; }
+      const btn = $('#create'); btn.disabled = true; status('Creating group challenge…');
+      try {
+        const res = await fetch('/api/group-challenges', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
+          body: JSON.stringify({
+            game_slug: ($('#grp-game') && $('#grp-game').value) || 'craic',
+            title,
+            from: state.from.trim(),
+            round_label: ($('#grp-round') && $('#grp-round').value.trim()) || null,
+            note: ($('#grp-note') && $('#grp-note').value.trim()) || null,
+            base_url: ($('#grp-base-url') && $('#grp-base-url').value.trim()) || null,
+          }),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || 'Could not create group challenge.');
+        showSent(body);
+        status('');
+      } catch (err) {
+        status(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+      return;
+    }
     if (isGameTpl(state.template)) {
       if (!state.from.trim()) { const m = 'Add your name so your opponent knows who challenged them.'; status(m, true); focusField('#from', m); return; }
       if (!state.to.trim()) { const m = "Add your opponent's name."; status(m, true); focusField('#to', m); return; }

@@ -483,15 +483,20 @@ def card_payload(card):
 @login_required
 def my_cards():
     from games import game_payload_for, rivalry_leaderboard
+    from groups import challenge_summary
+    from models import GroupChallenge
     cards = (Card.query.filter(Card.user_id == current_user.id, Card.expires_at > utcnow())
              .order_by(Card.created_at.desc()).all())
     active_games = (Game.query.filter(Game.user_id == current_user.id, Game.expires_at > utcnow())
                     .order_by(Game.updated_at.desc()).all())
+    challenges = (GroupChallenge.query.filter(GroupChallenge.user_id == current_user.id, GroupChallenge.expires_at > utcnow())
+                  .order_by(GroupChallenge.created_at.desc()).all())
     return render_template("my_cards.html", cards=cards,
                            payloads={c.id: card_payload(c) for c in cards},
                            games=active_games,
                            game_payloads={g.id: game_payload_for(g, "a") for g in active_games},
-                           rivalries=rivalry_leaderboard(current_user.id))
+                           rivalries=rivalry_leaderboard(current_user.id),
+                           group_challenges=[challenge_summary(ch) for ch in challenges])
 
 
 @bp.post("/my/<int:card_id>/delete")

@@ -34,6 +34,39 @@
           <div class="field"><label for="event-location">Venue / address <span class="muted">(optional)</span></label><input id="event-location" type="text" maxlength="160" placeholder="e.g. The Murphy Arms, Dublin"></div>
           <p class="hint">Share one link in your WhatsApp group — guests can RSVP Going, Maybe, or Can't make it, pick guest count, and save the date to their calendar. Track every response in <strong>My cards</strong>.</p>
         </div>
+        <div class="group-fields" id="group-fields" hidden>
+          <div class="field">
+            <label for="grp-game">Craic the Map game</label>
+            <select id="grp-game">
+              <option value="craic">🗺️ Craic the Map (daily Irish map)</option>
+              <option value="gander">🏛️ Have a Gander (landmarks)</option>
+              <option value="focal">🍀 Cúpla Focal (Irish word)</option>
+              <option value="meas">🔢 Meas (Irish numbers)</option>
+              <option value="spot">⚽ Spot the Ball</option>
+              <option value="penned">🐑 Penned In (logic puzzle)</option>
+              <option value="ceathrar">🧩 Ceathrar (groups of four)</option>
+            </select>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="grp-title">Group name</label>
+              <input id="grp-title" type="text" maxlength="60" placeholder="e.g. Sisk Family">
+            </div>
+            <div class="field">
+              <label for="grp-round">Round <span class="muted">(optional)</span></label>
+              <input id="grp-round" type="text" maxlength="40" placeholder="e.g. 19 Dec">
+            </div>
+          </div>
+          <div class="field">
+            <label for="grp-note">Banter note <span class="muted">(optional)</span></label>
+            <input id="grp-note" type="text" maxlength="140" placeholder="e.g. Beat my score today!">
+          </div>
+          <div class="field">
+            <label for="grp-base-url">Craic the Map site URL <span class="muted">(optional)</span></label>
+            <input id="grp-base-url" type="url" maxlength="200" placeholder="https://craic-the-map.onrender.com">
+          </div>
+          <p class="hint" style="margin:0">You'll get one shareable WhatsApp group link. Everyone opens the game, plays today's round, and posts their score to your private group podium.</p>
+        </div>
         <div class="game-fields" id="game-fields" hidden>
           <p class="small" style="margin:0 0 .5rem;font-weight:700">Tap a square to make Move #1 (optional) as <span style="color:var(--gold)">X</span></p>
           <div class="ttt-mini" id="ttt-mini" role="group" aria-label="Optional opening move"></div>

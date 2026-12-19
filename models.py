@@ -268,3 +268,53 @@ class RivalryStat(db.Model):
     wins_b = db.Column(db.Integer, nullable=False, default=0)
     draws = db.Column(db.Integer, nullable=False, default=0)
     updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+
+
+class GroupChallenge(db.Model):
+    """A private 1-to-many WhatsApp group challenge wrapping an external daily game (e.g. Craic the Map)."""
+    __tablename__ = "group_challenges"
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    token = db.Column(db.String(32), unique=True, nullable=False, index=True)
+    title = db.Column(db.String(60), nullable=False)
+    game_slug = db.Column(db.String(24), nullable=False, default="craic")
+    game_url = db.Column(db.String(240), nullable=False)
+    host_name = db.Column(db.String(40), nullable=False)
+    round_label = db.Column(db.String(40), nullable=True)
+    note = db.Column(db.String(140), nullable=True)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=False, index=True)
+
+    scores = db.relationship("GroupScore", backref="challenge", lazy="select", cascade="all, delete-orphan")
+
+    @staticmethod
+    def new_token():
+        return secrets.token_urlsafe(12)
+
+    @staticmethod
+    def default_expiry():
+        return utcnow() + timedelta(days=current_app.config["CARD_RETENTION_DAYS"])
+
+    @property
+    def is_expired(self):
+        return self.expires_at <= utcnow()
+
+    @property
+    def days_left(self):
+        return max(0, (self.expires_at - utcnow()).days)
+
+
+class GroupScore(db.Model):
+    __tablename__ = "group_scores"
+    __table_args__ = (
+        db.UniqueConstraint("challenge_id", "name_key", name="uq_group_score_player"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    challenge_id = db.Column(db.Integer, db.ForeignKey("group_challenges.id"), nullable=False, index=True)
+    player_name = db.Column(db.String(40), nullable=False)
+    name_key = db.Column(db.String(40), nullable=False)
+    score = db.Column(db.Integer, nullable=False)
+    note = db.Column(db.String(140), nullable=True)
+    submitted_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow, nullable=False)

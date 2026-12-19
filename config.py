@@ -71,6 +71,7 @@ class Config:
     MAX_NAME_CHARS = 40
     MAX_HEADLINE_CHARS = 40
     MAX_EMOJI = 6
+    CRAIC_THE_MAP_URL = (os.environ.get("CRAIC_THE_MAP_URL") or "https://craic-the-map.onrender.com").rstrip("/")
 
     # OAuth
     GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID")

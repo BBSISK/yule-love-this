@@ -21,6 +21,30 @@
     {% endfor %}
   </div>
   {% endif %}
+  {% if group_challenges %}
+  <h2 style="font-size:1.45rem;margin:.2rem 0 .7rem">👥 Group Challenges</h2>
+  <div class="card-list" style="margin-bottom:1.6rem">
+    {% for gc in group_challenges %}
+    <article class="panel card-item">
+      <div>
+        <h3>{{ gc.gameEmoji }} {{ gc.title }} · {{ gc.gameName }}{% if gc.roundLabel %} ({{ gc.roundLabel }}){% endif %}</h3>
+        <p class="muted small" style="margin:.2rem 0 0">
+          <span class="badge">{{ gc.playerCount }} player{{ '' if gc.playerCount == 1 else 's' }}</span>
+          {% if gc.leader %}<span class="badge ok">🥇 {{ gc.leader.name }} ({{ gc.leader.score }})</span>{% endif %}
+          <span class="badge">{{ gc.daysLeft }} day{{ '' if gc.daysLeft == 1 else 's' }} left</span>
+        </p>
+      </div>
+      <div class="actions">
+        <a class="btn" target="_blank" rel="noopener" href="{{ gc.url }}">Open leaderboard</a>
+        <a class="btn btn-wa" target="_blank" rel="noopener" data-wa="{{ gc.shareText }}" href="#">Send on WhatsApp</a>
+        <form method="post" action="{{ url_for('groups.delete_challenge', challenge_id=gc.id) }}" data-confirm="Delete this group challenge and its leaderboard?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost" type="submit">Delete</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% endif %}
   {% if games %}
   <h2 style="font-size:1.45rem;margin:.2rem 0 .7rem">🎮 Active 1:1 Games</h2>
   <div class="card-list" style="margin-bottom:1.6rem">
