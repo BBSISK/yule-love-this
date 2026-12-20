@@ -74,7 +74,7 @@
         if (allowNote) {
           const secs = Math.round(clk.allowanceSecs || 0);
           if (secs > 0) {
-            allowNote.textContent = `🎁 Free thinking allowance: ${fmtClock(secs)} (your opponent's last move time). Play inside it and 0:00 is deducted!`;
+            allowNote.textContent = `🎁 Free thinking allowance: ${fmtClock(secs)} (your opponent's last charged time). Play inside it and 0:00 is deducted!`;
             allowNote.hidden = false;
           } else {
             allowNote.hidden = true;

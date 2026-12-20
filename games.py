@@ -219,6 +219,7 @@ def _sync_clock(game, commit=True):
         "allowanceSecs": allowance,
         "allowanceRem": allowance_rem,
         "turnElapsed": elapsed,
+        "turnCharged": charged,
     }
 
 
@@ -643,7 +644,7 @@ def make_move(token):
                 "rem_b": clk_info["remB"],
                 "turn_started_at": None,
                 "timeout": False,
-                "last_opp_secs": float(clk_info.get("turnElapsed", 0.0)),
+                "last_opp_secs": float(clk_info.get("turnCharged", 0.0)),
             }
         game.move_count += 1
         game.status = next_state["status"]
