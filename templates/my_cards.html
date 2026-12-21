@@ -111,8 +111,8 @@
           {% elif g.turn == 'a' %}<span class="badge ok">🟢 Your turn</span>
           {% else %}
             {% set idle_h = (gp.idleHours or 0)|float %}
-            {% set left_h = (48 - idle_h) if idle_h < 48 else 0 %}
-            <span class="badge">⏳ Waiting for {{ g.player_b_name }}{% if idle_h >= 48 %} · {{ (idle_h // 24)|int }}d idle{% elif left_h >= 1 %} · Nudge in {{ left_h|round(0, 'ceil')|int }}h{% endif %}</span>
+            {% set left_h = (48 - idle_h)|round(0, 'ceil')|int if idle_h < 48 else 0 %}
+            <span class="badge">⏳ Waiting for {{ g.player_b_name }}{% if idle_h >= 48 %} · {{ (idle_h // 24)|int }}d idle{% elif idle_h >= 1 and left_h >= 1 %} · Nudge unlocks in {{ left_h }}h{% endif %}</span>
           {% endif %}
         </p>
       </div>
@@ -121,9 +121,9 @@
         {% if gp.nudgeText %}
           {% if (gp.idleHours or 0) >= 48 %}
           <a class="btn btn-wa" target="_blank" rel="noopener" data-wa="{{ gp.nudgeText }}" data-nudge-key="ylt_nudge_{{ g.id }}_{{ g.move_count }}" data-nudge-name="{{ g.player_b_name }}" href="#">👋 Nudge {{ g.player_b_name }}</a>
-          {% else %}
+          {% elif (gp.idleHours or 0) >= 1 %}
           {% set left_h = (48 - (gp.idleHours or 0))|round(0, 'ceil')|int %}
-          <a class="btn btn-ghost" target="_blank" rel="noopener" data-wa="{{ gp.nudgeText }}" data-nudge-key="ylt_nudge_{{ g.id }}_{{ g.move_count }}" data-nudge-name="{{ g.player_b_name }}" data-nudge-early="1" data-nudge-left="{{ left_h }}h" href="#">Nudge early ({{ left_h }}h)</a>
+          <a class="btn btn-ghost" target="_blank" rel="noopener" data-wa="{{ gp.nudgeText }}" data-nudge-key="ylt_nudge_{{ g.id }}_{{ g.move_count }}" data-nudge-name="{{ g.player_b_name }}" data-nudge-early="1" data-nudge-left="{{ left_h }}h" href="#">👋 Nudge early</a>
           {% endif %}
         {% elif gp.shareText %}
         <a class="btn btn-wa" target="_blank" rel="noopener" data-wa="{{ gp.shareText }}" href="#">Send on WhatsApp</a>

@@ -328,12 +328,16 @@ def send_due_game_nudges():
             )
         try:
             send_email(creator.email, subj, body)
+            # Preserve updated_at so setting nudged_at_move doesn't trigger onupdate=utcnow
+            # and falsely reset the 48h idle timer back to "Nudge in 48h".
+            saved_updated_at = game.updated_at
             game.nudged_at_move = game.move_count
+            game.updated_at = saved_updated_at
+            db.session.commit()
             sent += 1
         except Exception:
+            db.session.rollback()
             current_app.logger.exception("game nudge email failed for game %s", game.id)
-    if sent:
-        db.session.commit()
     return {"nudged": sent}
 
 
