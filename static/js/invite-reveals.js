@@ -151,6 +151,8 @@
       ringBox: '/static/img/engagement-party-bg.jpg',
       hearthGlow: cfg && cfg.template === 'anniversary' ? '/static/img/anniversary-bg.jpg' : '/static/img/christmas-drinks-bg.jpg',
       guiltyPeek: '/static/img/sorry-bg.jpg',
+      treeShake: '/static/img/cat-tree-xmas-bg.jpg',
+      festiveGlint: '/static/img/reindeer-dog-xmas-bg.jpg',
     };
     if (bgMap[kind]) {
       overlay.style.backgroundImage = 'linear-gradient(rgba(10,10,18,.42), rgba(10,10,18,.52)), url("' + bgMap[kind] + '")';
@@ -282,6 +284,49 @@
       peek.addEventListener('click', go);
       subBtn.addEventListener('click', go);
       center.append(peek, cap, subBtn);
+      overlay.append(dim, center);
+    } else if (kind === 'treeShake') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '🎄');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Shake the tree');
+      const cap = el('p', 'ir-prompt', 'Wait… who’s inside the tree?');
+      const subBtn = el('button', 'btn ir-cta', 'Shake the tree 😼');
+      subBtn.type = 'button';
+      const go = () => {
+        if (opened) return;
+        if (!reduce) {
+          SFX.pop();
+          SFX.chime([392.0, 523.25, 659.25, 783.99]);
+          burst(overlay, ['#ff4d5a', '#ffd86b', '#42d48e', '#ffffff'], 80, 0.50);
+        }
+        finish(760);
+      };
+      btnIcon.addEventListener('click', go);
+      subBtn.addEventListener('click', go);
+      center.append(btnIcon, cap, subBtn);
+      overlay.append(dim, center);
+    } else if (kind === 'festiveGlint') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '😎');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Turn up the festive');
+      const cap = el('p', 'ir-prompt', 'Maximum festive energy loading…');
+      const subBtn = el('button', 'btn ir-cta', 'Hit it ✨');
+      subBtn.type = 'button';
+      const go = () => {
+        if (opened) return;
+        if (!reduce) {
+          SFX.chime([329.63, 440.0, 554.37, 659.25, 880.0]);
+          burst(overlay, ['#ffd86b', '#ff6b6b', '#fff6cc', '#ffffff'], 76, 0.48);
+        }
+        finish(760);
+      };
+      btnIcon.addEventListener('click', go);
+      subBtn.addEventListener('click', go);
+      center.append(btnIcon, cap, subBtn);
       overlay.append(dim, center);
     } else {
       /* ringBox: midnight velvet jewellery box with diamond flash */

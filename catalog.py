@@ -97,6 +97,16 @@ TEMPLATES = {
         "headline": "Oops... my bad!",
         "message": "I'd blame the dog, except it was definitely me. Really sorry about that — forgive me? (Coffee or treats included!)",
     },
+    "cat-tree-xmas": {
+        "name": "Cat vs. Tree",
+        "headline": "I touched nothing.",
+        "message": "Merry Christmas! Hope yours is slightly less chaotic than this tree. Have a class one!",
+    },
+    "reindeer-dog-xmas": {
+        "name": "Festive Frenchie",
+        "headline": "Merry Xmas… or whatever.",
+        "message": "Have a savage Christmas, eat way too much, and reply to the group chat once in a while.",
+    },
     "good-luck": {
         "name": "Good Luck",
         "headline": "Good Luck!",
@@ -227,6 +237,8 @@ TEMPLATE_CATEGORY = {
     "fireside": "christmas",
     "northern-lights": "christmas",
     "gingerbread": "christmas",
+    "cat-tree-xmas": "christmas",
+    "reindeer-dog-xmas": "christmas",
     "you-got-this": "everyday",
     "home-stretch": "everyday",
     "thank-you": "everyday",

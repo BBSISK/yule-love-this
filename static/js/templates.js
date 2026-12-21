@@ -579,6 +579,8 @@
   const wallChristmasDrinksInvite = () => `<img src="/static/img/christmas-drinks-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block">`;
   const wallAnniversary = () => `<img src="/static/img/anniversary-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block">`;
   const wallSorry = () => `<img src="/static/img/sorry-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block">`;
+  const wallCatTreeXmas = () => `<img src="/static/img/cat-tree-xmas-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block">`;
+  const wallReindeerDogXmas = () => `<img src="/static/img/reindeer-dog-xmas-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block">`;
   const wallCraic = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="crbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07262b"/><stop offset="1" stop-color="#0e4a52"/></linearGradient></defs>
     <rect width="920" height="560" fill="url(#crbg)"/>
@@ -859,6 +861,18 @@
       name: 'Sorry! My bad...', emoji: '🐶', inviteReveal: 'guiltyPeek', noSnow: true, fullPhoto: true,
       wall: wallSorry,
       palette: { ink: '#fdf6ea', panel: 'rgba(24,18,15,.80)', accent: '#ffd86b', floorA: '#281d18', floorB: '#110c09', wrap: '#3d2c25', ribbon: '#ffd86b', page: '#16100d', glow: 'rgba(255,216,107,.40)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'cat-tree-xmas': {
+      name: 'Cat vs. Tree', emoji: '😼', inviteReveal: 'treeShake', noSnow: false, fullPhoto: true,
+      wall: wallCatTreeXmas,
+      palette: { ink: '#fdf6ea', panel: 'rgba(14,22,18,.80)', accent: '#ffd86b', floorA: '#13241c', floorB: '#09110d', wrap: '#1b3b2c', ribbon: '#ffd86b', page: '#0d1712', glow: 'rgba(255,216,107,.44)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'reindeer-dog-xmas': {
+      name: 'Festive Frenchie', emoji: '😎', inviteReveal: 'festiveGlint', noSnow: false, fullPhoto: true,
+      wall: wallReindeerDogXmas,
+      palette: { ink: '#fdf6ea', panel: 'rgba(24,12,16,.80)', accent: '#ffd86b', floorA: '#2e131b', floorB: '#13080b', wrap: '#4e1d2a', ribbon: '#ffd86b', page: '#160a0e', glow: 'rgba(255,216,107,.44)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'game-tictactoe': {
