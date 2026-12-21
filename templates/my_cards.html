@@ -87,7 +87,7 @@
       <div class="actions">
         <a class="btn" target="_blank" rel="noopener" href="{{ gp.myUrl }}">Open board</a>
         {% if gp.nudgeText %}
-        <a class="btn btn-wa" target="_blank" rel="noopener" data-wa="{{ gp.nudgeText }}" href="#">👋 Nudge {{ g.player_b_name }}</a>
+        <a class="btn btn-wa" target="_blank" rel="noopener" data-wa="{{ gp.nudgeText }}" data-nudge-key="ylt_nudge_{{ g.id }}_{{ g.move_count }}" data-nudge-name="{{ g.player_b_name }}" href="#">👋 Nudge {{ g.player_b_name }}</a>
         {% elif gp.shareText %}
         <a class="btn btn-wa" target="_blank" rel="noopener" data-wa="{{ gp.shareText }}" href="#">Send on WhatsApp</a>
         {% endif %}

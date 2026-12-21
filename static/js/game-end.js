@@ -577,6 +577,15 @@
     var idle = state.idleHours || 0;
     var threshold = (state.moveCount || 0) <= 1 ? 12 : 24;
     if (state.status === 'active' && state.nudgeText && idle >= threshold) {
+      var nKey = 'ylt_nudge_' + (state.id || '') + '_' + (state.moveCount || 0);
+      var fmtNudgeAgo = function (ts) {
+        var mins = Math.floor((Date.now() - ts) / 60000);
+        if (mins < 2) return 'just now';
+        if (mins < 60) return mins + 'm ago';
+        var hrs = Math.floor(mins / 60);
+        if (hrs < 24) return hrs + 'h ago';
+        return Math.floor(hrs / 24) + 'd ago';
+      };
       if (!nudgeEl) {
         nudgeEl = el('a', 'btn btn-ghost btn-sm ylt-nudge-link', '👋 Send a friendly nudge');
         nudgeEl.target = '_blank';
@@ -584,7 +593,25 @@
         box.appendChild(nudgeEl);
       }
       nudgeEl.href = 'https://wa.me/?text=' + encodeURIComponent(state.nudgeText);
-      nudgeEl.textContent = '👋 Nudge ' + opp + ' (' + (idle >= 24 ? Math.floor(idle / 24) + 'd' : Math.floor(idle) + 'h') + ' quiet)';
+      var prevNudge = 0;
+      try { prevNudge = Number(localStorage.getItem(nKey) || 0); } catch (e) {}
+      nudgeEl.textContent = prevNudge > 0
+        ? '✓ Nudged ' + opp + ' (' + fmtNudgeAgo(prevNudge) + ')'
+        : '👋 Nudge ' + opp + ' (' + (idle >= 24 ? Math.floor(idle / 24) + 'd' : Math.floor(idle) + 'h') + ' quiet)';
+      if (nudgeEl.dataset.yltNudgeKey !== nKey) {
+        nudgeEl.dataset.yltNudgeKey = nKey;
+        nudgeEl.addEventListener('click', function (ev) {
+          var prev = 0;
+          try { prev = Number(localStorage.getItem(nKey) || 0); } catch (e) {}
+          if (prev > 0 && !window.confirm('You already nudged ' + opp + ' (' + fmtNudgeAgo(prev) + ') for this move. Send another nudge on WhatsApp?')) {
+            ev.preventDefault();
+            return;
+          }
+          var now = Date.now();
+          try { localStorage.setItem(nKey, String(now)); } catch (e) {}
+          nudgeEl.textContent = '✓ Nudged ' + opp + ' (just now)';
+        });
+      }
       nudgeEl.hidden = false;
     } else if (nudgeEl) {
       nudgeEl.hidden = true;
