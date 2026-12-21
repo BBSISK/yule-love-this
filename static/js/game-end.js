@@ -409,6 +409,9 @@
   }
 
   function renderPush(host, state) {
+    // Web Push opt-in intentionally hidden — all game comms stay inside WhatsApp.
+    if (host) host.hidden = true;
+    return;
     if (!host || !state) return;
     clear(host);
 
@@ -529,6 +532,47 @@
     });
   }
 
+  function sentKey(state) {
+    if (!state || !state.oppUrl) return '';
+    return 'ylt_wa_sent_' + state.oppUrl + '_' + (state.moveCount || 0) + '_' + (state.status || '');
+  }
+
+  function applyHandoff(box, waBtn, state) {
+    if (!box || !waBtn || !state || !state.shareText) return;
+    var badge = box.querySelector('.rsvp-check');
+    var title = box.querySelector('.rsvp-confirm-title');
+    var sub = box.querySelector('#ch-handoff-sub, #c4-handoff-sub, #dr-handoff-sub, #dt-handoff-sub, #bs-handoff-sub, #handoff-sub');
+    var key = sentKey(state);
+    var alreadyOpened = false;
+    try { alreadyOpened = !!(key && localStorage.getItem(key) === '1'); } catch (e) {}
+    var opp = state.oppName || 'your opponent';
+
+    var paint = function (opened) {
+      box.classList.toggle('is-pending', !opened);
+      if (badge) badge.textContent = opened ? '✓' : '2';
+      if (opened) {
+        if (title) title.textContent = 'WhatsApp opened for ' + opp + '!';
+        if (sub) sub.textContent = 'If you hit Send in WhatsApp, you’re all done. Tap below to resend anytime.';
+      } else {
+        if (title) {
+          title.textContent = state.status !== 'active'
+            ? 'Step 2 of 2 — Send final board to ' + opp
+            : (state.moveCount === 0 ? 'Step 2 of 2 — Send challenge to ' + opp : 'Step 2 of 2 — Now tell ' + opp + '!');
+        }
+        if (sub) sub.textContent = opp + ' hasn’t been notified yet — tap below to send on WhatsApp.';
+      }
+    };
+
+    paint(alreadyOpened);
+    if (waBtn.dataset.yltBoundKey !== key) {
+      waBtn.dataset.yltBoundKey = key;
+      waBtn.addEventListener('click', function () {
+        try { if (key) localStorage.setItem(key, '1'); } catch (e) {}
+        paint(true);
+      });
+    }
+  }
+
   window.YLT = window.YLT || {};
   window.YLT.gameEnd = { render: render };
   window.YLT.gameActions = {
@@ -536,5 +580,8 @@
   };
   window.YLT.gamePush = {
     render: renderPush
+  };
+  window.YLT.gameHandoff = {
+    apply: applyHandoff
   };
 })();

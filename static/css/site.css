@@ -263,6 +263,12 @@ input[type=time], select {
   background: #145a3a; color: #7dffc3; font-size: 1.55rem; font-weight: 800;
   box-shadow: 0 0 0 4px rgba(125, 255, 195, .2);
 }
+.game-handoff.is-pending .rsvp-check {
+  background: #6b4b08; color: #ffd966;
+  box-shadow: 0 0 0 4px rgba(255, 217, 102, .25);
+}
+.game-handoff.is-pending .rsvp-confirm-title { color: #ffd966; }
+.game-handoff.is-pending { border-color: rgba(255, 217, 102, .45); }
 .rsvp-confirm-title { margin: .1rem 0 0; font-size: 1.3rem; color: #7dffc3; }
 .rsvp-confirm-summary { margin: 0; font-weight: 700; font-size: 1.02rem; }
 .rsvp-confirm-note { margin: 0; color: var(--muted); font-style: italic; }

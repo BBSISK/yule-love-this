@@ -329,7 +329,7 @@
       undoBtn.hidden = !pending;
       promoBox.hidden = !(pending && pending.promo);
       sendBtn.textContent = pending
-        ? `Send move: ${sqName(pending.from)} → ${sqName(pending.to)}${pending.promo ? '=' + pending.promo.toUpperCase() : ''}`
+        ? `Lock in move (1/2): ${sqName(pending.from)} → ${sqName(pending.to)}${pending.promo ? '=' + pending.promo.toUpperCase() : ''}`
         : (pickedFrom !== null ? `Pick destination for ${sqName(pickedFrom)}` : 'Tap a piece to move');
     }
 
@@ -347,6 +347,7 @@
       }
       $('#chess-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);
       $('#chess-opp-link').value = state.oppUrl;
+      if (window.YLT && YLT.gameHandoff) YLT.gameHandoff.apply(handoff, $('#chess-wa'), state);
     } else {
       handoff.hidden = true;
     }

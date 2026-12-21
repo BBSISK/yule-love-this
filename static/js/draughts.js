@@ -86,6 +86,9 @@
     } else if (lm.crowned && lm.by !== state.role && state.status === 'active') {
       box.append(el('span', 'gl-who', `${state.oppName} got crowned! Your turn.`));
       box.hidden = false;
+    } else if (state.status === 'active') {
+      box.append(el('span', 'gl-who', lm.by === state.role ? `You played Move #${state.moveCount} · Waiting for ${state.oppName}.` : `${state.oppName} played Move #${state.moveCount} · Your turn.`));
+      box.hidden = false;
     } else {
       box.hidden = true;
     }
@@ -187,7 +190,7 @@
     if (showPlay) {
       sendBtn.disabled = !pending || busy;
       undoBtn.hidden = !pending;
-      sendBtn.textContent = pending ? 'Send move' : (pickedFrom !== null ? 'Pick destination square' : (state.mustJump ? 'Tap the jumping piece' : 'Tap a piece to move'));
+      sendBtn.textContent = pending ? 'Lock in move (1/2)' : (pickedFrom !== null ? 'Pick destination square' : (state.mustJump ? 'Tap the jumping piece' : 'Tap a piece to move'));
     }
 
     if (state.shareText && state.oppUrl) {
@@ -204,6 +207,7 @@
       }
       $('#dr-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);
       $('#dr-opp-link').value = state.oppUrl;
+      if (window.YLT && YLT.gameHandoff) YLT.gameHandoff.apply(handoff, $('#dr-wa'), state);
     } else {
       handoff.hidden = true;
     }

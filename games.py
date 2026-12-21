@@ -277,33 +277,8 @@ def _share_text(game, sender_role):
 
 
 def _notify_opponent_move(game, moved_role, note):
-    label = _game_label(game.game_type)
-    try:
-        from push import send_turn_push
-        send_turn_push(game, moved_role, label, note=note)
-    except Exception:
-        current_app.logger.exception("game push notify failed for game %s", game.id)
-    if not game.notify_turn or moved_role != "b":
-        return
-    try:
-        creator = db.session.get(User, game.user_id)
-        if not creator:
-            return
-        url = _player_url(game.token_a)
-        if game.status == "won_b":
-            subj = f"{game.player_b_name} won your {label} game"
-            body = f"{game.player_b_name} just played the winning move (Move #{game.move_count})."
-        elif game.status == "draw":
-            subj = f"Draw in {label} with {game.player_b_name}"
-            body = f"Move #{game.move_count} ended in a draw!"
-        else:
-            subj = f"Your turn in {label} vs {game.player_b_name}"
-            body = f"{game.player_b_name} just played Move #{game.move_count}."
-        if note:
-            body += f'\nNote: "{note}"'
-        send_email(creator.email, subj, body + f"\n\nPlay your move: {url}")
-    except Exception:
-        current_app.logger.exception("game notify email failed for game %s", game.id)
+    """Game turn comms are intentionally WhatsApp-only (push & turn emails paused)."""
+    return
 
 
 def _live_game_and_role(token):

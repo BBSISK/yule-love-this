@@ -125,7 +125,7 @@
     ctrl.hidden = !showPlay;
     if (showPlay) {
       fireBtn.disabled = targetIdx === null || busy;
-      fireBtn.textContent = targetIdx === null ? 'Tap a radar square to aim' : `🚀 Fire at ${sqName(targetIdx)}!`;
+      fireBtn.textContent = targetIdx === null ? 'Tap a radar square to aim' : `🚀 Lock in shot ${sqName(targetIdx)} (1/2)`;
     }
 
     if (state.shareText && state.oppUrl) {
@@ -143,6 +143,7 @@
       }
       $('#bs-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);
       $('#bs-opp-link').value = state.oppUrl;
+      if (window.YLT && YLT.gameHandoff) YLT.gameHandoff.apply(handoff, $('#bs-wa'), state);
     } else {
       handoff.hidden = true;
     }

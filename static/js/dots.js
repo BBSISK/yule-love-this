@@ -158,7 +158,7 @@
     ctrl.hidden = !showPlay;
     if (showPlay) {
       sendBtn.disabled = selectedEdge === null || busy;
-      sendBtn.textContent = selectedEdge === null ? 'Tap a line between two dots' : 'Send line';
+      sendBtn.textContent = selectedEdge === null ? 'Tap a line between two dots' : 'Lock in line (1/2)';
     }
 
     if (state.shareText && state.oppUrl) {
@@ -175,6 +175,7 @@
       }
       $('#dt-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);
       $('#dt-opp-link').value = state.oppUrl;
+      if (window.YLT && YLT.gameHandoff) YLT.gameHandoff.apply(handoff, $('#dt-wa'), state);
     } else {
       handoff.hidden = true;
     }

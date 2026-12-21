@@ -133,7 +133,7 @@
     ctrl.hidden = !showPlay;
     if (showPlay) {
       sendBtn.disabled = selected === null || busy;
-      sendBtn.textContent = selected === null ? 'Tap a square to play' : `Send ${state.myMark} on square ${selected + 1}`;
+      sendBtn.textContent = selected === null ? 'Tap a square to play' : `Lock in ${state.myMark} on sq ${selected + 1} (1/2)`;
     }
 
     if (state.shareText && state.oppUrl) {
@@ -149,6 +149,7 @@
       }
       $('#game-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);
       $('#opp-link').value = state.oppUrl;
+      if (window.YLT && YLT.gameHandoff) YLT.gameHandoff.apply(handoff, $('#game-wa'), state);
     } else {
       handoff.hidden = true;
     }

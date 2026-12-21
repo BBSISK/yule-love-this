@@ -138,7 +138,7 @@
     ctrl.hidden = !showPlay;
     if (showPlay) {
       sendBtn.disabled = selectedCol === null || busy;
-      sendBtn.textContent = selectedCol === null ? 'Tap a column to drop a disc' : `Drop ${state.myMark} in column ${selectedCol + 1}`;
+      sendBtn.textContent = selectedCol === null ? 'Tap a column to drop a disc' : `Lock in ${state.myMark} col ${selectedCol + 1} (1/2)`;
     }
 
     if (state.shareText && state.oppUrl) {
@@ -155,6 +155,7 @@
       }
       $('#c4-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);
       $('#c4-opp-link').value = state.oppUrl;
+      if (window.YLT && YLT.gameHandoff) YLT.gameHandoff.apply(handoff, $('#c4-wa'), state);
     } else {
       handoff.hidden = true;
     }
