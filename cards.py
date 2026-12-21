@@ -511,8 +511,14 @@ def my_cards():
     from models import GroupChallenge, OccasionReminder
     cards = (Card.query.filter(Card.user_id == current_user.id, Card.expires_at > utcnow())
              .order_by(Card.created_at.desc()).all())
-    active_games = (Game.query.filter(Game.user_id == current_user.id, Game.expires_at > utcnow())
-                    .order_by(Game.updated_at.desc()).all())
+    all_games = (Game.query.filter(Game.user_id == current_user.id, Game.expires_at > utcnow())
+                 .order_by(Game.updated_at.desc()).all())
+    active_games = [g for g in all_games if g.status == "active"]
+    completed_by_pair = {}
+    for g in all_games:
+        if g.status != "active":
+            pk = g.pair_key or Game.make_pair_key(g.user_id, g.player_b_name)
+            completed_by_pair.setdefault(pk, []).append(g)
     challenges = (GroupChallenge.query.filter(GroupChallenge.user_id == current_user.id, GroupChallenge.expires_at > utcnow())
                   .order_by(GroupChallenge.created_at.desc()).all())
     reminders = (OccasionReminder.query.filter(OccasionReminder.user_id == current_user.id)
@@ -520,7 +526,8 @@ def my_cards():
     return render_template("my_cards.html", cards=cards,
                            payloads={c.id: card_payload(c) for c in cards},
                            games=active_games,
-                           game_payloads={g.id: game_payload_for(g, "a") for g in active_games},
+                           game_payloads={g.id: game_payload_for(g, "a") for g in all_games},
+                           completed_by_pair=completed_by_pair,
                            rivalries=rivalry_leaderboard(current_user.id),
                            group_challenges=[challenge_summary(ch) for ch in challenges],
                            reminders=reminders)

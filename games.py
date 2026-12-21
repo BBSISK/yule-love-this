@@ -145,6 +145,7 @@ def rivalry_leaderboard(user_id):
         if total <= 0:
             continue
         entry = by_opp.setdefault(r.pair_key, {
+            "pairKey": r.pair_key,
             "oppName": r.opp_name,
             "wins": 0, "losses": 0, "draws": 0, "total": 0,
             "games": {},

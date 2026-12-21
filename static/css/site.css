@@ -288,6 +288,19 @@ input[type=time], select {
   box-shadow: 0 0 8px currentColor;
   opacity: 1;
 }
+.rivalry-acc-sum { list-style: none; cursor: pointer; }
+.rivalry-acc-sum::-webkit-details-marker { display: none; }
+.rivalry-hist-hint { opacity: .82; }
+.rivalry-history {
+  margin-top: .6rem; padding-top: .55rem; border-top: 1px solid var(--line);
+  display: grid; gap: .5rem;
+}
+.rivalry-hist-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .45rem .7rem; padding: .45rem .55rem; border-radius: 10px;
+  background: rgba(255, 255, 255, .04);
+}
+.rivalry-hist-row .actions { display: flex; gap: .35rem; align-items: center; }
 .rsvp-confirm-title { margin: .1rem 0 0; font-size: 1.3rem; color: #7dffc3; }
 .rsvp-confirm-summary { margin: 0; font-weight: 700; font-size: 1.02rem; }
 .rsvp-confirm-note { margin: 0; color: var(--muted); font-style: italic; }

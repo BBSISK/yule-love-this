@@ -28,17 +28,45 @@
   <h2 style="font-size:1.45rem;margin:.2rem 0 .7rem">🏆 Head-to-Head Rivalries</h2>
   <div class="panel rivalry-board">
     {% for r in rivalries %}
-    <div class="rivalry-board-item">
-      <div class="rivalry-board-head">
-        <strong>vs {{ r.oppName }}</strong>
-        <span class="badge ok">{{ r.wins }}–{{ r.losses }}{% if r.draws %} ({{ r.draws }}d){% endif %} overall</span>
-      </div>
-      <div class="rivalry-board-games">
-        {% for gname, gs in r.games.items() %}
-        <span class="badge">{{ gname }}: {{ gs.w }}–{{ gs.l }}{% if gs.d %} ({{ gs.d }}d){% endif %}</span>
+    {% set history = completed_by_pair.get(r.pairKey, []) %}
+    <details class="rivalry-board-item rivalry-acc">
+      <summary class="rivalry-acc-sum">
+        <div class="rivalry-board-head">
+          <strong>vs {{ r.oppName }}</strong>
+          <span class="badge ok">{{ r.wins }}–{{ r.losses }}{% if r.draws %} ({{ r.draws }}d){% endif %} overall</span>
+        </div>
+        <div class="rivalry-board-games">
+          {% for gname, gs in r.games.items() %}
+          <span class="badge">{{ gname }}: {{ gs.w }}–{{ gs.l }}{% if gs.d %} ({{ gs.d }}d){% endif %}</span>
+          {% endfor %}
+          {% if history %}<span class="badge rivalry-hist-hint">History ({{ history|length }}) ▾</span>{% endif %}
+        </div>
+      </summary>
+      {% if history %}
+      <div class="rivalry-history">
+        {% for g in history %}
+        {% set gp = game_payloads[g.id] %}
+        <div class="rivalry-hist-row">
+          <div>
+            <strong>{% if g.game_type == 'chess' %}♟️ Chess{% elif g.game_type == 'connect4' %}🔴 Connect Four{% elif g.game_type == 'draughts' %}⛃ Draughts{% elif g.game_type == 'battleship' %}⚓ Battleships{% elif g.game_type == 'hangman' %}🔤 Hangman{% elif g.game_type == 'dots' %}◻️ Dots &amp; Boxes{% else %}X's &amp; O's{% endif %}</strong>
+            <span class="small muted"> · Move #{{ g.move_count }} · {{ g.updated_at.strftime('%d %b') }}</span>
+            {% if g.status == 'won_a' %}<span class="badge ok">🏆 You won</span>
+            {% elif g.status == 'won_b' %}<span class="badge">{{ g.player_b_name }} won</span>
+            {% else %}<span class="badge">🤝 Draw</span>{% endif %}
+          </div>
+          <div class="actions">
+            <a class="btn btn-sm" target="_blank" rel="noopener" href="{{ gp.myUrl }}">Open board</a>
+            <form method="post" action="{{ url_for('games.delete_my_game', game_id=g.id) }}" data-confirm="Delete this completed game? Both player links will stop working.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost btn-sm" type="submit">Delete</button>
+            </form>
+          </div>
+        </div>
         {% endfor %}
       </div>
-    </div>
+      {% else %}
+      <p class="small muted" style="margin:.45rem 0 0">Completed games expire after 30 days — lifetime stats above stay saved.</p>
+      {% endif %}
+    </details>
     {% endfor %}
   </div>
   {% endif %}
