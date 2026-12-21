@@ -293,7 +293,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -325,7 +325,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -357,7 +357,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -389,7 +389,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -420,7 +420,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -451,7 +451,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -482,7 +482,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -513,7 +513,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -544,7 +544,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -575,7 +575,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -606,7 +606,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -637,7 +637,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -668,7 +668,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -699,7 +699,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -730,7 +730,7 @@
           reduce: reduceMotion(),
           onOpen: () => {
             state = 'open';
-            stage.classList.add('is-lifting', 'is-open', 'is-settled');
+            stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -889,7 +889,7 @@
       if (irKind && !opts.preview) {
         patchText();
         wallArt.innerHTML = tpl().wall();
-        stage.classList.add('is-open', 'is-settled');
+        stage.classList.remove('is-ir-done');
         mountInviteReveal(irKind);
         return;
       }
