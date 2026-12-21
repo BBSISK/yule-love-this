@@ -805,6 +805,7 @@
       stage.classList.toggle('ylt-tp', isTp);
       stage.classList.toggle('ylt-sg', isSg);
       stage.classList.toggle('ylt-pi', isPi);
+      stage.classList.toggle('ylt-ir', !!irKind && !opts.preview);
       stage.classList.toggle('ylt-is-game', isGame);
       stage.classList.toggle('ylt-full-photo', !!tpl().fullPhoto);
       if (isGame) { stopSnow(); floaters.textContent = ''; }
@@ -888,6 +889,7 @@
       if (irKind && !opts.preview) {
         patchText();
         wallArt.innerHTML = tpl().wall();
+        stage.classList.add('is-open', 'is-settled');
         mountInviteReveal(irKind);
         return;
       }
