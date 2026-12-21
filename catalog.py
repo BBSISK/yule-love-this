@@ -27,6 +27,11 @@ TEMPLATES = {
         "headline": "Merry Xmas… or whatever.",
         "message": "Have a savage Christmas, eat way too much, and reply to the group chat once in a while.",
     },
+    "our-pups-xmas": {
+        "name": "Two Good Dogs",
+        "headline": "Merry Christmas!",
+        "message": "Sending lots of festive cheer, wagging tails, and extra treats from our house to yours!",
+    },
     "snow-globe": {
         "name": "Snow Globe",
         "headline": "Merry Christmas!",
@@ -239,6 +244,7 @@ TEMPLATE_CATEGORY = {
     "gingerbread": "christmas",
     "cat-tree-xmas": "christmas",
     "reindeer-dog-xmas": "christmas",
+    "our-pups-xmas": "christmas",
     "you-got-this": "everyday",
     "home-stretch": "everyday",
     "thank-you": "everyday",

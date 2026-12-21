@@ -153,6 +153,7 @@
       guiltyPeek: '/static/img/sorry-bg.jpg',
       treeShake: '/static/img/cat-tree-xmas-bg.jpg',
       festiveGlint: '/static/img/reindeer-dog-xmas-bg.jpg',
+      pawsReveal: '/static/img/our-pups-xmas-bg.jpg',
     };
     if (bgMap[kind]) {
       overlay.style.backgroundImage = 'linear-gradient(rgba(10,10,18,.42), rgba(10,10,18,.52)), url("' + bgMap[kind] + '")';
@@ -348,6 +349,28 @@
           SFX.pop();
           SFX.chime([329.63, 440.0, 554.37, 659.25, 880.0]);
           burst(overlay, ['#ffd86b', '#ff6b6b', '#fff6cc', '#ffffff'], 105, 0.46);
+        }
+        finish(760);
+      };
+      btnIcon.addEventListener('click', go);
+      subBtn.addEventListener('click', go);
+      center.append(btnIcon, cap, subBtn);
+      overlay.append(dim, center);
+    } else if (kind === 'pawsReveal') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '🐾');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Open Christmas card');
+      const cap = el('p', 'ir-prompt', 'Two very good dogs have a message…');
+      const subBtn = el('button', 'btn ir-cta', 'Open with treats 🦴');
+      subBtn.type = 'button';
+      const go = () => {
+        if (opened) return;
+        if (!reduce) {
+          SFX.pop();
+          SFX.chime([392.0, 493.88, 587.33, 783.99, 987.77]);
+          burst(overlay, ['#ffd86b', '#ff6b6b', '#fff6cc', '#42d48e'], 100, 0.48);
         }
         finish(760);
       };
