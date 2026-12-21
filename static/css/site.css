@@ -269,6 +269,25 @@ input[type=time], select {
 }
 .game-handoff.is-pending .rsvp-confirm-title { color: #ffd966; }
 .game-handoff.is-pending { border-color: rgba(255, 217, 102, .45); }
+.game-live-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  margin: .35rem auto 0; padding: .35rem .75rem; border-radius: 999px;
+  font-size: .82rem; font-weight: 600;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14);
+  color: var(--muted);
+}
+.game-live-pill.is-online {
+  background: rgba(125, 255, 195, .12); border-color: rgba(125, 255, 195, .42);
+  color: #7dffc3;
+}
+.game-live-dot {
+  width: .5rem; height: .5rem; border-radius: 50%; background: currentColor;
+  opacity: .75;
+}
+.game-live-pill.is-online .game-live-dot {
+  box-shadow: 0 0 8px currentColor;
+  opacity: 1;
+}
 .rsvp-confirm-title { margin: .1rem 0 0; font-size: 1.3rem; color: #7dffc3; }
 .rsvp-confirm-summary { margin: 0; font-weight: 700; font-size: 1.02rem; }
 .rsvp-confirm-note { margin: 0; color: var(--muted); font-style: italic; }

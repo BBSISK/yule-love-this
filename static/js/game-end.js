@@ -591,6 +591,136 @@
     }
   }
 
+  var liveTimer = 0;
+  var liveKey = '';
+  var liveStartedAt = 0;
+  var liveVisBound = false;
+  var liveActiveCtx = null;
+
+  function stopLiveWatch() {
+    if (liveTimer) {
+      clearTimeout(liveTimer);
+      liveTimer = 0;
+    }
+  }
+
+  function renderLivePill(ctx, text, online, showRetry) {
+    if (!ctx || !ctx.host) return;
+    var pill = ctx.host.querySelector('.game-live-pill');
+    if (!pill) {
+      pill = el('div', 'game-live-pill');
+      pill.appendChild(el('span', 'game-live-dot'));
+      pill.appendChild(el('span', 'game-live-text'));
+      ctx.host.appendChild(pill);
+    }
+    pill.classList.toggle('is-online', !!online);
+    var txt = pill.querySelector('.game-live-text');
+    if (txt) txt.textContent = text;
+    var retry = pill.querySelector('.ylt-live-retry');
+    if (showRetry) {
+      if (!retry) {
+        retry = el('button', 'btn btn-ghost btn-sm ylt-live-retry', 'Check now');
+        retry.type = 'button';
+        retry.style.padding = '.15rem .55rem';
+        retry.style.fontSize = '.78rem';
+        retry.addEventListener('click', function () {
+          liveStartedAt = Date.now();
+          scheduleLiveTick(50);
+        });
+        pill.appendChild(retry);
+      }
+      retry.hidden = false;
+    } else if (retry) {
+      retry.hidden = true;
+    }
+    pill.hidden = false;
+  }
+
+  function hideLivePill(host) {
+    if (!host) return;
+    var pill = host.querySelector('.game-live-pill');
+    if (pill) pill.hidden = true;
+  }
+
+  function scheduleLiveTick(delayMs) {
+    stopLiveWatch();
+    liveTimer = setTimeout(runLivePoll, delayMs);
+  }
+
+  function runLivePoll() {
+    var ctx = liveActiveCtx;
+    if (!ctx || !ctx.state || ctx.state.status !== 'active' || ctx.state.isMyTurn || !ctx.state.pollUrl) {
+      stopLiveWatch();
+      return;
+    }
+    if (document.hidden) {
+      return;
+    }
+    var elapsedSec = (Date.now() - liveStartedAt) / 1000;
+    if (elapsedSec > 420) {
+      stopLiveWatch();
+      renderLivePill(ctx, 'Paused auto-check to save battery', false, true);
+      return;
+    }
+    var s = ctx.state;
+    var qs = '?mc=' + encodeURIComponent(String(s.moveCount || 0))
+      + '&st=' + encodeURIComponent(String(s.status || ''))
+      + '&tr=' + encodeURIComponent(String(s.turn || ''));
+    fetch(s.pollUrl + qs, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (body) {
+        if (!body || liveActiveCtx !== ctx) return;
+        if (body.changed && body.state && typeof ctx.onUpdate === 'function') {
+          stopLiveWatch();
+          ctx.onUpdate(body.state);
+          return;
+        }
+        var opp = s.oppName || 'Opponent';
+        if (body.oppOnline) {
+          renderLivePill(ctx, opp + ' is on the board — auto-updating live', true, false);
+        } else {
+          renderLivePill(ctx, 'Auto-checking for ' + opp + '’s move…', false, false);
+        }
+        var nextDelay = elapsedSec < 120 ? 4000 : 10000;
+        scheduleLiveTick(nextDelay);
+      })
+      .catch(function () {
+        if (liveActiveCtx === ctx) scheduleLiveTick(10000);
+      });
+  }
+
+  function watchLive(host, state, onUpdate) {
+    if (!host || !state || !state.pollUrl || state.status !== 'active' || state.isMyTurn) {
+      if (liveActiveCtx && liveActiveCtx.host === host) {
+        liveActiveCtx = null;
+        liveKey = '';
+      }
+      stopLiveWatch();
+      hideLivePill(host);
+      return;
+    }
+    var nextKey = state.pollUrl + ':' + (state.moveCount || 0) + ':' + (state.turn || '') + ':' + (state.status || '');
+    if (nextKey === liveKey && liveActiveCtx && liveActiveCtx.host === host) {
+      return;
+    }
+    liveKey = nextKey;
+    liveStartedAt = Date.now();
+    liveActiveCtx = { host: host, state: state, onUpdate: onUpdate };
+    renderLivePill(liveActiveCtx, 'Auto-checking for ' + (state.oppName || 'opponent') + '’s move…', false, false);
+
+    if (!liveVisBound) {
+      liveVisBound = true;
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && liveActiveCtx) {
+          scheduleLiveTick(400);
+        } else {
+          stopLiveWatch();
+        }
+      });
+    }
+    scheduleLiveTick(4000);
+  }
+
   window.YLT = window.YLT || {};
   window.YLT.gameEnd = { render: render };
   window.YLT.gameActions = {
@@ -601,5 +731,8 @@
   };
   window.YLT.gameHandoff = {
     apply: applyHandoff
+  };
+  window.YLT.gameLive = {
+    watch: watchLive
   };
 })();

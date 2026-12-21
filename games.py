@@ -16,6 +16,7 @@ from mailer import send_email
 from models import Game, RivalryStat, User, db, utcnow
 
 bp = Blueprint("games", __name__)
+_LIVE_SEEN = {}  # (game_id, role) -> unix timestamp of last /poll (in-memory, zero DB writes)
 
 _WIN_LINES = (
     (0, 1, 2), (3, 4, 5), (6, 7, 8),  # rows
@@ -380,6 +381,7 @@ def game_payload_for(game, role):
         "seriesId": game.series_id,
         "gameType": game.game_type,
         "role": role,
+        "pollUrl": url_for("games.poll_game", token=my_tok),
         "myName": game.player_a_name if role == "a" else game.player_b_name,
         "oppName": game.player_b_name if role == "a" else game.player_a_name,
         "myMark": my_mark,
@@ -646,6 +648,36 @@ def view_game(token):
         payload=payload,
         og_url=og_url,
     )
+
+
+@bp.get("/g/<token>/poll")
+@limiter.limit("120 per minute")
+def poll_game(token):
+    """Ultra-lightweight poll for live couch-play sessions (zero DB writes for presence)."""
+    import time
+    game, role = _live_game_and_role(token)
+    if not game:
+        return jsonify(error="expired"), 404
+    now = time.time()
+    _LIVE_SEEN[(game.id, role)] = now
+    opp_role = "b" if role == "a" else "a"
+    opp_online = (now - _LIVE_SEEN.get((game.id, opp_role), 0.0)) < 15.0
+    mc_arg = request.args.get("mc")
+    st_arg = request.args.get("st")
+    tr_arg = request.args.get("tr")
+    changed = False
+    try:
+        if mc_arg is not None and int(mc_arg) != game.move_count:
+            changed = True
+    except ValueError:
+        pass
+    if st_arg is not None and st_arg != game.status:
+        changed = True
+    if tr_arg is not None and tr_arg != game.turn:
+        changed = True
+    if changed:
+        return jsonify(changed=True, oppOnline=opp_online, state=game_payload_for(game, role))
+    return jsonify(changed=False, oppOnline=opp_online)
 
 
 @bp.post("/g/<token>/move")
