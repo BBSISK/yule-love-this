@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="⚓ Battleships: {{ payload.myName }} vs {{ payload.oppName }}">
-<meta property="og:description" content="{% if payload.isMyTurn %}Your turn to fire! (Move #{{ payload.moveCount + 1 }}){% elif payload.status == 'active' %}Waiting for {{ payload.oppName }}'s salvo.{% else %}Fleet battle complete! Tap to see the result or rematch.{% endif %}">
+<meta property="og:description" content="{% if payload.isMyTurn %}{{ payload.myName }}'s turn to fire! (Move #{{ payload.moveCount + 1 }}){% elif payload.status == 'active' %}Waiting for {{ payload.oppName }}'s salvo.{% else %}Fleet battle complete! Tap to see the result or rematch.{% endif %}">
 <meta property="og:url" content="{{ og_url }}">
 {% endblock %}
 {% block header %}{% endblock %}

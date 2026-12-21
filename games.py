@@ -226,6 +226,7 @@ def _sync_clock(game, commit=True):
 def _share_text(game, sender_role):
     opp_role = "b" if sender_role == "a" else "a"
     sender_name = game.player_a_name if sender_role == "a" else game.player_b_name
+    opp_name = game.player_b_name if opp_role == "b" else game.player_a_name
     opp_token = game.token_b if opp_role == "b" else game.token_a
     url = _player_url(opp_token)
     # Append a lightweight version query param so WhatsApp refreshes the link
@@ -245,34 +246,34 @@ def _share_text(game, sender_role):
         res = last_move["result"]
         sq = last_move.get("sq") or ""
         if game.status == f"won_{sender_role}":
-            return f"BOOM! {sender_name} sank your last ship ({last_move.get('ship')}) at {sq} and won Battleships!{note_txt} See the result or rematch: {url}"
+            return f"BOOM! {sender_name} sank {opp_name}'s last ship ({last_move.get('ship')}) at {sq} and won Battleships!{note_txt} See the result or rematch: {url}"
         if res == "sunk":
-            return f"SUNK! {sender_name} sank your {last_move.get('ship')} at {sq}!{note_txt} Return fire: {url}"
+            return f"SUNK! {sender_name} sank {opp_name}'s {last_move.get('ship')} at {sq}!{note_txt} {opp_name}, return fire: {url}"
         if res == "hit":
-            return f"HIT! {sender_name} hit one of your ships at {sq}!{note_txt} Return fire: {url}"
-        return f"SPLASH! {sender_name} missed at {sq}!{note_txt} Your turn to fire: {url}"
+            return f"HIT! {sender_name} hit one of {opp_name}'s ships at {sq}!{note_txt} {opp_name}, return fire: {url}"
+        return f"SPLASH! {sender_name} missed at {sq}!{note_txt} {opp_name}'s turn to fire: {url}"
 
     if game.status == f"won_{sender_role}":
         verb = "just won by checkmate in" if game.game_type == "chess" else "just won our game of"
         clk_info = _sync_clock(game, commit=False)
         if clk_info and clk_info.get("timeout"):
-            return f"Time's up! {sender_name} won Timed Chess on the clock. See the final board or rematch: {url}"
-        return f"{sender_name} {verb} {label}!{san_txt}{note_txt} See the final board or play a rematch: {url}"
+            return f"Time's up! {sender_name} won Timed Chess on the clock. {opp_name}, see the final board or rematch: {url}"
+        return f"{sender_name} {verb} {label}!{san_txt}{note_txt} {opp_name}, see the final board or play a rematch: {url}"
     if game.status == f"won_{opp_role}":
-        return f"Good game in {label}! You won — tap to see the final board or play a rematch: {url}"
+        return f"Good game in {label}! {opp_name} won — tap to see the final board or play a rematch: {url}"
     clk_info = _sync_clock(game, commit=False)
     clk_txt = ""
     if clk_info:
         opp_rem = _fmt_clock(clk_info["remB"] if opp_role == "b" else clk_info["remA"])
         my_rem = _fmt_clock(clk_info["remA"] if sender_role == "a" else clk_info["remB"])
-        clk_txt = f" [Clock: you {opp_rem} · {sender_name} {my_rem}]"
+        clk_txt = f" [Clock: {opp_name} {opp_rem} · {sender_name} {my_rem}]"
     if game.status == "draw":
-        return f"It's a draw in {label}!{san_txt}{note_txt}{clk_txt} See the final board or play a rematch: {url}"
+        return f"It's a draw in {label}!{san_txt}{note_txt}{clk_txt} {opp_name}, see the final board or play a rematch: {url}"
     if game.move_count == 0:
-        return f"{sender_name} challenged you to a game of {label}!{clk_txt} Tap to make the first move: {url}"
+        return f"{sender_name} challenged {opp_name} to a game of {label}!{clk_txt} {opp_name}, tap to make Move #1: {url}"
     if game.move_count == 1 and sender_role == "a":
-        return f"{sender_name} challenged you to {label} and played Move #1{san_txt}!{note_txt}{clk_txt} Your turn: {url}"
-    return f"Your turn in {label}! {sender_name} played Move #{game.move_count}{san_txt}.{note_txt}{clk_txt} Play here: {url}"
+        return f"{sender_name} challenged {opp_name} to {label} and played Move #1{san_txt}!{note_txt}{clk_txt} {opp_name}, tap to play: {url}"
+    return f"{opp_name}'s turn in {label}! {sender_name} played Move #{game.move_count}{san_txt}.{note_txt}{clk_txt} {opp_name}, tap to play: {url}"
 
 
 def _notify_opponent_move(game, moved_role, note):

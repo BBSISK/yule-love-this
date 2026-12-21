@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="🔴🟡 Connect Four: {{ payload.myName }} vs {{ payload.oppName }}">
-<meta property="og:description" content="{% if payload.isMyTurn %}Your turn ({{ payload.myMark }} · Move #{{ payload.moveCount + 1 }})! Tap a column to drop.{% elif payload.status == 'active' %}Waiting for {{ payload.oppName }}'s move.{% else %}Game finished! Tap to see the final board or play a rematch.{% endif %}">
+<meta property="og:description" content="{% if payload.isMyTurn %}{{ payload.myName }}'s turn ({{ payload.myMark }} · Move #{{ payload.moveCount + 1 }})! Tap a column to drop.{% elif payload.status == 'active' %}Waiting for {{ payload.oppName }}'s move.{% else %}Game finished! Tap to see the final board or play a rematch.{% endif %}">
 <meta property="og:url" content="{{ og_url }}">
 {% endblock %}
 {% block header %}{% endblock %}
@@ -29,7 +29,7 @@
 
     <div class="panel game-handoff" id="c4-handoff" hidden>
       <div class="rsvp-check" aria-hidden="true">✓</div>
-      <h3 class="rsvp-confirm-title" id="c4-handoff-title">Move sent!</h3>
+      <h3 class="rsvp-confirm-title" id="c4-handoff-title">Move saved — now tell {{ payload.oppName }}!</h3>
       <p class="small muted" id="c4-handoff-sub" style="margin:0"></p>
       <a class="btn btn-wa btn-lg btn-block" id="c4-wa" href="#" target="_blank" rel="noopener">Send move on WhatsApp</a>
       <div class="linkbox" style="width:100%;margin:.2rem 0 0">

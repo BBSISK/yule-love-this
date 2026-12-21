@@ -198,8 +198,8 @@
         sub.textContent = `Send the final board to ${state.oppName} on WhatsApp.`;
         $('#dr-wa').textContent = 'Send result on WhatsApp';
       } else {
-        t.textContent = 'Move sent!';
-        sub.textContent = `Tap below to send your move to ${state.oppName} on WhatsApp.`;
+        t.textContent = `Move saved — now tell ${state.oppName}!`;
+        sub.textContent = `${state.oppName} hasn't been notified yet — tap below to send on WhatsApp.`;
         $('#dr-wa').textContent = 'Send move on WhatsApp';
       }
       $('#dr-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);

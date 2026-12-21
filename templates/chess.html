@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="♟️ Chess: {{ payload.myName }} vs {{ payload.oppName }}">
-<meta property="og:description" content="{% if payload.isMyTurn %}Your turn ({{ payload.myMark }} · Move #{{ payload.moveCount + 1 }})! Tap to play.{% elif payload.status == 'active' %}Waiting for {{ payload.oppName }}'s move.{% else %}Game finished! Tap to see the final board or play a rematch.{% endif %}">
+<meta property="og:description" content="{% if payload.isMyTurn %}{{ payload.myName }}'s turn ({{ payload.myMark }} · Move #{{ payload.moveCount + 1 }}){% if payload.lastMove and payload.lastMove.san %} after {{ payload.oppName }} played {{ payload.lastMove.san }}{% endif %}! Tap to play.{% elif payload.status == 'active' %}Waiting for {{ payload.oppName }}'s move{% if payload.lastMove and payload.lastMove.san %} (after {{ payload.myName }} played {{ payload.lastMove.san }}){% endif %}.{% else %}Game finished! Tap to see the final board or play a rematch.{% endif %}">
 <meta property="og:url" content="{{ og_url }}">
 {% endblock %}
 {% block header %}{% endblock %}
@@ -61,7 +61,7 @@
 
     <div class="panel game-handoff" id="chess-handoff" hidden>
       <div class="rsvp-check" aria-hidden="true">✓</div>
-      <h3 class="rsvp-confirm-title" id="ch-handoff-title">Move sent!</h3>
+      <h3 class="rsvp-confirm-title" id="ch-handoff-title">Move saved — now tell {{ payload.oppName }}!</h3>
       <p class="small muted" id="ch-handoff-sub" style="margin:0"></p>
       <a class="btn btn-wa btn-lg btn-block" id="chess-wa" href="#" target="_blank" rel="noopener">
         Send move on WhatsApp

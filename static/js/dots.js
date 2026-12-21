@@ -169,8 +169,8 @@
         sub.textContent = `Send the final grid to ${state.oppName} on WhatsApp.`;
         $('#dt-wa').textContent = 'Send result on WhatsApp';
       } else {
-        t.textContent = 'Line sent!';
-        sub.textContent = `Tap below to send your move to ${state.oppName} on WhatsApp.`;
+        t.textContent = `Line saved — now tell ${state.oppName}!`;
+        sub.textContent = `${state.oppName} hasn't been notified yet — tap below to send on WhatsApp.`;
         $('#dt-wa').textContent = 'Send move on WhatsApp';
       }
       $('#dt-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);

@@ -144,8 +144,8 @@
         hSub.textContent = `Send the final board to ${state.oppName} on WhatsApp.`;
         $('#game-wa').textContent = 'Send result on WhatsApp';
       } else {
-        hTitle.textContent = 'Move sent!';
-        hSub.textContent = `Tap below to send your move to ${state.oppName} on WhatsApp.`;
+        hTitle.textContent = `Move saved — now tell ${state.oppName}!`;
+        hSub.textContent = `${state.oppName} hasn't been notified yet — tap below to send on WhatsApp.`;
       }
       $('#game-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);
       $('#opp-link').value = state.oppUrl;

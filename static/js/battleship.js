@@ -137,8 +137,8 @@
         sub.textContent = `Send the final result to ${state.oppName} on WhatsApp.`;
         $('#bs-wa').textContent = 'Send result on WhatsApp';
       } else {
-        t.textContent = res === 'sunk' ? `SUNK ${state.lastMove.ship}!` : (res === 'hit' ? 'BOOM — Direct Hit!' : 'Splash — Miss!');
-        sub.textContent = `Tap below to send your shot to ${state.oppName} on WhatsApp.`;
+        t.textContent = res === 'sunk' ? `SUNK ${state.lastMove.ship}! Now tell ${state.oppName}` : (res === 'hit' ? `Direct Hit! Now tell ${state.oppName}` : `Splash — now tell ${state.oppName}`);
+        sub.textContent = `${state.oppName} hasn't been notified yet — tap below to send on WhatsApp.`;
         $('#bs-wa').textContent = 'Send shot on WhatsApp';
       }
       $('#bs-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);

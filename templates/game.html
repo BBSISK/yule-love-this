@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:type" content="website">
 <meta property="og:title" content="🎮 X's &amp; O's: {{ payload.myName }} vs {{ payload.oppName }}">
-<meta property="og:description" content="{% if payload.isMyTurn %}Your turn (Move #{{ payload.moveCount + 1 }})! Tap to play.{% elif payload.status == 'active' %}Waiting for {{ payload.oppName }}'s move.{% else %}Game finished! Tap to see the final board or play a rematch.{% endif %}">
+<meta property="og:description" content="{% if payload.isMyTurn %}{{ payload.myName }}'s turn (Move #{{ payload.moveCount + 1 }})! Tap to play.{% elif payload.status == 'active' %}Waiting for {{ payload.oppName }}'s move.{% else %}Game finished! Tap to see the final board or play a rematch.{% endif %}">
 <meta property="og:url" content="{{ og_url }}">
 {% endblock %}
 {% block header %}{% endblock %}
@@ -30,7 +30,7 @@
 
     <div class="panel game-handoff" id="game-handoff" hidden>
       <div class="rsvp-check" aria-hidden="true">✓</div>
-      <h3 class="rsvp-confirm-title" id="handoff-title">Move sent!</h3>
+      <h3 class="rsvp-confirm-title" id="handoff-title">Move saved — now tell {{ payload.oppName }}!</h3>
       <p class="small muted" id="handoff-sub" style="margin:0"></p>
       <a class="btn btn-wa btn-lg btn-block" id="game-wa" href="#" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.2 14c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>

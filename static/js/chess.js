@@ -153,9 +153,11 @@
       pill.textContent = `${state.inCheck ? '⚠️ CHECK · ' : '🟢 '}Your turn (${state.myMark}) · #${state.moveCount + 1}`;
     } else {
       pill.classList.add('is-wait');
+      const lm = state.lastMove || {};
+      const lastTxt = (lm.by === state.role && lm.san) ? ` · You played ${lm.san} (#${state.moveCount})` : '';
       pill.textContent = state.moveCount === 0
         ? `⏳ Waiting for ${state.oppName} (${state.oppMark}) to make Move #1`
-        : `⏳ Waiting for ${state.oppName} (${state.oppMark})`;
+        : `⏳ Waiting for ${state.oppName} (${state.oppMark})${lastTxt}`;
     }
   }
 
@@ -339,8 +341,8 @@
         sub.textContent = `Send the final board to ${state.oppName} on WhatsApp.`;
         $('#chess-wa').textContent = 'Send result on WhatsApp';
       } else {
-        t.textContent = state.moveCount === 0 ? 'Challenge ready!' : 'Move sent!';
-        sub.textContent = `Tap below to send your move to ${state.oppName} on WhatsApp.`;
+        t.textContent = state.moveCount === 0 ? `Challenge ready for ${state.oppName}!` : `Move saved — now tell ${state.oppName}!`;
+        sub.textContent = `${state.oppName} hasn't been notified yet — tap below to send on WhatsApp.`;
         $('#chess-wa').textContent = 'Send move on WhatsApp';
       }
       $('#chess-wa').href = 'https://wa.me/?text=' + encodeURIComponent(state.shareText);
