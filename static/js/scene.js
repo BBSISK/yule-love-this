@@ -735,7 +735,13 @@
           },
         });
         if (state === 'open' && !opts.preview) ir.open(true);
-      }).catch(() => {});
+      }).catch(() => {
+        // Fallback so a slow/failed reveal script never strands iOS users on a blank dark card.
+        if (token !== irToken || !stage.isConnected) return;
+        state = 'open';
+        stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
+        if (opts.onOpen) opts.onOpen();
+      });
     }
     function glStart(instant) {
       if (!gl) return;
