@@ -1056,6 +1056,10 @@
         if (pi) pi.open(false);
         return;
       }
+      if (tpl().inviteReveal && !opts.preview) {
+        if (ir) ir.open(false);
+        return;
+      }
       if (state !== 'closed') return;
       state = 'opening';
       if (!opts.preview) { music.unlock(); music.play(1.2); }

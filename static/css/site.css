@@ -1168,6 +1168,9 @@ input[type=time], select {
   opacity: 0;
   pointer-events: none;
 }
+.ir-overlay[hidden] {
+  display: none !important;
+}
 
 .ir-burst {
   position: absolute;
