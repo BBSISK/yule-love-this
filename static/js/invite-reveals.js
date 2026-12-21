@@ -275,11 +275,21 @@
       const go = () => {
         if (opened) return;
         if (!reduce) {
+          overlay.animate(
+            [
+              { transform: 'translate3d(0,0,0) rotate(0deg)' },
+              { transform: 'translate3d(-10px,2px,0) rotate(-1.5deg)' },
+              { transform: 'translate3d(10px,-3px,0) rotate(1.5deg)' },
+              { transform: 'translate3d(-6px,1px,0) rotate(-0.8deg)' },
+              { transform: 'translate3d(0,0,0) rotate(0deg)' },
+            ],
+            { duration: 420, easing: 'ease-out' }
+          );
           SFX.pop();
           SFX.chime([329.63, 392.0, 523.25, 659.25]);
-          burst(overlay, ['#fffdf7', '#f5e8cc', '#ffd86b', '#d9c5a0'], 72, 0.52);
+          burst(overlay, ['#fffdf7', '#f5e8cc', '#ffd86b', '#d9c5a0'], 96, 0.52);
         }
-        finish(780);
+        finish(760);
       };
       peek.addEventListener('click', go);
       subBtn.addEventListener('click', go);
@@ -297,9 +307,21 @@
       const go = () => {
         if (opened) return;
         if (!reduce) {
+          overlay.animate(
+            [
+              { transform: 'translate3d(0,0,0) rotate(0deg)' },
+              { transform: 'translate3d(-14px,0,0) rotate(-2.2deg)' },
+              { transform: 'translate3d(14px,0,0) rotate(2.2deg)' },
+              { transform: 'translate3d(-10px,0,0) rotate(-1.5deg)' },
+              { transform: 'translate3d(8px,0,0) rotate(1deg)' },
+              { transform: 'translate3d(0,0,0) rotate(0deg)' },
+            ],
+            { duration: 480, easing: 'ease-out' }
+          );
           SFX.pop();
-          SFX.chime([392.0, 523.25, 659.25, 783.99]);
-          burst(overlay, ['#ff4d5a', '#ffd86b', '#42d48e', '#ffffff'], 80, 0.50);
+          SFX.chime([392.0, 523.25, 659.25, 783.99, 1046.5]);
+          burst(overlay, ['#ff4d5a', '#ffd86b', '#42d48e', '#ffffff'], 110, 0.46);
+          setTimeout(() => burst(overlay, ['#ffd86b', '#ff4d5a', '#ffffff'], 60, 0.30), 180);
         }
         finish(760);
       };
@@ -319,8 +341,13 @@
       const go = () => {
         if (opened) return;
         if (!reduce) {
+          const flash = el('div', 'ir-flash');
+          flash.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle, rgba(255,248,210,.95), rgba(255,216,107,.45) 45%, transparent 75%);pointer-events:none;z-index:8;';
+          overlay.append(flash);
+          flash.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 460, easing: 'ease-out', fill: 'forwards' });
+          SFX.pop();
           SFX.chime([329.63, 440.0, 554.37, 659.25, 880.0]);
-          burst(overlay, ['#ffd86b', '#ff6b6b', '#fff6cc', '#ffffff'], 76, 0.48);
+          burst(overlay, ['#ffd86b', '#ff6b6b', '#fff6cc', '#ffffff'], 105, 0.46);
         }
         finish(760);
       };

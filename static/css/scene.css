@@ -310,9 +310,28 @@
 .ylt-gl .ylt-floor { display: none; }
 .ylt-gl .ylt-wall { border-radius: 1.6cqw; }
 
-/* ---- full-bleed photorealistic editorial cards (no empty floor flap) ---- */
+/* ---- full-bleed photorealistic editorial cards (tall portrait, borderless top text so subject is NEVER covered) ---- */
 .ylt-full-photo .ylt-floor { display: none; }
-.ylt-full-photo .ylt-wall { border-radius: 1.8cqw; height: calc(var(--wall-h) * 1.18cqw); }
+.ylt-full-photo .ylt-wall { border-radius: 2cqw; height: calc(var(--wall-h) * 1.56cqw); }
+.ylt-full-photo .ylt-wall-art img { object-position: center center !important; }
+.ylt-full-photo .ylt-note {
+  left: 4cqw; right: 4cqw; top: 2.2cqw;
+  padding: 2cqw 3cqw 3.5cqw; border: 0; border-radius: 0;
+  background: linear-gradient(to bottom, rgba(0,0,0,.62), rgba(0,0,0,.28) 65%, transparent);
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+}
+.ylt-full-photo .ylt-note::before { display: none; }
+.ylt-full-photo .ylt-headline {
+  font-size: 6cqw; margin-bottom: .5cqw;
+  text-shadow: 0 .35cqw 1.4cqw rgba(0,0,0,.85);
+}
+.ylt-full-photo .ylt-headline::after { margin: .6cqw auto .5cqw; opacity: .7; }
+.ylt-full-photo .ylt-to { margin: .4cqw 0 .25cqw; font-size: 2.8cqw; text-shadow: 0 .25cqw 1cqw rgba(0,0,0,.9); }
+.ylt-full-photo .ylt-message {
+  font-size: 2.7cqw; line-height: 1.28;
+  text-shadow: 0 .25cqw 1cqw rgba(0,0,0,.92);
+}
+.ylt-full-photo .ylt-from { margin-top: .5cqw; font-size: 2.6cqw; text-shadow: 0 .25cqw 1cqw rgba(0,0,0,.9); }
 /* ---- 1:1 game previews: sleek dark lounge card, zero snow/Christmas props ---- */
 .ylt-is-game .ylt-floor, .ylt-is-game .ylt-snow, .ylt-is-game .ylt-floaters { display: none !important; }
 .ylt-is-game .ylt-wall { border-radius: 2.2cqw; box-shadow: 0 3cqw 7cqw rgba(0,0,0,.55), 0 0 0 .35cqw rgba(255,215,107,.32) inset; }

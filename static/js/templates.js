@@ -577,10 +577,10 @@
   const wallBabyShowerInvite = () => `<img src="/static/img/baby-shower-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block">`;
   const wallEngagementInvite = () => `<img src="/static/img/engagement-party-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block">`;
   const wallChristmasDrinksInvite = () => `<img src="/static/img/christmas-drinks-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block">`;
-  const wallAnniversary = () => `<img src="/static/img/anniversary-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block">`;
-  const wallSorry = () => `<img src="/static/img/sorry-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block">`;
-  const wallCatTreeXmas = () => `<img src="/static/img/cat-tree-xmas-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block">`;
-  const wallReindeerDogXmas = () => `<img src="/static/img/reindeer-dog-xmas-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center bottom;display:block">`;
+  const wallAnniversary = () => `<img src="/static/img/anniversary-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
+  const wallSorry = () => `<img src="/static/img/sorry-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
+  const wallCatTreeXmas = () => `<img src="/static/img/cat-tree-xmas-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
+  const wallReindeerDogXmas = () => `<img src="/static/img/reindeer-dog-xmas-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
   const wallCraic = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="crbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07262b"/><stop offset="1" stop-color="#0e4a52"/></linearGradient></defs>
     <rect width="920" height="560" fill="url(#crbg)"/>
