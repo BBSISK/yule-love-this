@@ -753,9 +753,17 @@
     status('');
     $('#send-area').hidden = true; $('#sent-area').hidden = false;
     const tg = $('#sent-try-games'); if (tg) tg.hidden = false;
+    const h3 = $('#sent-area h3'); if (h3) h3.textContent = 'Your card is ready 🎉';
+    const sub = $('#sent-area p.muted'); if (sub) sub.textContent = "Send it on WhatsApp and it'll unwrap on their phone.";
+    $('#wa-btn').hidden = false;
+    $('#wa-btn').className = 'btn btn-wa btn-lg btn-block';
     $('#wa-btn').href = 'https://wa.me/?text=' + encodeURIComponent(c.share_text);
+    const linkBox = $('#share-link').closest('.linkbox'); if (linkBox) linkBox.hidden = false;
     $('#share-link').value = c.url;
-    $('#view-btn').href = c.url;
+    const viewBtn = $('#view-btn');
+    viewBtn.href = c.url;
+    viewBtn.textContent = 'Preview as recipient';
+    viewBtn.className = 'btn btn-ghost';
     $('#sent-area').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   $('#another').addEventListener('click', () => location.reload());
