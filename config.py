@@ -64,6 +64,8 @@ class Config:
     TWILIO_TEMPLATE_SENDER_UNLOCKED = os.environ.get("TWILIO_TEMPLATE_SENDER_UNLOCKED")  # Content SID, HX...
     PHONE_ENCRYPTION_KEY = os.environ.get("PHONE_ENCRYPTION_KEY")  # optional; derived from SECRET_KEY if unset
     CRON_KEY = os.environ.get("CRON_KEY")
+    # Comma-separated list of admin email addresses allowed to access /admin (e.g. "barry@example.com")
+    ADMIN_EMAILS = {e.strip().lower() for e in (os.environ.get("ADMIN_EMAILS") or "").split(",") if e.strip()}
     MAX_HOLD_DAYS = 21          # a card can stay wrapped for at most this long
     MAX_REACTIONS_PER_CARD = 5
     MAX_REACTION_NOTE = 140

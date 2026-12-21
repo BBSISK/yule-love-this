@@ -1,7 +1,7 @@
 """Landing page, legal pages and account (GDPR export + delete)."""
 import json
 
-from flask import Blueprint, Response, current_app, send_from_directory, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, Response, abort, current_app, send_from_directory, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, logout_user
 
 import catalog
@@ -58,6 +58,88 @@ def manifest():
                                mimetype="application/manifest+json", max_age=0)
     resp.headers["Cache-Control"] = "no-cache"
     return resp
+
+
+@bp.get("/admin")
+@login_required
+def admin_stats():
+    """Private owner-only usage dashboard. Returns 404 to everyone not in ADMIN_EMAILS."""
+    from datetime import timedelta
+    from sqlalchemy import func
+    from models import Game, GroupChallenge, OccasionReminder, User
+
+    admins = current_app.config.get("ADMIN_EMAILS") or set()
+    email = (current_user.email or "").strip().lower()
+    if not email or email not in admins:
+        abort(404)
+
+    now = utcnow()
+    d7 = now - timedelta(days=7)
+    d30 = now - timedelta(days=30)
+
+    def _counts(model, col=None):
+        ts = col or model.created_at
+        return {
+            "all": model.query.count(),
+            "d30": model.query.filter(ts >= d30).count(),
+            "d7": model.query.filter(ts >= d7).count(),
+        }
+
+    kpis = {
+        "users": _counts(User),
+        "cards": _counts(Card),
+        "games": _counts(Game),
+        "groups": _counts(GroupChallenge),
+        "reminders": {"all": OccasionReminder.query.count(), "d30": None, "d7": None},
+    }
+
+    card_by_tpl = (
+        db.session.query(Card.template, func.count(Card.id))
+        .group_by(Card.template)
+        .order_by(func.count(Card.id).desc())
+        .all()
+    )
+    game_by_type = (
+        db.session.query(Game.game_type, Game.status, func.count(Game.id))
+        .group_by(Game.game_type, Game.status)
+        .all()
+    )
+    g_summary = {}
+    for gtype, gstatus, cnt in game_by_type:
+        row = g_summary.setdefault(gtype, {"type": gtype, "total": 0, "active": 0, "done": 0})
+        row["total"] += cnt
+        if gstatus == "active":
+            row["active"] += cnt
+        else:
+            row["done"] += cnt
+    game_rows = sorted(g_summary.values(), key=lambda x: x["total"], reverse=True)
+
+    recent_cards = (
+        db.session.query(Card, User.email)
+        .join(User, User.id == Card.user_id)
+        .order_by(Card.created_at.desc())
+        .limit(25)
+        .all()
+    )
+    recent_games = (
+        db.session.query(Game, User.email)
+        .join(User, User.id == Game.user_id)
+        .order_by(Game.updated_at.desc())
+        .limit(25)
+        .all()
+    )
+    recent_users = User.query.order_by(User.created_at.desc()).limit(25).all()
+
+    return render_template(
+        "admin.html",
+        kpis=kpis,
+        card_by_tpl=card_by_tpl,
+        game_rows=game_rows,
+        recent_cards=recent_cards,
+        recent_games=recent_games,
+        recent_users=recent_users,
+        now=now,
+    )
 
 
 @bp.get("/robots.txt")

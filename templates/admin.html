@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Admin stats · Yule Love This{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block content %}
+<div class="narrow" style="width:min(860px,100% - 2rem)">
+  <h1 style="font-size:2.2rem;margin-bottom:.25rem">📊 Admin Overview</h1>
+  <p class="muted small" style="margin-top:0">Owner-only live snapshot · Updated {{ now.strftime('%d %b %Y, %H:%M UTC') }}</p>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.75rem;margin:1.2rem 0 1.6rem">
+    <div class="panel" style="padding:1rem;text-align:center">
+      <div class="muted small">Users</div>
+      <div style="font-size:2rem;font-weight:800;color:var(--gold)">{{ kpis.users.all }}</div>
+      <div class="small muted">{{ kpis.users.d7 }} in 7d · {{ kpis.users.d30 }} in 30d</div>
+    </div>
+    <div class="panel" style="padding:1rem;text-align:center">
+      <div class="muted small">Cards</div>
+      <div style="font-size:2rem;font-weight:800;color:#7dffc3">{{ kpis.cards.all }}</div>
+      <div class="small muted">{{ kpis.cards.d7 }} in 7d · {{ kpis.cards.d30 }} in 30d</div>
+    </div>
+    <div class="panel" style="padding:1rem;text-align:center">
+      <div class="muted small">1:1 Games</div>
+      <div style="font-size:2rem;font-weight:800;color:#7cc0ff">{{ kpis.games.all }}</div>
+      <div class="small muted">{{ kpis.games.d7 }} in 7d · {{ kpis.games.d30 }} in 30d</div>
+    </div>
+    <div class="panel" style="padding:1rem;text-align:center">
+      <div class="muted small">Group Challenges</div>
+      <div style="font-size:2rem;font-weight:800">{{ kpis.groups.all }}</div>
+      <div class="small muted">{{ kpis.groups.d7 }} in 7d · {{ kpis.groups.d30 }} in 30d</div>
+    </div>
+    <div class="panel" style="padding:1rem;text-align:center">
+      <div class="muted small">Reminders</div>
+      <div style="font-size:2rem;font-weight:800">{{ kpis.reminders.all }}</div>
+      <div class="small muted">Annual saved</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;margin-bottom:1.6rem">
+    <section class="panel" style="padding:1rem">
+      <h2 style="font-size:1.15rem;margin:0 0 .6rem">Cards by Design</h2>
+      {% if card_by_tpl %}
+      <div style="display:grid;gap:.35rem">
+        {% for tpl, cnt in card_by_tpl %}
+        <div style="display:flex;justify-content:space-between;font-size:.92rem">
+          <span>{{ tpl }}</span><span class="badge">{{ cnt }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<p class="muted small">No cards yet.</p>{% endif %}
+    </section>
+
+    <section class="panel" style="padding:1rem">
+      <h2 style="font-size:1.15rem;margin:0 0 .6rem">Games by Type</h2>
+      {% if game_rows %}
+      <div style="display:grid;gap:.35rem">
+        {% for r in game_rows %}
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:.92rem">
+          <span>{{ r.type }}</span>
+          <span>
+            <span class="badge ok">{{ r.active }} active</span>
+            <span class="badge">{{ r.done }} done</span>
+          </span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}<p class="muted small">No games yet.</p>{% endif %}
+    </section>
+  </div>
+
+  <section class="panel" style="padding:1rem;margin-bottom:1.4rem;overflow-x:auto">
+    <h2 style="font-size:1.2rem;margin:0 0 .6rem">Recent Cards (latest 25)</h2>
+    {% if recent_cards %}
+    <table style="width:100%;border-collapse:collapse;font-size:.88rem">
+      <thead><tr class="muted" style="text-align:left;border-bottom:1px solid var(--line)">
+        <th style="padding:.4rem .5rem">When</th><th style="padding:.4rem .5rem">User</th><th style="padding:.4rem .5rem">Design</th><th style="padding:.4rem .5rem">To</th><th style="padding:.4rem .5rem">Opens</th>
+      </tr></thead>
+      <tbody>
+        {% for c, uemail in recent_cards %}
+        <tr style="border-bottom:1px solid rgba(255,255,255,.06)">
+          <td style="padding:.4rem .5rem;white-space:nowrap">{{ c.created_at.strftime('%d %b %H:%M') }}</td>
+          <td style="padding:.4rem .5rem">{{ uemail }}</td>
+          <td style="padding:.4rem .5rem"><span class="badge">{{ c.template }}</span></td>
+          <td style="padding:.4rem .5rem">{{ c.to_name or '—' }}</td>
+          <td style="padding:.4rem .5rem">{{ c.open_count or 0 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted small">No cards yet.</p>{% endif %}
+  </section>
+
+  <section class="panel" style="padding:1rem;margin-bottom:1.4rem;overflow-x:auto">
+    <h2 style="font-size:1.2rem;margin:0 0 .6rem">Recent 1:1 Games (latest 25)</h2>
+    {% if recent_games %}
+    <table style="width:100%;border-collapse:collapse;font-size:.88rem">
+      <thead><tr class="muted" style="text-align:left;border-bottom:1px solid var(--line)">
+        <th style="padding:.4rem .5rem">Updated</th><th style="padding:.4rem .5rem">Owner</th><th style="padding:.4rem .5rem">Game</th><th style="padding:.4rem .5rem">Match</th><th style="padding:.4rem .5rem">Moves</th><th style="padding:.4rem .5rem">Status</th>
+      </tr></thead>
+      <tbody>
+        {% for g, uemail in recent_games %}
+        <tr style="border-bottom:1px solid rgba(255,255,255,.06)">
+          <td style="padding:.4rem .5rem;white-space:nowrap">{{ g.updated_at.strftime('%d %b %H:%M') }}</td>
+          <td style="padding:.4rem .5rem">{{ uemail }}</td>
+          <td style="padding:.4rem .5rem"><span class="badge">{{ g.game_type }}</span></td>
+          <td style="padding:.4rem .5rem">{{ g.player_a_name }} vs {{ g.player_b_name }}</td>
+          <td style="padding:.4rem .5rem">#{{ g.move_count }}</td>
+          <td style="padding:.4rem .5rem">{{ g.status }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted small">No games yet.</p>{% endif %}
+  </section>
+
+  <section class="panel" style="padding:1rem;overflow-x:auto">
+    <h2 style="font-size:1.2rem;margin:0 0 .6rem">Recent Users (latest 25)</h2>
+    {% if recent_users %}
+    <table style="width:100%;border-collapse:collapse;font-size:.88rem">
+      <thead><tr class="muted" style="text-align:left;border-bottom:1px solid var(--line)">
+        <th style="padding:.4rem .5rem">Joined</th><th style="padding:.4rem .5rem">Email</th><th style="padding:.4rem .5rem">Name</th><th style="padding:.4rem .5rem">Method</th>
+      </tr></thead>
+      <tbody>
+        {% for u in recent_users %}
+        <tr style="border-bottom:1px solid rgba(255,255,255,.06)">
+          <td style="padding:.4rem .5rem;white-space:nowrap">{{ u.created_at.strftime('%d %b %H:%M') }}</td>
+          <td style="padding:.4rem .5rem">{{ u.email }}</td>
+          <td style="padding:.4rem .5rem">{{ u.name or '—' }}</td>
+          <td style="padding:.4rem .5rem">{{ u.provider }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted small">No users yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

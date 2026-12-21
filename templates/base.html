@@ -65,9 +65,12 @@
     </a>
     <nav class="nav" aria-label="Main">
       {% if current_user.is_authenticated %}
-        <a href="{{ url_for('cards.create') }}">Make a card</a>
-        <a href="{{ url_for('cards.my_cards') }}">My cards</a>
+        <a href="{{ url_for('cards.create') }}">Make a Card or Game</a>
+        <a href="{{ url_for('cards.my_cards') }}">My Cards/Games</a>
         <a href="{{ url_for('pages.account') }}">Account</a>
+        {% if current_user.email and current_user.email.lower() in config.ADMIN_EMAILS %}
+        <a href="{{ url_for('pages.admin_stats') }}">Admin</a>
+        {% endif %}
         <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">Sign out</button></form>
       {% else %}
         <a href="{{ url_for('auth.login') }}">Sign in</a>
