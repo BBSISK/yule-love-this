@@ -571,6 +571,24 @@
         paint(true);
       });
     }
+
+    // Subtle 1-tap friendly nudge link after 12h (unstarted) or 24h (mid-game)
+    var nudgeEl = box.querySelector('.ylt-nudge-link');
+    var idle = state.idleHours || 0;
+    var threshold = (state.moveCount || 0) <= 1 ? 12 : 24;
+    if (state.status === 'active' && state.nudgeText && idle >= threshold) {
+      if (!nudgeEl) {
+        nudgeEl = el('a', 'btn btn-ghost btn-sm ylt-nudge-link', '👋 Send a friendly nudge');
+        nudgeEl.target = '_blank';
+        nudgeEl.rel = 'noopener';
+        box.appendChild(nudgeEl);
+      }
+      nudgeEl.href = 'https://wa.me/?text=' + encodeURIComponent(state.nudgeText);
+      nudgeEl.textContent = '👋 Nudge ' + opp + ' (' + (idle >= 24 ? Math.floor(idle / 24) + 'd' : Math.floor(idle) + 'h') + ' quiet)';
+      nudgeEl.hidden = false;
+    } else if (nudgeEl) {
+      nudgeEl.hidden = true;
+    }
   }
 
   window.YLT = window.YLT || {};

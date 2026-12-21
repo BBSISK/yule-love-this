@@ -207,6 +207,7 @@ class Game(db.Model):
     move_count = db.Column(db.Integer, nullable=False, default=0)
     status = db.Column(db.String(12), nullable=False, default="active")  # active | won_a | won_b | draw
     notify_turn = db.Column(db.Boolean, default=False, nullable=False)
+    nudged_at_move = db.Column(db.Integer, nullable=True)  # last move_count we sent a 48h creator reminder email for
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
     updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow, nullable=False)
     expires_at = db.Column(db.DateTime, nullable=False, index=True)

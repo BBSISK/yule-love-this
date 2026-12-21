@@ -81,12 +81,14 @@
           {% elif g.status == 'won_b' %}<span class="badge">{{ g.player_b_name }} won</span>
           {% elif g.status == 'draw' %}<span class="badge">🤝 Draw</span>
           {% elif g.turn == 'a' %}<span class="badge ok">🟢 Your turn</span>
-          {% else %}<span class="badge">⏳ Waiting for {{ g.player_b_name }}</span>{% endif %}
+          {% else %}<span class="badge">⏳ Waiting for {{ g.player_b_name }}{% if gp.idleHours and gp.idleHours >= 24 %} · {{ (gp.idleHours // 24)|int }}d{% elif gp.idleHours and gp.idleHours >= 12 %} · {{ gp.idleHours|int }}h{% endif %}</span>{% endif %}
         </p>
       </div>
       <div class="actions">
         <a class="btn" target="_blank" rel="noopener" href="{{ gp.myUrl }}">Open board</a>
-        {% if gp.shareText %}
+        {% if gp.nudgeText %}
+        <a class="btn btn-wa" target="_blank" rel="noopener" data-wa="{{ gp.nudgeText }}" href="#">👋 Nudge {{ g.player_b_name }}</a>
+        {% elif gp.shareText %}
         <a class="btn btn-wa" target="_blank" rel="noopener" data-wa="{{ gp.shareText }}" href="#">Send on WhatsApp</a>
         {% endif %}
         <form method="post" action="{{ url_for('games.delete_my_game', game_id=g.id) }}" data-confirm="Delete this game? Both player links will stop working.">

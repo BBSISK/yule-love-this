@@ -276,6 +276,65 @@ def _share_text(game, sender_role):
     return f"{opp_name}'s turn in {label}! {sender_name} played Move #{game.move_count}{san_txt}.{note_txt}{clk_txt} {opp_name}, tap to play: {url}"
 
 
+def _nudge_text(game, sender_role):
+    """Friendly, low-pressure WhatsApp nudge for a game that hasn't started or stalled."""
+    opp_role = "b" if sender_role == "a" else "a"
+    opp_name = game.player_b_name if opp_role == "b" else game.player_a_name
+    opp_token = game.token_b if opp_role == "b" else game.token_a
+    url = f"{_player_url(opp_token)}?n={game.move_count}"
+    label = _game_label(game.game_type)
+    if game.move_count <= 1:
+        return f"Hey {opp_name}! 👋 Still up for that {label} game? No rush — tap whenever you're ready: {url}"
+    return f"Hey {opp_name}! 👋 Friendly nudge — it's your turn in {label} (Move #{game.move_count + 1}). Pick it up whenever suits: {url}"
+
+
+def send_due_game_nudges():
+    """Send at most one reminder email per stalled turn (48h idle) to the game creator only."""
+    import urllib.parse
+    from datetime import timedelta
+    cutoff = utcnow() - timedelta(hours=48)
+    stale = Game.query.filter(
+        Game.status == "active",
+        Game.expires_at > utcnow(),
+        Game.updated_at <= cutoff,
+    ).all()
+    sent = 0
+    for game in stale:
+        if game.nudged_at_move == game.move_count:
+            continue
+        creator = db.session.get(User, game.user_id)
+        if not creator or not creator.email:
+            continue
+        label = _game_label(game.game_type)
+        opp_name = game.player_b_name
+        if game.turn == "a":
+            subj = f"Your turn in {label} with {opp_name} (waiting 48h)"
+            body = (
+                f"Your {label} game with {opp_name} has been waiting on you for 48 hours "
+                f"(Move #{game.move_count + 1}).\n\n"
+                f"Play your move whenever you're ready:\n{_player_url(game.token_a)}"
+            )
+        else:
+            nudge_msg = _nudge_text(game, "a")
+            wa_url = "https://wa.me/?text=" + urllib.parse.quote(nudge_msg)
+            subj = f"{label} with {opp_name} has been quiet for 48h"
+            body = (
+                f"Your {label} game with {opp_name} hasn't had a move in 48 hours "
+                f"(waiting on {opp_name} — Move #{game.move_count + 1}).\n\n"
+                f"Send {opp_name} a friendly nudge on WhatsApp:\n{wa_url}\n\n"
+                f"Or open the board:\n{_player_url(game.token_a)}"
+            )
+        try:
+            send_email(creator.email, subj, body)
+            game.nudged_at_move = game.move_count
+            sent += 1
+        except Exception:
+            current_app.logger.exception("game nudge email failed for game %s", game.id)
+    if sent:
+        db.session.commit()
+    return {"nudged": sent}
+
+
 def _notify_opponent_move(game, moved_role, note):
     """Game turn comms are intentionally WhatsApp-only (push & turn emails paused)."""
     return
@@ -340,6 +399,8 @@ def game_payload_for(game, role):
         "myUrl": _player_url(my_tok),
         "oppUrl": _player_url(opp_token) if can_handoff else None,
         "shareText": _share_text(game, role) if can_handoff else None,
+        "idleHours": round(max(0.0, (utcnow() - (game.updated_at or utcnow())).total_seconds()) / 3600.0, 1),
+        "nudgeText": _nudge_text(game, role) if (game.status == "active" and game.turn != role) else None,
         "moveUrl": url_for("games.make_move", token=my_tok),
         "rematchUrl": url_for("games.rematch", token=my_tok),
         "restartRequestUrl": url_for("games.request_restart", token=my_tok),
@@ -571,10 +632,13 @@ def view_game(token):
     og_url = _player_url(token)
     end_q = request.args.get("end", "")
     move_q = request.args.get("m", "")
+    nudge_q = request.args.get("n", "")
     if re.fullmatch(r"\d{1,5}", end_q):
         og_url = f"{og_url}?end={end_q}"
     elif re.fullmatch(r"\d{1,5}", move_q):
         og_url = f"{og_url}?m={move_q}"
+    elif re.fullmatch(r"\d{1,5}", nudge_q):
+        og_url = f"{og_url}?n={nudge_q}"
     return render_template(
         tpl_name,
         game=game,

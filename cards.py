@@ -713,7 +713,13 @@ def cron_reminders():
     key = current_app.config.get("CRON_KEY")
     if not key or not hmac.compare_digest(request.headers.get("X-Cron-Key", ""), key):
         abort(404)
-    return jsonify(send_due_reminders())
+    res = send_due_reminders()
+    try:
+        from games import send_due_game_nudges
+        res["game_nudges"] = send_due_game_nudges()
+    except Exception:
+        current_app.logger.exception("game nudge cron failed")
+    return jsonify(res)
 
 
 @bp.post("/c/<token>/opened")

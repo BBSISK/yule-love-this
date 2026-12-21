@@ -162,6 +162,10 @@ def register_cli(app):
             with db.engine.begin() as conn:
                 conn.execute(text("ALTER TABLE games ADD COLUMN pair_key VARCHAR(120)"))
             click.echo("Added games.pair_key column.")
+        if "nudged_at_move" not in gcols:
+            with db.engine.begin() as conn:
+                conn.execute(text("ALTER TABLE games ADD COLUMN nudged_at_move INTEGER"))
+            click.echo("Added games.nudged_at_move column.")
         # Backfill pair_key for any games created before this column existed
         missing = Game.query.filter(Game.pair_key.is_(None)).all()
         if missing:
