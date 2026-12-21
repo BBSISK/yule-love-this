@@ -725,6 +725,7 @@
     const isC4 = g.game_type === 'connect4';
     const isDr = g.game_type === 'draughts';
     const isBs = g.game_type === 'battleship';
+    const tg = $('#sent-try-games'); if (tg) tg.hidden = true;
     const h3 = $('#sent-area h3'); if (h3) h3.textContent = isChess ? 'Your Chess game is ready ♟️' : (isC4 ? 'Your Connect Four game is ready 🔴' : (isDr ? 'Your Draughts game is ready ⛃' : (isBs ? 'Your Battleships fleet is ready ⚓' : 'Your game is ready 🎮')));
     const sub = $('#sent-area p.muted'); if (sub) sub.textContent = (isChess || isC4 || isDr || isBs) ? 'Open your board to make Move #1 — you get the WhatsApp link right after.' : 'Send this link to your opponent on WhatsApp so they can make their move.';
     $('#wa-btn').href = 'https://wa.me/?text=' + encodeURIComponent(g.share_text);
@@ -751,6 +752,7 @@
     $('#create').disabled = false;
     status('');
     $('#send-area').hidden = true; $('#sent-area').hidden = false;
+    const tg = $('#sent-try-games'); if (tg) tg.hidden = false;
     $('#wa-btn').href = 'https://wa.me/?text=' + encodeURIComponent(c.share_text);
     $('#share-link').value = c.url;
     $('#view-btn').href = c.url;

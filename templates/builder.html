@@ -214,6 +214,10 @@
             <button class="chip" type="button" id="reuse-card">✨ Reuse this card for someone else</button>
             <button class="chip" type="button" id="another">Start fresh</button>
           </div>
+          <div id="sent-try-games" style="margin-top:1rem;padding:.75rem .9rem;border-radius:14px;background:rgba(125,255,195,.07);border:1px solid rgba(125,255,195,.28);text-align:center">
+            <p class="small" style="margin:0 0 .45rem"><strong>🎮 Fancy a game next?</strong> Challenge a friend to Chess, Connect 4, Battleships &amp; more on WhatsApp.</p>
+            <a class="btn btn-sm" href="{{ url_for('cards.create', cat='games') }}">Try a 1:1 Game →</a>
+          </div>
         </div>
       </section>
     </form>
