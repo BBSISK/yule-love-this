@@ -572,10 +572,10 @@
       });
     }
 
-    // Subtle 1-tap friendly nudge link after 12h (unstarted) or 24h (mid-game)
+    // Subtle 1-tap friendly nudge link after 48h idle
     var nudgeEl = box.querySelector('.ylt-nudge-link');
     var idle = state.idleHours || 0;
-    var threshold = (state.moveCount || 0) <= 1 ? 12 : 24;
+    var threshold = 48;
     if (state.status === 'active' && state.nudgeText && idle >= threshold) {
       var nKey = 'ylt_nudge_' + (state.id || '') + '_' + (state.moveCount || 0);
       var fmtNudgeAgo = function (ts) {

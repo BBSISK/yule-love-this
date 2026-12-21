@@ -41,9 +41,17 @@
       a.addEventListener('click', function (e) {
         let prev = 0;
         try { prev = Number(localStorage.getItem(nudgeKey) || 0); } catch (err) {}
-        if (prev > 0 && !window.confirm('You already nudged ' + opp + ' (' + fmtAgo(prev) + ') for this move. Send another nudge on WhatsApp?')) {
-          e.preventDefault();
-          return;
+        if (prev > 0) {
+          if (!window.confirm('You already nudged ' + opp + ' (' + fmtAgo(prev) + ') for this move. Send another nudge on WhatsApp?')) {
+            e.preventDefault();
+            return;
+          }
+        } else if (a.getAttribute('data-nudge-early') === '1') {
+          const left = a.getAttribute('data-nudge-left') || 'under 48h';
+          if (!window.confirm(opp + ' still has ' + left + ' before a normal 48h nudge. Send a nudge early on WhatsApp anyway?')) {
+            e.preventDefault();
+            return;
+          }
         }
         const now = Date.now();
         try { localStorage.setItem(nudgeKey, String(now)); } catch (err) {}
