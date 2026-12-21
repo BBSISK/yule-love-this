@@ -150,6 +150,7 @@
       cloudPart: '/static/img/baby-shower-bg.jpg',
       ringBox: '/static/img/engagement-party-bg.jpg',
       hearthGlow: cfg && cfg.template === 'anniversary' ? '/static/img/anniversary-bg.jpg' : '/static/img/christmas-drinks-bg.jpg',
+      guiltyPeek: '/static/img/sorry-bg.jpg',
     };
     if (bgMap[kind]) {
       overlay.style.backgroundImage = 'linear-gradient(rgba(10,10,18,.42), rgba(10,10,18,.52)), url("' + bgMap[kind] + '")';
@@ -259,6 +260,28 @@
         finish(1050);
       });
       center.append(flame, cap);
+      overlay.append(dim, center);
+    } else if (kind === 'guiltyPeek') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const peek = el('button', 'ir-flame-btn', '🐾');
+      peek.type = 'button';
+      peek.setAttribute('aria-label', 'Tap to see who did it');
+      const cap = el('p', 'ir-prompt', 'Uh oh… who did this?');
+      const subBtn = el('button', 'btn ir-cta', 'Tap to see 👀');
+      subBtn.type = 'button';
+      const go = () => {
+        if (opened) return;
+        if (!reduce) {
+          SFX.pop();
+          SFX.chime([329.63, 392.0, 523.25, 659.25]);
+          burst(overlay, ['#fffdf7', '#f5e8cc', '#ffd86b', '#d9c5a0'], 72, 0.52);
+        }
+        finish(780);
+      };
+      peek.addEventListener('click', go);
+      subBtn.addEventListener('click', go);
+      center.append(peek, cap, subBtn);
       overlay.append(dim, center);
     } else {
       /* ringBox: midnight velvet jewellery box with diamond flash */

@@ -94,8 +94,8 @@ TEMPLATES = {
     },
     "sorry": {
         "name": "Sorry! My bad...",
-        "headline": "Sorry! My bad...",
-        "message": "Hands up — that one was completely on me. Really sorry about it, hope we're good? Next coffee's on me!",
+        "headline": "Oops... my bad!",
+        "message": "I'd blame the dog, except it was definitely me. Really sorry about that — forgive me? (Coffee or treats included!)",
     },
     "good-luck": {
         "name": "Good Luck",

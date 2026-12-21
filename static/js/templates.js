@@ -856,7 +856,7 @@
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'sorry': {
-      name: 'Sorry! My bad...', emoji: '🙏', inviteReveal: 'hearthGlow', noSnow: true, fullPhoto: true,
+      name: 'Sorry! My bad...', emoji: '🐶', inviteReveal: 'guiltyPeek', noSnow: true, fullPhoto: true,
       wall: wallSorry,
       palette: { ink: '#fdf6ea', panel: 'rgba(24,18,15,.80)', accent: '#ffd86b', floorA: '#281d18', floorB: '#110c09', wrap: '#3d2c25', ribbon: '#ffd86b', page: '#16100d', glow: 'rgba(255,216,107,.40)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
