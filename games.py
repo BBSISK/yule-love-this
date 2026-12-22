@@ -894,6 +894,30 @@ def clock_timeout(token):
     return jsonify(game_payload_for(game, role))
 
 
+@bp.post("/my/games/<int:game_id>/pause-clock")
+@login_required
+def pause_clock_owner(game_id):
+    """Creator escape hatch: pause an accidentally started timed-chess clock without deducting time."""
+    game = db.session.get(Game, game_id)
+    if not game or game.user_id != current_user.id or game.game_type != "chess":
+        abort(404)
+    st = game.state
+    clk = st.get("clock")
+    if not clk:
+        flash("That game isn't using a chess clock.", "error")
+        return redirect(url_for("cards.my_cards"))
+    clk["turn_started_at"] = None
+    clk["timeout"] = False
+    st["clock"] = clk
+    saved_updated = game.updated_at
+    game.set_state(st)
+    game.updated_at = saved_updated
+    db.session.commit()
+    whose = game.player_a_name if game.turn == "a" else game.player_b_name
+    flash(f"Clock paused for {whose}'s turn — no time was deducted.", "ok")
+    return redirect(url_for("cards.my_cards"))
+
+
 def _spawn_rematch(game, starter):
     next_game = Game(
         user_id=game.user_id,

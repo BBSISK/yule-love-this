@@ -118,6 +118,11 @@
       </div>
       <div class="actions">
         <a class="btn" target="_blank" rel="noopener" href="{{ gp.myUrl }}">Open board</a>
+        {% if g.game_type == 'chess' and gp.clock and gp.clock.running %}
+        <form method="post" action="{{ url_for('games.pause_clock_owner', game_id=g.id) }}" data-confirm="Pause the running clock on this turn without deducting any time?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost" type="submit">⏸ Pause clock</button>
+        </form>
+        {% endif %}
         {% if gp.nudgeText %}
           {% if (gp.idleHours or 0) >= 48 %}
           <a class="btn btn-wa" target="_blank" rel="noopener" data-wa="{{ gp.nudgeText }}" data-nudge-key="ylt_nudge_{{ g.id }}_{{ g.move_count }}" data-nudge-name="{{ g.player_b_name }}" href="#">👋 Nudge {{ g.player_b_name }}</a>

@@ -67,6 +67,10 @@
         oppBox.classList.toggle('is-low', oppRem <= 30 && state.status === 'active');
       }
       if (ready) {
+        const rTitle = $('#ready-title');
+        if (rTitle) rTitle.textContent = `⏱️ ${state.myName}'s turn (${state.myMark} · Move #${state.moveCount + 1})`;
+        const sBtn = $('#chess-start-clock');
+        if (sBtn) sBtn.textContent = `▶️ Yes, I'm ${state.myName} — Start my clock`;
         $('#ready-my-time').textContent = fmtClock(myRem);
         $('#ready-opp-name').textContent = state.oppName;
         $('#ready-opp-time').textContent = fmtClock(oppRem);

@@ -133,7 +133,35 @@
     requestAnimationFrame(tick);
   }
 
+  function checkIdentity(state) {
+    if (!state || !state.seriesId || !state.role || state.status !== 'active') return;
+    var top = document.querySelector('.game-top');
+    if (!top) return;
+    var key = 'ylt_role_' + state.seriesId;
+    var saved = '';
+    try { saved = localStorage.getItem(key) || ''; } catch (e) {}
+    var warn = top.querySelector('.ylt-wrong-link');
+    if (!saved) {
+      // Remember the role the first time this device opens a game link (only on active play)
+      try { localStorage.setItem(key, state.role); } catch (e) {}
+      if (warn) warn.hidden = true;
+      return;
+    }
+    if (saved !== state.role) {
+      if (!warn) {
+        warn = el('div', 'ylt-wrong-link');
+        warn.style.cssText = 'margin:.5rem auto 0;max-width:440px;padding:.55rem .8rem;border-radius:12px;background:rgba(255,193,7,.16);border:1px solid rgba(255,193,7,.55);color:#ffe499;font-size:.86rem;font-weight:700;text-align:center;';
+        top.appendChild(warn);
+      }
+      warn.textContent = '⚠️ Heads up — this is ' + (state.myName || 'your opponent') + '’s private link (you previously played as ' + (state.oppName || 'the other player') + ' on this device).';
+      warn.hidden = false;
+    } else if (warn) {
+      warn.hidden = true;
+    }
+  }
+
   function render(host, state) {
+    checkIdentity(state);
     if (!host || !state) return;
     clear(host);
 
