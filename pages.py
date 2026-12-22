@@ -85,9 +85,23 @@ def admin_stats():
             "d7": model.query.filter(ts >= d7).count(),
         }
 
+    guest_email = "guest@yule-love-this.local"
+    real_users_q = User.query.filter(User.email != guest_email)
+    remixes_q = Card.query.join(User, User.id == Card.user_id).filter(User.email == guest_email)
+
     kpis = {
-        "users": _counts(User),
+        "users": {
+            "all": real_users_q.count(),
+            "d30": real_users_q.filter(User.created_at >= d30).count(),
+            "d7": real_users_q.filter(User.created_at >= d7).count(),
+        },
         "cards": _counts(Card),
+        "remixes": {
+            "all": remixes_q.count(),
+            "d30": remixes_q.filter(Card.created_at >= d30).count(),
+            "d7": remixes_q.filter(Card.created_at >= d7).count(),
+            "opened": remixes_q.filter(Card.open_count > 0).count(),
+        },
         "games": _counts(Game),
         "groups": _counts(GroupChallenge),
         "reminders": {"all": OccasionReminder.query.count(), "d30": None, "d7": None},
@@ -95,6 +109,14 @@ def admin_stats():
 
     card_by_tpl = (
         db.session.query(Card.template, func.count(Card.id))
+        .group_by(Card.template)
+        .order_by(func.count(Card.id).desc())
+        .all()
+    )
+    remix_by_tpl = (
+        db.session.query(Card.template, func.count(Card.id))
+        .join(User, User.id == Card.user_id)
+        .filter(User.email == guest_email)
         .group_by(Card.template)
         .order_by(func.count(Card.id).desc())
         .all()
@@ -128,12 +150,14 @@ def admin_stats():
         .limit(25)
         .all()
     )
-    recent_users = User.query.order_by(User.created_at.desc()).limit(25).all()
+    recent_users = real_users_q.order_by(User.created_at.desc()).limit(25).all()
 
     return render_template(
         "admin.html",
         kpis=kpis,
         card_by_tpl=card_by_tpl,
+        remix_by_tpl=remix_by_tpl,
+        guest_email=guest_email,
         game_rows=game_rows,
         recent_cards=recent_cards,
         recent_games=recent_games,
