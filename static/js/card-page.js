@@ -280,6 +280,7 @@
     const rmClose = document.getElementById('remix-close');
     const rmTo = document.getElementById('remix-to');
     const rmFrom = document.getElementById('remix-from');
+    const rmSignoff = document.getElementById('remix-signoff');
     const rmMsg = document.getElementById('remix-msg');
     const rmPhoto = document.getElementById('remix-photo');
     const rmPhotoText = document.getElementById('remix-photo-text');
@@ -291,6 +292,12 @@
     const rmPreview = document.getElementById('remix-preview');
     const rmAgain = document.getElementById('remix-again');
     const rmCopyStatus = document.getElementById('remix-copy-status');
+    remixBox.querySelectorAll('.remix-signoff-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (rmSignoff) rmSignoff.value = btn.dataset.signoff || '';
+      });
+    });
+
     const MAX_PHOTOS = 3;
     const tplBtns = Array.from(remixBox.querySelectorAll('.remix-tpl-btn'));
     const activeBtn = tplBtns.find((b) => b.getAttribute('aria-pressed') === 'true') || tplBtns[0];
@@ -388,6 +395,7 @@
       if (selectedTpl) fd.append('template', selectedTpl);
       fd.append('to', rmTo.value.trim());
       fd.append('from', fromVal);
+      if (rmSignoff) fd.append('signoff', rmSignoff.value.trim());
       fd.append('message', msgVal);
       selectedPhotos.forEach((p) => fd.append('photo', p.file));
 

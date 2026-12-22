@@ -49,6 +49,16 @@
           </div>
         </div>
         <div class="field">
+          <label for="remix-signoff">Sign-off <span class="muted">(optional — leave blank for just your name)</span></label>
+          <div class="remix-signoff-chips" role="group" aria-label="Quick sign-off choices">
+            <button type="button" class="chip remix-signoff-btn" data-signoff="With love from">With love from</button>
+            <button type="button" class="chip remix-signoff-btn" data-signoff="Best wishes from">Best wishes from</button>
+            <button type="button" class="chip remix-signoff-btn" data-signoff="Cheers from">Cheers from</button>
+            <button type="button" class="chip remix-signoff-btn" data-signoff="">No greeting</button>
+          </div>
+          <input type="text" id="remix-signoff" maxlength="40" placeholder="Leave blank for just your name" value="With love from">
+        </div>
+        <div class="field">
           <label for="remix-msg">Your message</label>
           <textarea id="remix-msg" rows="3" maxlength="{{ max_message_chars }}">{{ remix_default_msg }}</textarea>
         </div>

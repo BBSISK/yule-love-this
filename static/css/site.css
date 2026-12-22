@@ -283,6 +283,8 @@ input[type=time], select {
 .remix-sub { margin: 0; line-height: 1.4; }
 .remix-picker-label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .35rem; color: var(--muted); }
 .remix-tpl-picker { display: flex; flex-wrap: wrap; gap: .45rem; }
+.remix-signoff-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .4rem; }
+.remix-signoff-btn { font-size: .8rem; padding: .28rem .6rem; }
 .remix-tpl-btn[aria-pressed="true"] {
   border-color: var(--gold, #ffd36b);
   background: rgba(255, 214, 118, .18);

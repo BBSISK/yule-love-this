@@ -827,6 +827,7 @@ def card_remix(token):
 
     from_name = clean(src.get("from"), cfg["MAX_NAME_CHARS"])
     to_name = clean(src.get("to"), cfg["MAX_NAME_CHARS"]) or None
+    signoff = clean(src.get("signoff"), 40) if src.get("signoff") is not None else None  # None = default; "" = just the name
     message = clean(src.get("message"), cfg["MAX_MESSAGE_CHARS"], multiline=True)
     if not from_name:
         return jsonify(error="Add your name so they know who it's from."), 400
@@ -850,6 +851,7 @@ def card_remix(token):
         headline=tpl["headline"],
         to_name=to_name,
         from_name=from_name,
+        signoff=signoff,
         message=message,
         emoji_json=(orig.emoji_json or "[]") if tpl_key == orig.template else "[]",
         notify_open=False,
