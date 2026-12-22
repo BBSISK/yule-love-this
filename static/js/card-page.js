@@ -6,6 +6,7 @@
   const card = YLT.renderCard(host, data, {
     onOpen: function () {
       after.classList.add('show');
+      if (remixCta) remixCta.hidden = false;
       if (react) react.hidden = false;
       if (rsvp) rsvp.hidden = false;
       armPhotoHint();
@@ -269,7 +270,8 @@
     });
     window.addEventListener('appinstalled', function () { install.hidden = true; });
   }
-  /* ---- Quick-Remix ("Pass this style on" without leaving WhatsApp) ---- */
+  /* ---- Quick-Remix ("Recycle this card" without leaving WhatsApp) ---- */
+  const remixCta = document.getElementById('remix-cta');
   const remixToggle = document.getElementById('remix-toggle');
   const remixBox = document.getElementById('remix-box');
   if (remixToggle && remixBox && remixBox.dataset.remixUrl) {
@@ -281,6 +283,7 @@
     const rmMsg = document.getElementById('remix-msg');
     const rmPhoto = document.getElementById('remix-photo');
     const rmPhotoText = document.getElementById('remix-photo-text');
+    const rmThumbs = document.getElementById('remix-thumbs');
     const rmSend = document.getElementById('remix-send');
     const rmErr = document.getElementById('remix-err');
     const rmWa = document.getElementById('remix-wa');
@@ -288,7 +291,49 @@
     const rmPreview = document.getElementById('remix-preview');
     const rmAgain = document.getElementById('remix-again');
     const rmCopyStatus = document.getElementById('remix-copy-status');
+    const MAX_PHOTOS = 3;
+    let selectedPhotos = []; // [{ file, url }]
     let lastUrl = '';
+
+    const clearPhotos = () => {
+      selectedPhotos.forEach((p) => { try { URL.revokeObjectURL(p.url); } catch (e) {} });
+      selectedPhotos = [];
+      rmPhoto.value = '';
+      renderThumbs();
+    };
+
+    const renderThumbs = () => {
+      rmThumbs.innerHTML = '';
+      if (!selectedPhotos.length) {
+        rmThumbs.hidden = true;
+        rmPhotoText.textContent = 'Add up to 3 pictures (optional)';
+        return;
+      }
+      rmThumbs.hidden = false;
+      selectedPhotos.forEach((item, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'remix-thumb';
+        const img = document.createElement('img');
+        img.src = item.url;
+        img.alt = 'Selected picture ' + (idx + 1);
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'remix-thumb-rm';
+        rm.setAttribute('aria-label', 'Remove picture ' + (idx + 1));
+        rm.textContent = '✕';
+        rm.addEventListener('click', () => {
+          try { URL.revokeObjectURL(item.url); } catch (e) {}
+          selectedPhotos.splice(idx, 1);
+          renderThumbs();
+        });
+        wrap.append(img, rm);
+        rmThumbs.append(wrap);
+      });
+      const left = MAX_PHOTOS - selectedPhotos.length;
+      rmPhotoText.textContent = left > 0
+        ? ('Add another picture (' + selectedPhotos.length + '/' + MAX_PHOTOS + ')')
+        : (MAX_PHOTOS + '/' + MAX_PHOTOS + ' pictures added');
+    };
 
     const setRemixOpen = (open) => {
       remixBox.hidden = !open;
@@ -306,8 +351,13 @@
     if (rmClose) rmClose.addEventListener('click', () => setRemixOpen(false));
 
     rmPhoto.addEventListener('change', () => {
-      const f = rmPhoto.files && rmPhoto.files[0];
-      rmPhotoText.textContent = f ? ('Photo: ' + f.name) : 'Add a photo (optional)';
+      const files = Array.from(rmPhoto.files || []);
+      for (const f of files) {
+        if (selectedPhotos.length >= MAX_PHOTOS) break;
+        selectedPhotos.push({ file: f, url: URL.createObjectURL(f) });
+      }
+      rmPhoto.value = '';
+      renderThumbs();
     });
 
     rmSend.addEventListener('click', async () => {
@@ -320,7 +370,7 @@
       fd.append('to', rmTo.value.trim());
       fd.append('from', fromVal);
       fd.append('message', msgVal);
-      if (rmPhoto.files && rmPhoto.files[0]) fd.append('photo', rmPhoto.files[0]);
+      selectedPhotos.forEach((p) => fd.append('photo', p.file));
 
       const origLabel = rmSend.textContent;
       rmSend.disabled = true;
@@ -356,8 +406,7 @@
 
     rmAgain.addEventListener('click', () => {
       rmTo.value = '';
-      rmPhoto.value = '';
-      rmPhotoText.textContent = 'Add a photo (optional)';
+      clearPhotos();
       rmMsg.value = remixBox.dataset.defaultMsg || '';
       rmErr.textContent = '';
       rmDone.hidden = true;

@@ -830,29 +830,36 @@ def card_remix(token):
         expires_at=utcnow() + timedelta(days=14),
     )
 
-    stored_key = None
-    f = request.files.get("photo")
-    if f and f.filename:
+    stored_keys = []
+    max_photos = min(3, cfg.get("MAX_PHOTOS_PER_CARD", 3))
+    uploads = [f for f in request.files.getlist("photo") if f and f.filename][:max_photos]
+    for f in uploads:
         try:
             photo_bytes = process_photo(f.read(), cfg["PHOTO_MAX_EDGE"], cfg["PHOTO_JPEG_QUALITY"])
         except BadImage as e:
+            for k in stored_keys:
+                try:
+                    storage().delete(k)
+                except Exception:
+                    current_app.logger.exception("Could not clean up remix photo %s", k)
             return jsonify(error=str(e)), 400
-        stored_key = f"cards/{secrets.token_hex(16)}.jpg"
-        storage().put(stored_key, photo_bytes)
+        key = f"cards/{secrets.token_hex(16)}.jpg"
+        storage().put(key, photo_bytes)
+        stored_keys.append(key)
 
     try:
         db.session.add(new_card)
         db.session.flush()
-        if stored_key:
-            db.session.add(Photo(user_id=guest.id, card_id=new_card.id, storage_key=stored_key, position=0))
+        for pos, key in enumerate(stored_keys):
+            db.session.add(Photo(user_id=guest.id, card_id=new_card.id, storage_key=key, position=pos))
         db.session.commit()
     except Exception:
         db.session.rollback()
-        if stored_key:
+        for k in stored_keys:
             try:
-                storage().delete(stored_key)
+                storage().delete(k)
             except Exception:
-                current_app.logger.exception("Could not clean up remix photo %s", stored_key)
+                current_app.logger.exception("Could not clean up remix photo %s", k)
         raise
 
     url = f"{cfg['BASE_URL']}/c/{new_card.token}"
