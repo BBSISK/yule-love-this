@@ -294,6 +294,7 @@
       remixBox.hidden = !open;
       remixToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       if (open) {
+        if (window.YLT && YLT.music) YLT.music.stop(); // hush any ambient drone/music while remixing
         if (chips && !chips.hidden) {
           chips.hidden = true;
           if (shareToggle) shareToggle.setAttribute('aria-expanded', 'false');
