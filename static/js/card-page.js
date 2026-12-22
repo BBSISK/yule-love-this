@@ -210,7 +210,7 @@
       hint.hidden = false;
       requestAnimationFrame(() => hint.classList.add('show'));
       hideT = setTimeout(hide, 8000);
-    }, 10000);
+    }, 3000);
   }
 
   /* ---- Make your own · Share ----
