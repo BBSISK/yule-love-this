@@ -582,7 +582,16 @@ def view_card(token):
                                opens_label=_nice_date(card.opens_at),
                                og_url=f"{current_app.config['BASE_URL']}/c/{card.token}")
     tpl = catalog.TEMPLATES.get(card.template, {})
-    remix_candidates = [card.template, "reindeer-dog-xmas", "cat-tree-xmas", "candle"]
+    remix_candidates = [
+        card.template,
+        "reindeer-dog-xmas",
+        "cat-tree-xmas",
+        "candle",
+        "frost",
+        "snow-globe",
+        "cracker",
+        "our-pups-xmas",
+    ]
     remix_choices = []
     seen_tpl = set()
     for tkey in remix_candidates:
@@ -590,15 +599,14 @@ def view_card(token):
             continue
         seen_tpl.add(tkey)
         tinfo = catalog.TEMPLATES[tkey]
-        icon = "🐶" if tkey == "reindeer-dog-xmas" else ("😼" if tkey == "cat-tree-xmas" else ("🕯️" if tkey == "candle" else "✨"))
         remix_choices.append({
             "key": tkey,
             "name": tinfo["name"],
             "message": tinfo["message"],
-            "icon": icon,
+            "thumb": url_for("static", filename=f"img/og-{tkey}.jpg"),
             "is_orig": tkey == card.template,
         })
-        if len(remix_choices) >= 3:
+        if len(remix_choices) >= 6:
             break
     return render_template("card.html", card=card, config=dict(card.public_config(), reactions=catalog.REACTIONS),
                            is_invite=card.template in catalog.INVITE_DESIGNS,

@@ -31,9 +31,15 @@
         {% if remix_choices|length > 1 %}
         <div class="field">
           <span class="remix-picker-label">Pick a style</span>
-          <div class="remix-tpl-picker" role="group" aria-label="Choose card style">
+          <div class="remix-tpl-grid" role="group" aria-label="Choose card style">
             {% for ch in remix_choices %}
-            <button type="button" class="chip remix-tpl-btn" data-tpl="{{ ch.key }}" data-msg="{{ ch.message }}" aria-pressed="{{ 'true' if ch.is_orig else 'false' }}">{{ ch.icon }} {{ ch.name }}{% if ch.is_orig %} (this one){% endif %}</button>
+            <button type="button" class="remix-tpl-btn remix-tpl-card" data-tpl="{{ ch.key }}" data-msg="{{ ch.message }}" aria-pressed="{{ 'true' if ch.is_orig else 'false' }}">
+              <span class="remix-tpl-img-wrap">
+                <img src="{{ ch.thumb }}" alt="{{ ch.name }}" loading="lazy">
+                {% if ch.is_orig %}<span class="remix-tpl-tag">This card</span>{% endif %}
+              </span>
+              <span class="remix-tpl-name">{{ ch.name }}</span>
+            </button>
             {% endfor %}
           </div>
         </div>
