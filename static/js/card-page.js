@@ -292,8 +292,26 @@
     const rmAgain = document.getElementById('remix-again');
     const rmCopyStatus = document.getElementById('remix-copy-status');
     const MAX_PHOTOS = 3;
+    const tplBtns = Array.from(remixBox.querySelectorAll('.remix-tpl-btn'));
+    const activeBtn = tplBtns.find((b) => b.getAttribute('aria-pressed') === 'true') || tplBtns[0];
+    let selectedTpl = activeBtn ? activeBtn.dataset.tpl : '';
+    let lastDefaultMsg = (activeBtn && activeBtn.dataset.msg) || (remixBox.dataset.defaultMsg || '');
     let selectedPhotos = []; // [{ file, url }]
     let lastUrl = '';
+
+    tplBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextTpl = btn.dataset.tpl || '';
+        const nextDefault = btn.dataset.msg || '';
+        tplBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        // Auto-swap starter message only if the user hasn't customised it yet
+        if (!rmMsg.value.trim() || rmMsg.value.trim() === lastDefaultMsg.trim()) {
+          rmMsg.value = nextDefault;
+        }
+        selectedTpl = nextTpl;
+        lastDefaultMsg = nextDefault;
+      });
+    });
 
     const clearPhotos = () => {
       selectedPhotos.forEach((p) => { try { URL.revokeObjectURL(p.url); } catch (e) {} });
@@ -367,6 +385,7 @@
       if (!fromVal) { rmErr.textContent = "Add your name so they know who it's from."; rmFrom.focus(); return; }
       if (!msgVal) { rmErr.textContent = 'Write a short message first.'; rmMsg.focus(); return; }
       const fd = new FormData();
+      if (selectedTpl) fd.append('template', selectedTpl);
       fd.append('to', rmTo.value.trim());
       fd.append('from', fromVal);
       fd.append('message', msgVal);
@@ -377,6 +396,7 @@
       rmSend.textContent = 'Creating your card…';
       try {
         const res = await fetch(remixBox.dataset.remixUrl, { method: 'POST', body: fd });
+        if (res.status === 413) throw new Error('Those pictures are too large together. Try smaller photos or fewer than 3.');
         const body = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(body.error || "Sorry, couldn't create the card. Please try again.");
         lastUrl = body.url || '';
@@ -407,7 +427,7 @@
     rmAgain.addEventListener('click', () => {
       rmTo.value = '';
       clearPhotos();
-      rmMsg.value = remixBox.dataset.defaultMsg || '';
+      rmMsg.value = lastDefaultMsg || remixBox.dataset.defaultMsg || '';
       rmErr.textContent = '';
       rmDone.hidden = true;
       rmForm.hidden = false;

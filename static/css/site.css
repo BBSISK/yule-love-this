@@ -281,6 +281,13 @@ input[type=time], select {
 .remix-close { background: none; border: 0; color: var(--muted); font-size: 1.1rem; cursor: pointer; padding: .2rem .45rem; border-radius: 8px; }
 .remix-close:hover { background: rgba(255,255,255,.08); color: #fff; }
 .remix-sub { margin: 0; line-height: 1.4; }
+.remix-picker-label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .35rem; color: var(--muted); }
+.remix-tpl-picker { display: flex; flex-wrap: wrap; gap: .45rem; }
+.remix-tpl-btn[aria-pressed="true"] {
+  border-color: var(--gold, #ffd36b);
+  background: rgba(255, 214, 118, .18);
+  color: #fff;
+}
 .remix-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
 @media (max-width: 480px) { .remix-row { grid-template-columns: 1fr; } }
 .remix-photo-label {

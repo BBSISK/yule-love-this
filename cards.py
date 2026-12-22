@@ -582,10 +582,29 @@ def view_card(token):
                                opens_label=_nice_date(card.opens_at),
                                og_url=f"{current_app.config['BASE_URL']}/c/{card.token}")
     tpl = catalog.TEMPLATES.get(card.template, {})
+    remix_candidates = [card.template, "reindeer-dog-xmas", "cat-tree-xmas", "candle"]
+    remix_choices = []
+    seen_tpl = set()
+    for tkey in remix_candidates:
+        if tkey in seen_tpl or tkey not in catalog.TEMPLATES:
+            continue
+        seen_tpl.add(tkey)
+        tinfo = catalog.TEMPLATES[tkey]
+        icon = "🐶" if tkey == "reindeer-dog-xmas" else ("😼" if tkey == "cat-tree-xmas" else ("🕯️" if tkey == "candle" else "✨"))
+        remix_choices.append({
+            "key": tkey,
+            "name": tinfo["name"],
+            "message": tinfo["message"],
+            "icon": icon,
+            "is_orig": tkey == card.template,
+        })
+        if len(remix_choices) >= 3:
+            break
     return render_template("card.html", card=card, config=dict(card.public_config(), reactions=catalog.REACTIONS),
                            is_invite=card.template in catalog.INVITE_DESIGNS,
                            remix_default_msg=tpl.get("message", ""),
                            remix_tpl_name=tpl.get("name", ""),
+                           remix_choices=remix_choices,
                            max_name_chars=current_app.config["MAX_NAME_CHARS"],
                            max_message_chars=current_app.config["MAX_MESSAGE_CHARS"],
                            owner_preview=_is_owner(card) and card.is_locked, is_owner=_is_owner(card),
@@ -794,8 +813,9 @@ def _get_guest_user():
 @csrf.exempt  # recipients have no session; rate-limited below
 @limiter.limit("10 per hour; 4 per minute")
 def card_remix(token):
-    """Create a fresh card copying only the design style & emoji — never private text or photos."""
+    """Create a fresh card copying only the design style (or Dog/Cat option) — never private text, letter, video or photos."""
     cfg = current_app.config
+    request.max_content_length = 24 * 1024 * 1024  # allow up to 3 phone photos before server resize
     orig = _live_card(token)
     if not orig or _blocked(orig):
         abort(404)
@@ -813,7 +833,13 @@ def card_remix(token):
     if not message:
         return jsonify(error="Write a short message first."), 400
 
-    tpl_key = orig.template if orig.template in catalog.TEMPLATES else next(iter(catalog.TEMPLATES))
+    req_tpl = str(src.get("template") or "").strip()
+    if req_tpl in catalog.TEMPLATES:
+        tpl_key = req_tpl
+    elif orig.template in catalog.TEMPLATES:
+        tpl_key = orig.template
+    else:
+        tpl_key = next(iter(catalog.TEMPLATES))
     tpl = catalog.TEMPLATES[tpl_key]
 
     guest = _get_guest_user()
@@ -825,7 +851,7 @@ def card_remix(token):
         to_name=to_name,
         from_name=from_name,
         message=message,
-        emoji_json=orig.emoji_json or "[]",
+        emoji_json=(orig.emoji_json or "[]") if tpl_key == orig.template else "[]",
         notify_open=False,
         expires_at=utcnow() + timedelta(days=14),
     )

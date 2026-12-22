@@ -27,7 +27,17 @@
           <h3 class="remix-title">Recycle this card</h3>
           <button type="button" class="remix-close" id="remix-close" aria-label="Close">✕</button>
         </div>
-        <p class="small muted remix-sub">Send your own <strong>{{ remix_tpl_name }}</strong> card right here — no sign-in needed. Your message &amp; pictures are private and never copy the sender's.</p>
+        <p class="small muted remix-sub">Send your own card right here — no sign-in needed. Letters, videos, messages &amp; photos from the original are never copied.</p>
+        {% if remix_choices|length > 1 %}
+        <div class="field">
+          <span class="remix-picker-label">Pick a style</span>
+          <div class="remix-tpl-picker" role="group" aria-label="Choose card style">
+            {% for ch in remix_choices %}
+            <button type="button" class="chip remix-tpl-btn" data-tpl="{{ ch.key }}" data-msg="{{ ch.message }}" aria-pressed="{{ 'true' if ch.is_orig else 'false' }}">{{ ch.icon }} {{ ch.name }}{% if ch.is_orig %} (this one){% endif %}</button>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
         <div class="remix-row">
           <div class="field">
             <label for="remix-to">To <span class="muted">(optional)</span></label>
