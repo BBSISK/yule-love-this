@@ -602,6 +602,7 @@ def view_card(token):
         remix_choices.append({
             "key": tkey,
             "name": tinfo["name"],
+            "headline": tinfo["headline"],
             "message": tinfo["message"],
             "thumb": url_for("static", filename=f"img/og-{tkey}.jpg"),
             "is_orig": tkey == card.template,

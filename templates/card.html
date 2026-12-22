@@ -35,7 +35,12 @@
             {% for ch in remix_choices %}
             <button type="button" class="remix-tpl-btn remix-tpl-card" data-tpl="{{ ch.key }}" data-msg="{{ ch.message }}" aria-pressed="{{ 'true' if ch.is_orig else 'false' }}">
               <span class="remix-tpl-img-wrap">
-                <img src="{{ ch.thumb }}" alt="{{ ch.name }}" loading="lazy">
+                <img src="{{ ch.thumb }}" alt="{{ ch.name }}" loading="lazy" class="remix-tpl-img">
+                <span class="remix-tpl-shade" aria-hidden="true"></span>
+                <span class="remix-tpl-cycle" aria-hidden="true">
+                  <span class="remix-tpl-line remix-tpl-hl">{{ ch.headline }}</span>
+                  <span class="remix-tpl-line remix-tpl-msg">{{ ch.message[:46] }}{% if ch.message|length > 46 %}…{% endif %}</span>
+                </span>
                 {% if ch.is_orig %}<span class="remix-tpl-tag">This card</span>{% endif %}
               </span>
               <span class="remix-tpl-name">{{ ch.name }}</span>

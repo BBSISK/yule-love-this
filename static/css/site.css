@@ -294,7 +294,53 @@ input[type=time], select {
 }
 .remix-tpl-card:hover { border-color: rgba(255, 214, 118, .55); }
 .remix-tpl-img-wrap { position: relative; width: 100%; aspect-ratio: 1200 / 630; overflow: hidden; background: #141024; }
-.remix-tpl-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.remix-tpl-img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transform-origin: center center;
+  animation: remixKenBurns 9s ease-in-out infinite alternate;
+}
+.remix-tpl-card:nth-child(2n) .remix-tpl-img { animation-delay: -3s; }
+.remix-tpl-card:nth-child(3n) .remix-tpl-img { animation-delay: -6s; }
+.remix-tpl-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, rgba(10, 6, 20, .82) 0%, rgba(10, 6, 20, .18) 55%, rgba(10, 6, 20, .06) 100%);
+}
+.remix-tpl-cycle {
+  position: absolute; left: 5px; right: 5px; bottom: 5px;
+  display: grid; align-items: end; pointer-events: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .9);
+}
+.remix-tpl-line {
+  grid-area: 1 / 1; font-size: .64rem; line-height: 1.18;
+  color: #fff; font-weight: 700; text-align: center;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  opacity: 0;
+}
+.remix-tpl-hl { color: #ffe9a8; animation: remixCycleA 6s ease-in-out infinite; }
+.remix-tpl-msg { font-weight: 500; font-size: .58rem; color: rgba(255,255,255,.94); animation: remixCycleB 6s ease-in-out infinite; }
+.remix-tpl-card:nth-child(2n) .remix-tpl-hl,
+.remix-tpl-card:nth-child(2n) .remix-tpl-msg { animation-delay: -2s; }
+.remix-tpl-card:nth-child(3n) .remix-tpl-hl,
+.remix-tpl-card:nth-child(3n) .remix-tpl-msg { animation-delay: -4s; }
+@keyframes remixKenBurns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.1) translate3d(0, -2%, 0); }
+}
+@keyframes remixCycleA {
+  0%, 40% { opacity: 1; transform: translateY(0); }
+  50%, 90% { opacity: 0; transform: translateY(-3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes remixCycleB {
+  0%, 42% { opacity: 0; transform: translateY(3px); }
+  52%, 90% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .remix-tpl-img { animation: none; }
+  .remix-tpl-hl { animation: none; opacity: 1; }
+  .remix-tpl-msg { animation: none; opacity: 0; }
+}
 .remix-tpl-tag {
   position: absolute; top: 4px; left: 4px; padding: 1px 6px; border-radius: 999px;
   font-size: .64rem; font-weight: 700; letter-spacing: .01em;
