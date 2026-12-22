@@ -777,6 +777,8 @@
       disposeSnowGlobe();
       disposePartyInvite();
       disposeInviteReveal();
+      const oldWP = wall.querySelector('.ylt-wall-photos');
+      if (oldWP) oldWP.remove();
       const isGL = !!tpl().gl;
       const isCracker = !!tpl().cracker;
       const isFrost = !!tpl().frost;
@@ -895,6 +897,7 @@
       if (tpl().noReveal && !opts.preview) {
         patchText();
         wallArt.innerHTML = tpl().wall();
+        renderWallPolaroids();
         stage.classList.add('is-lifting', 'is-open', 'is-settled', 'ylt-no-reveal');
         state = 'open';
         if (opts.onOpen) later(() => opts.onOpen(), 60);
@@ -903,11 +906,13 @@
       if (irKind && !opts.preview) {
         patchText();
         wallArt.innerHTML = tpl().wall();
+        renderWallPolaroids();
         stage.classList.remove('is-ir-done');
         mountInviteReveal(irKind);
         return;
       }
       wallArt.innerHTML = tpl().wall();
+      if (tpl().fullPhoto || tpl().inviteReveal || tpl().noReveal) renderWallPolaroids();
       if (isGL) mountGL();
       patchText();
       floor.textContent = '';
@@ -933,6 +938,51 @@
         prop.append(face);
         floor.append(shadow, prop);
       });
+    }
+
+    function renderWallPolaroids() {
+      const photos = (cfg.photos || []).slice(0, 3);
+      if (!photos.length) return;
+      const strip = el('div', 'ylt-wall-photos');
+      strip.setAttribute('data-count', String(photos.length));
+      const tilts = photos.length === 1 ? [-2] : photos.length === 2 ? [-5, 4] : [-6, 1.5, 6];
+      photos.forEach((src, i) => {
+        const btn = el('button', 'ylt-wall-pol');
+        btn.type = 'button';
+        btn.style.setProperty('--ptilt', tilts[i] + 'deg');
+        btn.style.setProperty('--pd', (180 + i * 110) + 'ms');
+        btn.setAttribute('aria-label', 'View photo ' + (i + 1) + ' full size');
+        const img = new Image();
+        img.src = src;
+        img.alt = 'Photo ' + (i + 1) + ' from the sender';
+        img.decoding = 'async';
+        btn.append(img);
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ov = el('div', 'letter-overlay ylt-wp-zoom');
+          ov.setAttribute('role', 'dialog');
+          ov.setAttribute('aria-modal', 'true');
+          ov.setAttribute('aria-label', 'Photo preview');
+          const box = el('div', 'ylt-wp-zoom-box');
+          const big = new Image();
+          big.src = src;
+          big.alt = 'Photo ' + (i + 1) + ' from the sender';
+          const x = el('button', 'letter-close', '✕');
+          x.type = 'button';
+          x.setAttribute('aria-label', 'Close photo');
+          const close = () => { ov.remove(); document.removeEventListener('keydown', onK); btn.focus(); };
+          const onK = (ev) => { if (ev.key === 'Escape') close(); };
+          x.addEventListener('click', close);
+          ov.addEventListener('click', (ev) => { if (ev.target === ov) close(); });
+          box.append(x, big);
+          ov.append(box);
+          document.body.append(ov);
+          document.addEventListener('keydown', onK);
+          x.focus();
+        });
+        strip.append(btn);
+      });
+      wall.append(strip);
     }
 
     function buildFloaters() {

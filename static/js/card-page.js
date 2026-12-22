@@ -195,7 +195,7 @@
     const hint = document.getElementById('photo-hint');
     if (!hint || hintArmed) return;
     const tpl = (YLT.templates || {})[data.template] || {};
-    const zooms = tpl.candle || tpl.cracker || tpl.frost || tpl.snowGlobe || tpl.sparkler || tpl.youGotThis || tpl.homeStretch || tpl.partyInvite || tpl.gl;
+    const zooms = tpl.candle || tpl.cracker || tpl.frost || tpl.snowGlobe || tpl.sparkler || tpl.youGotThis || tpl.homeStretch || tpl.partyInvite || tpl.gl || tpl.inviteReveal || tpl.noReveal || tpl.fullPhoto;
     if (!zooms || !(data.photos || []).length) return;
     hintArmed = true;
     let showT = 0, hideT = 0;

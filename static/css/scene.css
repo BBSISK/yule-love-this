@@ -340,6 +340,52 @@
 .ylt-stage.ylt-gl { --wall-h: 96; }
 .ylt-photo-focus .ylt-note { opacity: 0 !important; transition-delay: 0s !important; pointer-events: none; }
 
+/* ---- Sender Polaroids on full-photo & invite-reveal cards ---- */
+.ylt-wall-photos {
+  position: absolute; left: 3cqw; right: 3cqw; bottom: 2.8cqw; z-index: 6;
+  display: flex; align-items: flex-end; justify-content: center; gap: 2.4cqw;
+  pointer-events: none; opacity: 0; transform: translateY(3cqw);
+  transition: opacity .5s ease, transform .5s cubic-bezier(.2,.8,.2,1);
+}
+.is-open .ylt-wall-photos,
+.ylt-no-reveal .ylt-wall-photos,
+.is-preview .ylt-wall-photos {
+  opacity: 1; transform: translateY(0);
+}
+.ylt-wall-pol {
+  pointer-events: auto; cursor: zoom-in;
+  background: #fff; padding: 1cqw 1cqw 2.4cqw; border: 0; border-radius: .7cqw;
+  width: 24cqw; aspect-ratio: 4 / 4.6; flex: 0 0 auto;
+  box-shadow: 0 1.4cqw 3cqw rgba(0,0,0,.55), 0 0 0 .2cqw rgba(255,255,255,.85);
+  transform: rotate(var(--ptilt, 0deg));
+  transition: transform .22s ease, box-shadow .22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ylt-wall-photos[data-count="1"] .ylt-wall-pol { width: 28cqw; }
+.ylt-wall-photos[data-count="2"] .ylt-wall-pol { width: 26cqw; }
+.ylt-wall-pol:hover, .ylt-wall-pol:focus-visible {
+  transform: rotate(0deg) scale(1.08) translateY(-1cqw);
+  box-shadow: 0 2cqw 4cqw rgba(0,0,0,.7);
+  z-index: 2; outline: none;
+}
+.ylt-wall-pol img {
+  width: 100%; height: 100%; object-fit: cover; display: block; border-radius: .3cqw;
+}
+.ylt-wp-zoom-box {
+  position: relative; max-width: min(92vw, 720px); max-height: 86vh;
+  background: #fff; padding: 10px 10px 22px; border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.75);
+}
+.ylt-wp-zoom-box img {
+  display: block; max-width: min(88vw, 700px); max-height: calc(86vh - 36px);
+  width: auto; height: auto; border-radius: 4px; object-fit: contain;
+}
+.ylt-wp-zoom-box .letter-close {
+  position: absolute; top: -14px; right: -14px; width: 34px; height: 34px;
+  border-radius: 50%; background: #1c1330; color: #fff; border: 2px solid #fff;
+  display: grid; place-items: center; cursor: pointer; font-size: 1rem;
+}
+
 /* ---- Interactive full-canvas cards (Christmas Cracker, Frosty Window, Christmas Candle, Sparkler Sky & You Got This) ---- */
 .ylt-cracker-host { display: none; }
 .ylt-cracker .ylt-persp, .ylt-frost .ylt-persp, .ylt-candle .ylt-persp, .ylt-sparkler .ylt-persp, .ylt-ygt .ylt-persp, .ylt-hs .ylt-persp, .ylt-ty .ylt-persp, .ylt-ny .ylt-persp, .ylt-cg .ylt-persp, .ylt-bd .ylt-persp, .ylt-glk .ylt-persp, .ylt-sl .ylt-persp, .ylt-tp .ylt-persp, .ylt-sg .ylt-persp, .ylt-pi .ylt-persp { display: none; }
