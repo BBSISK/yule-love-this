@@ -111,14 +111,15 @@
       stopAll();
       padGain = c.createGain();
       padGain.gain.setValueAtTime(0.0001, t);
-      padGain.gain.linearRampToValueAtTime(0.045, t + 1.4);
+      padGain.gain.linearRampToValueAtTime(0.045, t + 1.0);
+      padGain.gain.exponentialRampToValueAtTime(0.0001, t + 4.8);
       const plp = c.createBiquadFilter(); plp.type = 'lowpass'; plp.frequency.value = 780;
       padGain.connect(plp); plp.connect(c.destination);
       if (reverb) plp.connect(reverb);
       padOscs = [174.61, 220.0, 261.63, 329.63, 392.0].map((f) => {
         const o = c.createOscillator(), og = c.createGain();
         o.type = 'triangle'; o.frequency.value = f; og.gain.value = 0.14;
-        o.connect(og); og.connect(padGain); o.start(t);
+        o.connect(og); og.connect(padGain); o.start(t); o.stop(t + 5.0);
         return o;
       });
     }
