@@ -892,6 +892,14 @@
         mountPartyInvite();
         return;
       }
+      if (tpl().noReveal && !opts.preview) {
+        patchText();
+        wallArt.innerHTML = tpl().wall();
+        stage.classList.add('is-lifting', 'is-open', 'is-settled', 'ylt-no-reveal');
+        state = 'open';
+        if (opts.onOpen) later(() => opts.onOpen(), 60);
+        return;
+      }
       if (irKind && !opts.preview) {
         patchText();
         wallArt.innerHTML = tpl().wall();

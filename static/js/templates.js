@@ -577,6 +577,7 @@
   const wallBabyShowerInvite = () => `<img src="/static/img/baby-shower-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block">`;
   const wallEngagementInvite = () => `<img src="/static/img/engagement-party-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block">`;
   const wallChristmasDrinksInvite = () => `<img src="/static/img/christmas-drinks-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center;display:block">`;
+  const wallCyclingInvite = () => `<img src="/static/img/cycling-invite-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 60%;display:block">`;
   const wallAnniversary = () => `<img src="/static/img/anniversary-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
   const wallSorry = () => `<img src="/static/img/sorry-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
   const wallCatTreeXmas = () => `<img src="/static/img/cat-tree-xmas-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 68%;display:block">`;
@@ -850,6 +851,12 @@
       name: 'Christmas Drinks', emoji: '🍷', inviteReveal: 'hearthGlow',
       wall: wallChristmasDrinksInvite,
       palette: { ink: '#fdf6ea', panel: 'rgba(24,18,14,.84)', accent: '#ffd86b', floorA: '#2c1e16', floorB: '#120d0a', wrap: '#5a1e24', ribbon: '#ffd86b', page: '#1a120d', glow: 'rgba(255,216,107,.42)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'cycling-invite': {
+      name: 'Cycling Group Ride', emoji: '🚴', noSnow: true, fullPhoto: true, noReveal: true,
+      wall: wallCyclingInvite,
+      palette: { ink: '#fdf8f0', panel: 'rgba(14,22,26,.80)', accent: '#ffd86b', floorA: '#16242a', floorB: '#0a1013', wrap: '#1b3538', ribbon: '#ffd86b', page: '#0d1619', glow: 'rgba(255,216,107,.35)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'anniversary': {
