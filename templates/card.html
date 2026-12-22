@@ -74,7 +74,8 @@
       {% if card.letter %}<button class="btn" id="read-letter" type="button" aria-haspopup="dialog">💌 Read my letter</button>{% endif %}
       <button class="btn btn-ghost" id="save-pic" type="button">🖼️ Save as picture</button>
       <button class="btn btn-ghost" id="replay" type="button">↻ Watch again</button>
-      <button class="btn" id="share-toggle" type="button" aria-expanded="false" aria-controls="share-chips">🎄 Make your own · Share</button>
+      <button class="btn" id="remix-toggle" type="button" aria-expanded="false" aria-controls="remix-box">🎁 Pass this style on</button>
+      <button class="btn btn-ghost" id="share-toggle" type="button" aria-expanded="false" aria-controls="share-chips">🎄 Make your own · Share</button>
       <div class="share-chips" id="share-chips" hidden data-site-url="{{ base_url }}/">
         <a class="chip" href="{{ url_for('pages.home') }}">🎄 Make your own card</a>
         <button class="chip" type="button" id="share-site">🔗 Share Yule Love This</button>
@@ -84,6 +85,49 @@
           <button class="chip" type="button" id="share-copy">📋 Copy link</button>
         </div>
         <p class="share-note" id="share-note" role="status"></p>
+      </div>
+    </div>
+    <div class="remix-box panel" id="remix-box" hidden data-remix-url="{{ url_for('cards.card_remix', token=card.token) }}" data-default-msg="{{ remix_default_msg }}">
+      <div id="remix-form-view">
+        <div class="remix-head">
+          <h3 class="remix-title">Pass this style on</h3>
+          <button type="button" class="remix-close" id="remix-close" aria-label="Close">✕</button>
+        </div>
+        <p class="small muted remix-sub">Send your own <strong>{{ remix_tpl_name }}</strong> card right here — no sign-in needed. Your message &amp; photo are private and never copy the sender's.</p>
+        <div class="remix-row">
+          <div class="field">
+            <label for="remix-to">To <span class="muted">(optional)</span></label>
+            <input type="text" id="remix-to" maxlength="{{ max_name_chars }}" placeholder="e.g. Sarah">
+          </div>
+          <div class="field">
+            <label for="remix-from">Your name</label>
+            <input type="text" id="remix-from" maxlength="{{ max_name_chars }}" placeholder="e.g. Barry" autocomplete="name">
+          </div>
+        </div>
+        <div class="field">
+          <label for="remix-msg">Your message</label>
+          <textarea id="remix-msg" rows="3" maxlength="{{ max_message_chars }}">{{ remix_default_msg }}</textarea>
+        </div>
+        <div class="field">
+          <label class="remix-photo-label" for="remix-photo">📷 <span id="remix-photo-text">Add a photo (optional)</span></label>
+          <input type="file" id="remix-photo" accept="image/*" hidden>
+        </div>
+        <button class="btn btn-block" type="button" id="remix-send">Create link &amp; send on WhatsApp →</button>
+        <p class="react-err" id="remix-err" role="alert"></p>
+        <p class="small muted remix-footnote">Free · expires automatically in 14 days</p>
+      </div>
+      <div class="rsvp-confirm" id="remix-done-view" hidden>
+        <div class="rsvp-check" aria-hidden="true">✓</div>
+        <h3 class="rsvp-confirm-title">Your card is ready! 🎉</h3>
+        <p class="small muted">Tap below to pick who gets it in WhatsApp.</p>
+        <a class="btn btn-wa btn-block" id="remix-wa" target="_blank" rel="noopener">💬 Send on WhatsApp</a>
+        <div class="remix-done-actions">
+          <button type="button" class="btn btn-ghost" id="remix-copy">📋 Copy link</button>
+          <a class="btn btn-ghost" id="remix-preview" target="_blank" rel="noopener">👀 Preview</a>
+          <button type="button" class="btn btn-ghost" id="remix-again">Make another</button>
+        </div>
+        <p class="small muted" id="remix-copy-status" role="status"></p>
+        <p class="small muted remix-upsell">Want to track opens &amp; keep cards for 30 days? <a href="{{ url_for('cards.create') }}">Sign in</a>.</p>
       </div>
     </div>
     {% if owner_preview %}<p class="tiny-brand">👀 Sender preview: your recipient sees a countdown until this card unlocks.</p>{% endif %}

@@ -269,6 +269,102 @@
     });
     window.addEventListener('appinstalled', function () { install.hidden = true; });
   }
+  /* ---- Quick-Remix ("Pass this style on" without leaving WhatsApp) ---- */
+  const remixToggle = document.getElementById('remix-toggle');
+  const remixBox = document.getElementById('remix-box');
+  if (remixToggle && remixBox && remixBox.dataset.remixUrl) {
+    const rmForm = document.getElementById('remix-form-view');
+    const rmDone = document.getElementById('remix-done-view');
+    const rmClose = document.getElementById('remix-close');
+    const rmTo = document.getElementById('remix-to');
+    const rmFrom = document.getElementById('remix-from');
+    const rmMsg = document.getElementById('remix-msg');
+    const rmPhoto = document.getElementById('remix-photo');
+    const rmPhotoText = document.getElementById('remix-photo-text');
+    const rmSend = document.getElementById('remix-send');
+    const rmErr = document.getElementById('remix-err');
+    const rmWa = document.getElementById('remix-wa');
+    const rmCopy = document.getElementById('remix-copy');
+    const rmPreview = document.getElementById('remix-preview');
+    const rmAgain = document.getElementById('remix-again');
+    const rmCopyStatus = document.getElementById('remix-copy-status');
+    let lastUrl = '';
+
+    const setRemixOpen = (open) => {
+      remixBox.hidden = !open;
+      remixToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) {
+        if (chips && !chips.hidden) {
+          chips.hidden = true;
+          if (shareToggle) shareToggle.setAttribute('aria-expanded', 'false');
+        }
+        remixBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    };
+    remixToggle.addEventListener('click', () => setRemixOpen(remixBox.hidden));
+    if (rmClose) rmClose.addEventListener('click', () => setRemixOpen(false));
+
+    rmPhoto.addEventListener('change', () => {
+      const f = rmPhoto.files && rmPhoto.files[0];
+      rmPhotoText.textContent = f ? ('Photo: ' + f.name) : 'Add a photo (optional)';
+    });
+
+    rmSend.addEventListener('click', async () => {
+      const fromVal = rmFrom.value.trim();
+      const msgVal = rmMsg.value.trim();
+      rmErr.textContent = '';
+      if (!fromVal) { rmErr.textContent = "Add your name so they know who it's from."; rmFrom.focus(); return; }
+      if (!msgVal) { rmErr.textContent = 'Write a short message first.'; rmMsg.focus(); return; }
+      const fd = new FormData();
+      fd.append('to', rmTo.value.trim());
+      fd.append('from', fromVal);
+      fd.append('message', msgVal);
+      if (rmPhoto.files && rmPhoto.files[0]) fd.append('photo', rmPhoto.files[0]);
+
+      const origLabel = rmSend.textContent;
+      rmSend.disabled = true;
+      rmSend.textContent = 'Creating your card…';
+      try {
+        const res = await fetch(remixBox.dataset.remixUrl, { method: 'POST', body: fd });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || "Sorry, couldn't create the card. Please try again.");
+        lastUrl = body.url || '';
+        rmWa.href = 'https://wa.me/?text=' + encodeURIComponent(body.share_text || lastUrl);
+        rmPreview.href = lastUrl;
+        rmCopyStatus.textContent = '';
+        rmForm.hidden = true;
+        rmDone.hidden = false;
+        rmDone.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (e) {
+        rmErr.textContent = e.message;
+      } finally {
+        rmSend.disabled = false;
+        rmSend.textContent = origLabel;
+      }
+    });
+
+    rmCopy.addEventListener('click', async () => {
+      if (!lastUrl) return;
+      try { await navigator.clipboard.writeText(lastUrl); }
+      catch (err) {
+        const t = document.createElement('textarea'); t.value = lastUrl; document.body.append(t); t.select();
+        try { document.execCommand('copy'); } catch (e2) { /* ignore */ } t.remove();
+      }
+      rmCopyStatus.textContent = 'Link copied!';
+    });
+
+    rmAgain.addEventListener('click', () => {
+      rmTo.value = '';
+      rmPhoto.value = '';
+      rmPhotoText.textContent = 'Add a photo (optional)';
+      rmMsg.value = remixBox.dataset.defaultMsg || '';
+      rmErr.textContent = '';
+      rmDone.hidden = true;
+      rmForm.hidden = false;
+      rmTo.focus();
+    });
+  }
+
   document.getElementById('replay').addEventListener('click', function () {
     after.classList.remove('show');
     card.replay();

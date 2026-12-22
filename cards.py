@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 from mailer import send_email
 from reminders import encrypt_phone, normalise_phone, whatsapp_enabled
-from models import Card, Game, Photo, Reaction, RSVP, Video, db, utcnow
+from models import Card, Game, Photo, Reaction, RSVP, User, Video, db, utcnow
 from videos import BadVideo, process_recording, process_video
 
 bp = Blueprint("cards", __name__)
@@ -581,8 +581,13 @@ def view_card(token):
         return render_template("locked.html", card=card, opens_iso=card.opens_at.isoformat() + "Z",
                                opens_label=_nice_date(card.opens_at),
                                og_url=f"{current_app.config['BASE_URL']}/c/{card.token}")
+    tpl = catalog.TEMPLATES.get(card.template, {})
     return render_template("card.html", card=card, config=dict(card.public_config(), reactions=catalog.REACTIONS),
                            is_invite=card.template in catalog.INVITE_DESIGNS,
+                           remix_default_msg=tpl.get("message", ""),
+                           remix_tpl_name=tpl.get("name", ""),
+                           max_name_chars=current_app.config["MAX_NAME_CHARS"],
+                           max_message_chars=current_app.config["MAX_MESSAGE_CHARS"],
                            owner_preview=_is_owner(card) and card.is_locked, is_owner=_is_owner(card),
                            og_url=f"{current_app.config['BASE_URL']}/c/{card.token}")
 
@@ -770,3 +775,86 @@ def card_react(token):
     _notify_sender(card, f"{emoji} {who} replied to your Christmas card",
                    f"{who} sent you {emoji}" + (f'\nThey wrote: "{note}"' if note else ""))
     return jsonify(ok=True)
+
+
+_GUEST_EMAIL = "guest@yule-love-this.local"
+
+
+def _get_guest_user():
+    """Dedicated system account for no-login guest remixes (avoids schema changes & user quota)."""
+    u = User.query.filter_by(email=_GUEST_EMAIL).first()
+    if not u:
+        u = User(email=_GUEST_EMAIL, name="Guest Remix", provider="guest")
+        db.session.add(u)
+        db.session.flush()
+    return u
+
+
+@bp.post("/c/<token>/remix")
+@csrf.exempt  # recipients have no session; rate-limited below
+@limiter.limit("10 per hour; 4 per minute")
+def card_remix(token):
+    """Create a fresh card copying only the design style & emoji — never private text or photos."""
+    cfg = current_app.config
+    orig = _live_card(token)
+    if not orig or _blocked(orig):
+        abort(404)
+
+    if request.is_json:
+        src = request.get_json(silent=True) or {}
+    else:
+        src = request.form
+
+    from_name = clean(src.get("from"), cfg["MAX_NAME_CHARS"])
+    to_name = clean(src.get("to"), cfg["MAX_NAME_CHARS"]) or None
+    message = clean(src.get("message"), cfg["MAX_MESSAGE_CHARS"], multiline=True)
+    if not from_name:
+        return jsonify(error="Add your name so they know who it's from."), 400
+    if not message:
+        return jsonify(error="Write a short message first."), 400
+
+    tpl_key = orig.template if orig.template in catalog.TEMPLATES else next(iter(catalog.TEMPLATES))
+    tpl = catalog.TEMPLATES[tpl_key]
+
+    guest = _get_guest_user()
+    new_card = Card(
+        token=Card.new_token(),
+        user_id=guest.id,
+        template=tpl_key,
+        headline=tpl["headline"],
+        to_name=to_name,
+        from_name=from_name,
+        message=message,
+        emoji_json=orig.emoji_json or "[]",
+        notify_open=False,
+        expires_at=utcnow() + timedelta(days=14),
+    )
+
+    stored_key = None
+    f = request.files.get("photo")
+    if f and f.filename:
+        try:
+            photo_bytes = process_photo(f.read(), cfg["PHOTO_MAX_EDGE"], cfg["PHOTO_JPEG_QUALITY"])
+        except BadImage as e:
+            return jsonify(error=str(e)), 400
+        stored_key = f"cards/{secrets.token_hex(16)}.jpg"
+        storage().put(stored_key, photo_bytes)
+
+    try:
+        db.session.add(new_card)
+        db.session.flush()
+        if stored_key:
+            db.session.add(Photo(user_id=guest.id, card_id=new_card.id, storage_key=stored_key, position=0))
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        if stored_key:
+            try:
+                storage().delete(stored_key)
+            except Exception:
+                current_app.logger.exception("Could not clean up remix photo %s", stored_key)
+        raise
+
+    url = f"{cfg['BASE_URL']}/c/{new_card.token}"
+    share_text = f"{catalog.share_line(from_name, tpl_key)}\n{url}"
+    return jsonify(id=new_card.id, url=url, share_text=share_text), 201
