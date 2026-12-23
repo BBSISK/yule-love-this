@@ -891,7 +891,7 @@
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'custom-photo': {
-      name: 'Your Own Photo', emoji: '📸', inviteReveal: 'festiveGlint', noSnow: false, fullPhoto: true, customBg: true,
+      name: 'Your Own Photo', emoji: '📸', inviteReveal: 'photoGlint', noSnow: false, fullPhoto: true, customBg: true,
       wall: wallCustomPhoto,
       palette: { ink: '#fdf6ea', panel: 'rgba(18,12,30,.78)', accent: '#ffd86b', floorA: '#1b122b', floorB: '#0b0812', wrap: '#2d1e48', ribbon: '#ffd86b', page: '#120d1d', glow: 'rgba(255,216,107,.44)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },

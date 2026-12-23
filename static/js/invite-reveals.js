@@ -159,6 +159,8 @@
       overlay.style.backgroundImage = 'linear-gradient(rgba(10,10,18,.42), rgba(10,10,18,.52)), url("' + bgMap[kind] + '")';
       overlay.style.backgroundSize = 'cover';
       overlay.style.backgroundPosition = 'center';
+    } else if (kind === 'photoGlint') {
+      overlay.style.backgroundImage = 'radial-gradient(circle at 50% 35%, rgba(92,58,148,.55), rgba(18,12,34,.96) 72%)';
     }
 
     function finish(delayMs) {
@@ -329,6 +331,33 @@
           setTimeout(() => burst(overlay, ['#ffd86b', '#ff4d5a', '#ffffff'], 60, 0.30), 180);
         }
         finish(760);
+      };
+      btnIcon.addEventListener('click', go);
+      subBtn.addEventListener('click', go);
+      center.append(btnIcon, cap, subBtn);
+      overlay.append(dim, center);
+    } else if (kind === 'photoGlint') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '📸');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Open your photo card');
+      const cap = el('p', 'ir-prompt', 'A special photo card for you ✨');
+      const subBtn = el('button', 'btn ir-cta', 'Open card ✨');
+      subBtn.type = 'button';
+      const go = () => {
+        if (opened) return;
+        if (!reduce) {
+          const flash = el('div', 'ir-flash');
+          flash.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle, rgba(255,248,210,.92), rgba(255,216,107,.4) 45%, transparent 75%);pointer-events:none;z-index:8;';
+          overlay.append(flash);
+          try {
+            flash.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], { duration: 600, easing: 'ease-out' });
+          } catch (e) {}
+          SFX.chime([523.25, 659.25, 783.99, 1046.5]);
+          burst(overlay, ['#ffd86b', '#ffffff', '#ff9ad5'], 70, 0.36);
+        }
+        finish(680);
       };
       btnIcon.addEventListener('click', go);
       subBtn.addEventListener('click', go);
