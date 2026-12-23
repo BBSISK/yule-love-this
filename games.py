@@ -10,7 +10,8 @@ import chess_rules
 import dots_rules
 import draughts_rules
 import hangman_rules
-from cards import clean
+from datetime import timedelta
+from cards import _get_guest_user, clean
 from extensions import csrf, limiter
 from mailer import send_email
 from models import Game, RivalryStat, User, db, utcnow
@@ -618,6 +619,95 @@ def create_game():
         my_url=_player_url(game.token_a),
         share_text=_share_text(game, "a"),
         days_left=game.days_left,
+    ), 201
+
+
+@bp.post("/g/<token>/spawn")
+@csrf.exempt  # players have no session; rate-limited below
+@limiter.limit("12 per hour; 4 per minute")
+def spawn_game(token):
+    """Spawn a brand-new 1:1 game from any live game page (no login required)."""
+    orig, _ = _live_game_and_role(token)
+    if not orig:
+        abort(404)
+
+    cfg = current_app.config
+    data = request.get_json(silent=True) or {}
+    game_type = str(data.get("game_type") or orig.game_type or "chess").strip()
+    if game_type not in ("tictactoe", "chess", "connect4", "draughts", "battleship", "hangman", "dots"):
+        return jsonify(error="Pick a valid game."), 400
+    player_a = clean(data.get("from"), cfg["MAX_NAME_CHARS"])
+    player_b = clean(data.get("to"), cfg["MAX_NAME_CHARS"])
+    if not player_a:
+        return jsonify(error="Add your name so your opponent knows who challenged them."), 400
+    if not player_b:
+        return jsonify(error="Add your friend's name."), 400
+
+    if game_type == "hangman":
+        state = hangman_rules.initial_state(secret=None, hint="", quick_start=True)
+        move_count = 0
+        turn = "b"
+    elif game_type == "dots":
+        state = dots_rules.initial_state(quick_start=True)
+        move_count = 0
+        turn = "b"
+    elif game_type == "chess":
+        state = chess_rules.initial_state()
+        raw_mins = data.get("clock_minutes")
+        if raw_mins not in (None, "", 0, "0"):
+            try:
+                mins = int(raw_mins)
+            except (TypeError, ValueError):
+                mins = 0
+            if mins in (3, 5, 10, 15, 30, 60, 120):
+                secs = mins * 60
+                state["clock"] = {"limit_secs": secs, "rem_a": secs, "rem_b": secs, "turn_started_at": None, "timeout": False}
+        move_count = 0
+        turn = "a"
+    elif game_type == "connect4":
+        state = {"board": [""] * 42, "last_move": None, "history": [], "win_line": None}
+        move_count = 0
+        turn = "a"
+    elif game_type == "battleship":
+        state = battleship_rules.initial_state()
+        move_count = 0
+        turn = "a"
+    elif game_type == "draughts":
+        state = draughts_rules.initial_state()
+        move_count = 0
+        turn = "a"
+    else:
+        state = {"board": [""] * 9, "last_move": None, "history": [], "win_line": None}
+        move_count = 0
+        turn = "a"
+
+    guest = _get_guest_user()
+    new_game = Game(
+        user_id=guest.id,
+        series_id=Game.new_token(),
+        pair_key=Game.make_pair_key(guest.id, player_b),
+        game_type=game_type,
+        token_a=Game.new_token(),
+        token_b=Game.new_token(),
+        player_a_name=player_a,
+        player_b_name=player_b,
+        turn=turn,
+        move_count=move_count,
+        status="active",
+        notify_turn=False,
+        expires_at=utcnow() + timedelta(days=14),
+    )
+    new_game.set_state(state)
+    db.session.add(new_game)
+    db.session.commit()
+
+    return jsonify(
+        id=new_game.id,
+        game_type=game_type,
+        turn=turn,
+        my_url=_player_url(new_game.token_a),
+        opp_url=_player_url(new_game.token_b),
+        share_text=_share_text(new_game, "a"),
     ), 201
 
 

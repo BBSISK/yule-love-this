@@ -88,6 +88,7 @@ def admin_stats():
     guest_email = "guest@yule-love-this.local"
     real_users_q = User.query.filter(User.email != guest_email)
     remixes_q = Card.query.join(User, User.id == Card.user_id).filter(User.email == guest_email)
+    spawned_games_q = Game.query.join(User, User.id == Game.user_id).filter(User.email == guest_email)
 
     kpis = {
         "users": {
@@ -103,6 +104,11 @@ def admin_stats():
             "opened": remixes_q.filter(Card.open_count > 0).count(),
         },
         "games": _counts(Game),
+        "spawned_games": {
+            "all": spawned_games_q.count(),
+            "d7": spawned_games_q.filter(Game.created_at >= d7).count(),
+            "played": spawned_games_q.filter(Game.move_count > 0).count(),
+        },
         "groups": _counts(GroupChallenge),
         "reminders": {"all": OccasionReminder.query.count(), "d30": None, "d7": None},
     }

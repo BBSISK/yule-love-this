@@ -790,4 +790,231 @@
   window.YLT.gameLive = {
     watch: watchLive
   };
+
+  /* ---- Low-friction "Challenge someone else" (no login) ---- */
+  function initSpawnWidget() {
+    var m = (window.location.pathname || '').match(/^\/g\/([A-Za-z0-9_-]{16,32})/);
+    if (!m || document.getElementById('spawn-cta')) return;
+    var token = m[1];
+    var spawnUrl = '/g/' + token + '/spawn';
+
+    var scriptIds = [
+      ['ylt-chess', 'chess'],
+      ['ylt-c4', 'connect4'],
+      ['ylt-bs', 'battleship'],
+      ['ylt-dr', 'draughts'],
+      ['ylt-dt', 'dots'],
+      ['ylt-hm', 'hangman'],
+      ['ylt-game', 'tictactoe']
+    ];
+    var detectedType = 'chess';
+    var detectedName = '';
+    for (var i = 0; i < scriptIds.length; i++) {
+      var node = document.getElementById(scriptIds[i][0]);
+      if (node && node.textContent) {
+        detectedType = scriptIds[i][1];
+        try {
+          var p = JSON.parse(node.textContent);
+          detectedName = (p && (p.myName || (p.role === 'a' ? p.playerA : p.playerB))) || '';
+        } catch (e) {}
+        break;
+      }
+    }
+
+    var host = document.querySelector('.recipient, .game-shell, .narrow, main') || document.body;
+    var games = [
+      ['chess', '♟️ Chess'],
+      ['connect4', '🔴 Connect Four'],
+      ['battleship', '⚓ Battleships'],
+      ['draughts', '⛂ Draughts'],
+      ['dots', '⬜ Dots & Boxes'],
+      ['tictactoe', "❌ X's & O's"],
+      ['hangman', '🔤 Hangman']
+    ];
+
+    var cta = el('div', 'spawn-cta');
+    cta.id = 'spawn-cta';
+    var toggle = el('button', 'btn btn-ghost spawn-pill', '⚔️ Challenge someone else (no login)');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', 'spawn-box');
+    cta.appendChild(toggle);
+
+    var box = el('div', 'spawn-box panel');
+    box.id = 'spawn-box';
+    box.hidden = true;
+
+    var formView = el('div', 'spawn-form-view');
+    var head = el('div', 'remix-head');
+    var title = el('h3', 'remix-title', 'Challenge a friend');
+    var closeBtn = el('button', 'remix-close', '✕');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close');
+    head.append(title, closeBtn);
+    var sub = el('p', 'small muted remix-sub', 'Start a fresh 1:1 game right here — no account needed.');
+
+    var gameLbl = el('span', 'remix-picker-label', 'Pick a game');
+    var gameGrid = el('div', 'spawn-games');
+    gameGrid.setAttribute('role', 'group');
+    gameGrid.setAttribute('aria-label', 'Choose a game');
+    var selectedType = detectedType;
+    var gameBtns = [];
+
+    var clockWrap = el('div', 'field');
+    clockWrap.id = 'spawn-clock-wrap';
+    var clockLbl = el('label', '', 'Turn clock (optional)');
+    clockLbl.setAttribute('for', 'spawn-clock');
+    var clockSel = el('select');
+    clockSel.id = 'spawn-clock';
+    var clockOpts = [
+      ['0', 'No clock (relaxed)'],
+      ['3', '3 min per player'],
+      ['5', '5 min per player'],
+      ['10', '10 min per player'],
+      ['15', '15 min per player'],
+      ['30', '30 min per player'],
+      ['60', '60 min per player'],
+      ['120', '2 hours per player']
+    ];
+    clockOpts.forEach(function (pair) {
+      var o = el('option', '', pair[1]);
+      o.value = pair[0];
+      clockSel.appendChild(o);
+    });
+    clockWrap.append(clockLbl, clockSel);
+
+    function syncClockVis() {
+      clockWrap.hidden = selectedType !== 'chess';
+    }
+    syncClockVis();
+
+    games.forEach(function (pair) {
+      var b = el('button', 'chip spawn-chip', pair[1]);
+      b.type = 'button';
+      b.setAttribute('data-game', pair[0]);
+      b.setAttribute('aria-pressed', pair[0] === selectedType ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        selectedType = pair[0];
+        gameBtns.forEach(function (x) {
+          x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+        });
+        syncClockVis();
+      });
+      gameBtns.push(b);
+      gameGrid.appendChild(b);
+    });
+
+    var row = el('div', 'remix-row');
+    var fMe = el('div', 'field');
+    var lMe = el('label', '', 'Your name');
+    lMe.setAttribute('for', 'spawn-from');
+    var iMe = el('input');
+    iMe.type = 'text';
+    iMe.id = 'spawn-from';
+    iMe.maxLength = 80;
+    iMe.placeholder = 'e.g. Barry';
+    iMe.value = detectedName;
+    fMe.append(lMe, iMe);
+
+    var fOpp = el('div', 'field');
+    var lOpp = el('label', '', "Friend's name");
+    lOpp.setAttribute('for', 'spawn-to');
+    var iOpp = el('input');
+    iOpp.type = 'text';
+    iOpp.id = 'spawn-to';
+    iOpp.maxLength = 80;
+    iOpp.placeholder = 'e.g. Sarah';
+    fOpp.append(lOpp, iOpp);
+    row.append(fMe, fOpp);
+
+    var sendBtn = el('button', 'btn btn-block', 'Create game & start →');
+    sendBtn.type = 'button';
+    var errEl = el('p', 'react-err');
+    errEl.setAttribute('role', 'alert');
+    var foot = el('p', 'small muted remix-footnote', 'Free · expires in 14 days · keep your WhatsApp chat for the link');
+
+    formView.append(head, sub, gameLbl, gameGrid, clockWrap, row, sendBtn, errEl, foot);
+
+    var doneView = el('div', 'rsvp-confirm');
+    doneView.hidden = true;
+    var chk = el('div', 'rsvp-check', '✓');
+    chk.setAttribute('aria-hidden', 'true');
+    var dTitle = el('h3', 'rsvp-confirm-title', 'Game ready! 🎮');
+    var dSub = el('p', 'small muted', 'Open your board to play Move #1, or send the link straight away.');
+    var dOpen = el('a', 'btn btn-block', 'Open my board →');
+    var dWa = el('a', 'btn btn-wa btn-block', '💬 Send on WhatsApp');
+    dWa.target = '_blank';
+    dWa.rel = 'noopener';
+    var dAgain = el('button', 'btn btn-ghost', 'Start another');
+    dAgain.type = 'button';
+    var dUpsell = el('p', 'small muted remix-upsell');
+    dUpsell.appendChild(document.createTextNode('Want to track all your games? '));
+    var dLink = el('a', '', 'Sign in');
+    dLink.href = '/create';
+    dUpsell.appendChild(dLink);
+    dUpsell.appendChild(document.createTextNode('.'));
+    doneView.append(chk, dTitle, dSub, dOpen, dWa, dAgain, dUpsell);
+
+    box.append(formView, doneView);
+    host.append(cta, box);
+
+    function setOpen(open) {
+      box.hidden = !open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    toggle.addEventListener('click', function () { setOpen(box.hidden); });
+    closeBtn.addEventListener('click', function () { setOpen(false); });
+
+    dAgain.addEventListener('click', function () {
+      iOpp.value = '';
+      errEl.textContent = '';
+      doneView.hidden = true;
+      formView.hidden = false;
+      iOpp.focus();
+    });
+
+    sendBtn.addEventListener('click', function () {
+      var fromVal = iMe.value.trim();
+      var toVal = iOpp.value.trim();
+      errEl.textContent = '';
+      if (!fromVal) { errEl.textContent = 'Add your name first.'; iMe.focus(); return; }
+      if (!toVal) { errEl.textContent = "Add your friend's name."; iOpp.focus(); return; }
+      var payload = {
+        game_type: selectedType,
+        from: fromVal,
+        to: toVal
+      };
+      if (selectedType === 'chess' && clockSel.value !== '0') {
+        payload.clock_minutes = parseInt(clockSel.value, 10) || 0;
+      }
+      var origLabel = sendBtn.textContent;
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Creating game…';
+      fetch(spawnUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, body: b }; }); })
+        .then(function (res) {
+          if (!res.ok) throw new Error((res.body && res.body.error) || "Sorry, couldn't create the game.");
+          var b = res.body;
+          dOpen.href = b.my_url || '#';
+          dOpen.textContent = b.turn === 'a' ? 'Open my board (Move #1) →' : 'Open board →';
+          dWa.href = 'https://wa.me/?text=' + encodeURIComponent(b.share_text || b.opp_url || '');
+          formView.hidden = true;
+          doneView.hidden = false;
+          doneView.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        })
+        .catch(function (e) { errEl.textContent = e.message; })
+        .finally(function () { sendBtn.disabled = false; sendBtn.textContent = origLabel; });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSpawnWidget);
+  } else {
+    initSpawnWidget();
+  }
 })();
