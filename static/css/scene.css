@@ -314,6 +314,7 @@
 .ylt-full-photo .ylt-floor { display: none; }
 .ylt-full-photo .ylt-wall { border-radius: 2cqw; height: calc(var(--wall-h) * 1.56cqw); }
 .ylt-full-photo .ylt-wall-art img { object-position: center center !important; }
+.ylt-custom-bg { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; display: block; }
 .ylt-full-photo .ylt-note {
   left: 4cqw; right: 4cqw; top: 2.2cqw;
   padding: 2cqw 3cqw 3.5cqw; border: 0; border-radius: 0;

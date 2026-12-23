@@ -583,6 +583,7 @@
   const wallCatTreeXmas = () => `<img src="/static/img/cat-tree-xmas-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 68%;display:block">`;
   const wallReindeerDogXmas = () => `<img src="/static/img/reindeer-dog-xmas-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 58%;display:block">`;
   const wallOurPupsXmas = () => `<img src="/static/img/our-pups-xmas-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 66%;display:block">`;
+  const wallCustomPhoto = () => `<img src="/static/img/og-custom-photo.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
   const wallCraic = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="crbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07262b"/><stop offset="1" stop-color="#0e4a52"/></linearGradient></defs>
     <rect width="920" height="560" fill="url(#crbg)"/>
@@ -887,6 +888,12 @@
       name: 'Two Good Dogs', emoji: '🐾', inviteReveal: 'pawsReveal', noSnow: false, fullPhoto: true,
       wall: wallOurPupsXmas,
       palette: { ink: '#fdf6ea', panel: 'rgba(14,22,18,.78)', accent: '#ffd86b', floorA: '#13241c', floorB: '#09110d', wrap: '#1b3b2c', ribbon: '#ffd86b', page: '#0d1712', glow: 'rgba(255,216,107,.46)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'custom-photo': {
+      name: 'Your Own Photo', emoji: '📸', inviteReveal: 'festiveGlint', noSnow: false, fullPhoto: true, customBg: true,
+      wall: wallCustomPhoto,
+      palette: { ink: '#fdf6ea', panel: 'rgba(18,12,30,.78)', accent: '#ffd86b', floorA: '#1b122b', floorB: '#0b0812', wrap: '#2d1e48', ribbon: '#ffd86b', page: '#120d1d', glow: 'rgba(255,216,107,.44)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'game-tictactoe': {

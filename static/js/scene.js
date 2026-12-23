@@ -896,7 +896,7 @@
       }
       if (tpl().noReveal && !opts.preview) {
         patchText();
-        wallArt.innerHTML = tpl().wall();
+        paintWallArt();
         renderWallPolaroids();
         stage.classList.add('is-lifting', 'is-open', 'is-settled', 'ylt-no-reveal');
         state = 'open';
@@ -905,13 +905,13 @@
       }
       if (irKind && !opts.preview) {
         patchText();
-        wallArt.innerHTML = tpl().wall();
+        paintWallArt();
         renderWallPolaroids();
         stage.classList.remove('is-ir-done');
         mountInviteReveal(irKind);
         return;
       }
-      wallArt.innerHTML = tpl().wall();
+      paintWallArt();
       if (tpl().fullPhoto || tpl().inviteReveal || tpl().noReveal) renderWallPolaroids();
       if (isGL) mountGL();
       patchText();
@@ -940,8 +940,24 @@
       });
     }
 
+    function paintWallArt() {
+      const photos = cfg.photos || [];
+      if (tpl().customBg && photos.length > 0) {
+        wallArt.textContent = '';
+        const bg = new Image();
+        bg.src = photos[0];
+        bg.alt = '';
+        bg.className = 'ylt-custom-bg';
+        bg.decoding = 'async';
+        wallArt.append(bg);
+      } else {
+        wallArt.innerHTML = tpl().wall();
+      }
+    }
+
     function renderWallPolaroids() {
-      const photos = (cfg.photos || []).slice(0, 3);
+      const all = cfg.photos || [];
+      const photos = tpl().customBg ? all.slice(1, 3) : all.slice(0, 3);
       if (!photos.length) return;
       const strip = el('div', 'ylt-wall-photos');
       strip.setAttribute('data-count', String(photos.length));

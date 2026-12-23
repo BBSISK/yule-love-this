@@ -6,7 +6,11 @@
 <meta property="og:title" content="{% if is_invite %}🥂 {{ card.from_name }} invited you to a party!{% elif card.template in general_designs %}🎁 {{ card.from_name }} has a message for you{% else %}🎁 {{ card.from_name }} sent you a pop-up Christmas card{% endif %}">
 <meta property="og:description" content="{% if is_invite %}{% if card.event_date %}{{ card.event_label() }}{% if card.event_location %} · {{ card.event_location }}{% endif %} · {% endif %}Tap to open & RSVP.{% else %}Tap to open your card.{% endif %}">
 <meta property="og:url" content="{{ og_url }}">
+{% if card.template == 'custom-photo' and card.photos %}
+<meta property="og:image" content="{{ base_url }}{{ url_for('cards.card_photo', token=card.token, index=0) }}">
+{% else %}
 <meta property="og:image" content="{{ base_url }}{{ url_for('static', filename='img/og-' ~ card.template ~ '.jpg') }}">
+{% endif %}
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 {% endblock %}

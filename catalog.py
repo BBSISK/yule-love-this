@@ -32,6 +32,11 @@ TEMPLATES = {
         "headline": "Merry Christmas!",
         "message": "Sending lots of festive cheer, wagging tails, and extra treats from our house to yours!",
     },
+    "custom-photo": {
+        "name": "Your Own Photo",
+        "headline": "Thinking of you!",
+        "message": "Sending this special moment and lots of warm wishes straight to you!",
+    },
     "snow-globe": {
         "name": "Snow Globe",
         "headline": "Merry Christmas!",
@@ -250,6 +255,7 @@ TEMPLATE_CATEGORY = {
     "cat-tree-xmas": "christmas",
     "reindeer-dog-xmas": "christmas",
     "our-pups-xmas": "christmas",
+    "custom-photo": "everyday",
     "you-got-this": "everyday",
     "home-stretch": "everyday",
     "thank-you": "everyday",
