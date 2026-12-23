@@ -805,6 +805,7 @@
       ['ylt-dr', 'draughts'],
       ['ylt-dt', 'dots'],
       ['ylt-hm', 'hangman'],
+      ['ylt-map', 'map'],
       ['ylt-game', 'tictactoe']
     ];
     var detectedType = 'chess';
@@ -823,6 +824,7 @@
 
     var host = document.querySelector('.recipient, .game-shell, .narrow, main') || document.body;
     var games = [
+      ['map', '🗺️ Craic-the-Map'],
       ['chess', '♟️ Chess'],
       ['connect4', '🔴 Connect Four'],
       ['battleship', '⚓ Battleships'],

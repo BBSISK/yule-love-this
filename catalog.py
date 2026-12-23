@@ -202,6 +202,11 @@ TEMPLATES = {
         "headline": "Claim the Grid!",
         "message": "Connect two dots per turn — close a box to score a point and go again!",
     },
+    "game-map": {
+        "name": "Craic-the-Map",
+        "headline": "Where in Ireland?",
+        "message": "5 blind Irish rounds — drop your pin, nearest wins!",
+    },
     "group-craic": {
         "name": "Craic the Map Group",
         "headline": "Group Challenge!",
@@ -224,9 +229,9 @@ EMOJI = [
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
-GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "anniversary", "sorry", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "christmas-drinks-invite", "cycling-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "group-craic"}
+GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "anniversary", "sorry", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "christmas-drinks-invite", "cycling-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "game-map", "group-craic"}
 INVITE_DESIGNS = {"party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "christmas-drinks-invite", "cycling-invite"}
-GAME_DESIGNS = {"game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots"}
+GAME_DESIGNS = {"game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "game-map"}
 GROUP_DESIGNS = {"group-craic"}
 RSVP_STATUSES = ("going", "maybe", "declined")
 
@@ -278,6 +283,7 @@ TEMPLATE_CATEGORY = {
     "game-battleship": "games",
     "game-hangman": "games",
     "game-dots": "games",
+    "game-map": "games",
     "group-craic": "groups",
     "congratulations": "celebrations",
     "birthday": "celebrations",

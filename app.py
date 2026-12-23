@@ -75,9 +75,10 @@ def create_app(overrides=None):
     @app.after_request
     def security_headers(resp):
         resp.headers["Content-Security-Policy"] = (
-            "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
-            "script-src 'self'; connect-src 'self'; media-src 'self'; font-src 'self'; object-src 'none'; "
-            "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+            "default-src 'self'; img-src 'self' data: blob: https://tiles.maps.eox.at; "
+            "style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; "
+            "script-src 'self'; connect-src 'self' https://tiles.maps.eox.at; media-src 'self'; "
+            "font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
         )
         resp.headers["X-Content-Type-Options"] = "nosniff"
         resp.headers["X-Frame-Options"] = "DENY"

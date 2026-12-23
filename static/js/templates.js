@@ -938,6 +938,12 @@
       palette: { ink: '#eefbf8', panel: 'rgba(12,26,30,.88)', accent: '#62e0c4', floorA: '#132f33', floorB: '#09181b', wrap: '#1a3f44', ribbon: '#62e0c4', page: '#0b1e21', glow: 'rgba(98,224,196,.28)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
+    'game-map': {
+      name: 'Craic-the-Map', emoji: '🗺️', isGame: true,
+      wall: wallCraic,
+      palette: { ink: '#f2fbf8', panel: 'rgba(10,36,42,.90)', accent: '#ffd76b', floorA: '#0e4a52', floorB: '#082c31', wrap: '#135a63', ribbon: '#ffd76b', page: '#0b383f', glow: 'rgba(255,215,107,.28)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
     'group-craic': {
       name: 'Craic the Map', emoji: '🗺️', isGame: true,
       wall: wallCraic,

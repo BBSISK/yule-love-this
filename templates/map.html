@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Craic-the-Map · {{ payload.myName }} vs {{ payload.oppName }}{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🗺️ Craic-the-Map: {{ payload.myName }} vs {{ payload.oppName }}">
+<meta property="og:description" content="5 blind Irish rounds — drop your pin, nearest wins!">
+<meta property="og:url" content="{{ og_url }}">
+<meta property="og:image" content="{{ base_url }}{{ url_for('static', filename='img/game-bg.jpg') }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/maplibre-gl.css') }}">
+{% endblock %}
+{% block header %}{% endblock %}
+{% block content %}
+<div class="recipient game-shell">
+  <div class="narrow map-shell">
+    <div class="game-top">
+      <h1 class="game-title">🗺️ Craic-the-Map</h1>
+      <p class="game-sub" id="map-sub">{{ payload.myName }} vs {{ payload.oppName }} · 5 rounds, nearest wins</p>
+      <div class="map-scorebar" id="map-scorebar"></div>
+    </div>
+
+    <div class="map-rounds" id="map-rounds" role="tablist" aria-label="Rounds"></div>
+
+    <div class="game-status" id="map-status" role="status" aria-live="polite"></div>
+    <div id="game-end-host" hidden></div>
+
+    <div class="map-prompt panel" id="map-prompt" hidden>
+      <div class="map-prompt-kicker" id="map-kicker"></div>
+      <div class="map-prompt-place" id="map-place"></div>
+    </div>
+
+    <div class="map-wrap">
+      <div id="map-canvas" class="map-canvas" aria-label="Interactive map of Ireland"></div>
+      <button type="button" class="map-reset-btn" id="map-reset" aria-label="Reset Ireland view">↺ Ireland</button>
+    </div>
+
+    <div class="map-reveal panel" id="map-reveal" hidden></div>
+
+    <div class="game-controls" id="map-controls" hidden>
+      <button type="button" class="btn btn-lg btn-block" id="map-send" disabled>Tap Ireland to drop your pin</button>
+      <input type="text" id="move-note" maxlength="140" placeholder="Optional banter note" aria-label="Optional banter note">
+      <p class="react-err" id="map-err" role="alert"></p>
+    </div>
+
+    <div class="panel game-handoff" id="map-handoff" hidden>
+      <div class="rsvp-check" aria-hidden="true">✓</div>
+      <h3 class="rsvp-confirm-title" id="map-handoff-title">Pin saved — now tell {{ payload.oppName }}!</h3>
+      <p class="small muted" id="map-handoff-sub" style="margin:0"></p>
+      <a class="btn btn-wa btn-lg btn-block" id="map-wa" href="#" target="_blank" rel="noopener">Send turn on WhatsApp</a>
+      <div class="linkbox" style="width:100%;margin:.2rem 0 0">
+        <input id="map-opp-link" type="text" readonly aria-label="Opponent link">
+        <button class="btn btn-ghost" type="button" id="map-copy">Copy</button>
+      </div>
+    </div>
+
+    <div id="map-summary" class="panel map-summary" hidden></div>
+
+    <p class="tiny-brand">Played with <a href="{{ url_for('pages.home') }}">Yule Love This</a> · Satellite imagery: Sentinel-2 cloudless (EOX)</p>
+  </div>
+</div>
+<script type="application/json" id="ylt-map">{{ payload | tojson }}</script>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/maplibre-gl.js') }}"></script>
+<script src="{{ url_for('static', filename='js/game-end.js') }}"></script>
+<script src="{{ url_for('static', filename='js/map-game.js') }}"></script>
+{% endblock %}
