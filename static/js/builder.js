@@ -143,10 +143,11 @@
     const isBs = id === 'game-battleship';
     const isHm = id === 'game-hangman';
     const isDt = id === 'game-dots';
+    const isMap = id === 'game-map';
     if (gameBox) gameBox.hidden = !gameOn;
     const tttWrap = $('#ttt-mini'), tttLabel = tttWrap && tttWrap.previousElementSibling;
-    if (tttWrap) tttWrap.hidden = isChess || isC4 || isDr || isBs || isHm || isDt;
-    if (tttLabel) tttLabel.hidden = isChess || isC4 || isDr || isBs || isHm || isDt;
+    if (tttWrap) tttWrap.hidden = isChess || isC4 || isDr || isBs || isHm || isDt || isMap;
+    if (tttLabel) tttLabel.hidden = isChess || isC4 || isDr || isBs || isHm || isDt || isMap;
     const qsWrap = $('#quick-start-wrap'), qsHint = $('#quick-start-hint');
     if (qsWrap) qsWrap.hidden = !(isChess || isC4 || isDr || isDt);
     const hmWrap = $('#hm-custom-wrap');
@@ -161,7 +162,7 @@
     const mediaSec = $('#step-media'), emojiSec = $('#step-emoji'), createBtn = $('#create');
     if (mediaSec) mediaSec.hidden = hideCardBits;
     if (emojiSec) emojiSec.hidden = hideCardBits;
-    if (createBtn) createBtn.textContent = groupOn ? 'Create group challenge' : (isChess ? 'Start Chess' : (isC4 ? 'Start Connect Four' : (isDr ? 'Start Draughts' : (isBs ? 'Start Battleships' : (isHm ? 'Start Hangman' : (isDt ? 'Start Dots & Boxes' : (gameOn ? 'Start game & send invite' : 'Create my card')))))));
+    if (createBtn) createBtn.textContent = groupOn ? 'Create group challenge' : (isChess ? 'Start Chess' : (isC4 ? 'Start Connect Four' : (isDr ? 'Start Draughts' : (isBs ? 'Start Battleships' : (isHm ? 'Start Hangman' : (isDt ? 'Start Dots & Boxes' : (isMap ? 'Start Craic-the-Map' : (gameOn ? 'Start game & send invite' : 'Create my card'))))))));
     const msgField = $('#message') && $('#message').closest('.field');
     const soField = $('#signoff') && $('#signoff').closest('.field');
     const hlField = $('#headline') && $('#headline').closest('.field');
@@ -664,7 +665,7 @@
           method: 'POST', credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json', 'X-CSRFToken': YLT.csrf() },
           body: JSON.stringify({
-            game_type: state.template === 'game-chess' ? 'chess' : (state.template === 'game-connect4' ? 'connect4' : (state.template === 'game-draughts' ? 'draughts' : (state.template === 'game-battleship' ? 'battleship' : (state.template === 'game-hangman' ? 'hangman' : (state.template === 'game-dots' ? 'dots' : 'tictactoe'))))),
+            game_type: state.template === 'game-chess' ? 'chess' : (state.template === 'game-connect4' ? 'connect4' : (state.template === 'game-draughts' ? 'draughts' : (state.template === 'game-battleship' ? 'battleship' : (state.template === 'game-hangman' ? 'hangman' : (state.template === 'game-dots' ? 'dots' : (state.template === 'game-map' ? 'map' : 'tictactoe')))))),
             from: state.from.trim(),
             to: state.to.trim(),
             first_move: state.template === 'game-tictactoe' ? state.gameFirstMove : null,

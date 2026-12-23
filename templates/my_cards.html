@@ -48,7 +48,7 @@
         {% set gp = game_payloads[g.id] %}
         <div class="rivalry-hist-row">
           <div>
-            <strong>{% if g.game_type == 'chess' %}♟️ Chess{% elif g.game_type == 'connect4' %}🔴 Connect Four{% elif g.game_type == 'draughts' %}⛃ Draughts{% elif g.game_type == 'battleship' %}⚓ Battleships{% elif g.game_type == 'hangman' %}🔤 Hangman{% elif g.game_type == 'dots' %}◻️ Dots &amp; Boxes{% else %}X's &amp; O's{% endif %}</strong>
+            <strong>{% if g.game_type == 'chess' %}♟️ Chess{% elif g.game_type == 'connect4' %}🔴 Connect Four{% elif g.game_type == 'draughts' %}⛃ Draughts{% elif g.game_type == 'battleship' %}⚓ Battleships{% elif g.game_type == 'hangman' %}🔤 Hangman{% elif g.game_type == 'dots' %}◻️ Dots &amp; Boxes{% elif g.game_type == 'map' %}🗺️ Craic-the-Map{% else %}X's &amp; O's{% endif %}</strong>
             <span class="small muted"> · Move #{{ g.move_count }} · {{ g.updated_at.strftime('%d %b') }}</span>
             {% if g.status == 'won_a' %}<span class="badge ok">🏆 You won</span>
             {% elif g.status == 'won_b' %}<span class="badge">{{ g.player_b_name }} won</span>
@@ -101,7 +101,7 @@
     {% set gp = game_payloads[g.id] %}
     <article class="panel card-item">
       <div>
-        <h3>{% if g.game_type == 'chess' %}♟️ Chess{% elif g.game_type == 'connect4' %}🔴 Connect Four{% elif g.game_type == 'draughts' %}⛃ Draughts{% elif g.game_type == 'battleship' %}⚓ Battleships{% elif g.game_type == 'hangman' %}🔤 Hangman{% elif g.game_type == 'dots' %}◻️ Dots &amp; Boxes{% else %}X's &amp; O's{% endif %} · {{ g.player_a_name }} vs {{ g.player_b_name }}</h3>
+        <h3>{% if g.game_type == 'chess' %}♟️ Chess{% elif g.game_type == 'connect4' %}🔴 Connect Four{% elif g.game_type == 'draughts' %}⛃ Draughts{% elif g.game_type == 'battleship' %}⚓ Battleships{% elif g.game_type == 'hangman' %}🔤 Hangman{% elif g.game_type == 'dots' %}◻️ Dots &amp; Boxes{% elif g.game_type == 'map' %}🗺️ Craic-the-Map{% else %}X's &amp; O's{% endif %} · {{ g.player_a_name }} vs {{ g.player_b_name }}</h3>
         <p class="muted small" style="margin:.2rem 0 0">
           Move #{{ g.move_count }} ·
           <span class="badge">{{ gp.series.a }}–{{ gp.series.b }}{% if gp.series.draw %} ({{ gp.series.draw }}d){% endif %}</span>
