@@ -257,9 +257,11 @@ input[type=time], select {
 .remix-cta { margin: .85rem 0 .2rem; display: flex; justify-content: center; }
 .remix-cta[hidden] { display: none; }
 .remix-pill { max-width: 100%; text-align: center; line-height: 1.3; }
-.spawn-cta { margin: 1.1rem 0 .3rem; display: flex; justify-content: center; }
-.spawn-box { margin: .5rem 0 1rem; width: min(100%, 540px); margin-left: auto; margin-right: auto; }
+.spawn-cta { margin: .7rem 0 .35rem; display: flex; justify-content: center; }
+.spawn-box { margin: .4rem 0 .8rem; width: min(100%, 540px); margin-left: auto; margin-right: auto; }
 .spawn-box[hidden] { display: none; }
+.game-banter-bottom { margin: .9rem auto .4rem; width: min(100%, 440px); }
+.game-banter-bottom input { width: 100%; }
 .spawn-form-view { display: flex; flex-direction: column; gap: .6rem; }
 .spawn-form-view[hidden] { display: none; }
 .spawn-games { display: flex; flex-wrap: wrap; gap: .4rem; }
