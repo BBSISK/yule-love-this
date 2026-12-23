@@ -818,7 +818,7 @@ def make_move(token):
         return jsonify(error="This game has expired or no longer exists."), 404
     if game.status != "active":
         return jsonify(error="This game is already finished. Start a rematch!"), 400
-    if game.turn != role:
+    if game.game_type != "map" and game.turn != role:
         return jsonify(error="Hold on — it's not your turn yet!"), 400
 
     data = request.get_json(silent=True) or {}

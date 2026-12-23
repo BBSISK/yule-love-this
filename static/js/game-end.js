@@ -962,9 +962,10 @@
     var banterEl = document.querySelector('#chess-note, #c4-note, #dr-note, #bs-note, #dt-note, #move-note');
     var controlsEl = banterEl && banterEl.closest('.game-controls');
     if (controlsEl && controlsEl.parentNode) {
-      // Place Challenge button right where controls/banter sat (visible even when waiting for opponent)
-      controlsEl.parentNode.insertBefore(cta, controlsEl);
-      controlsEl.parentNode.insertBefore(box, controlsEl);
+      // Place Challenge button right after the main move controls (above the moved banter box)
+      var afterControls = controlsEl.nextSibling;
+      controlsEl.parentNode.insertBefore(cta, afterControls);
+      controlsEl.parentNode.insertBefore(box, afterControls);
       // Move optional banter input cleanly to the bottom (keeps ID intact so all game JS reads it normally)
       var banterWrap = el('div', 'game-banter-bottom');
       banterWrap.appendChild(banterEl);
