@@ -196,7 +196,8 @@
     if (!hint || hintArmed) return;
     const tpl = (YLT.templates || {})[data.template] || {};
     const zooms = tpl.candle || tpl.cracker || tpl.frost || tpl.snowGlobe || tpl.sparkler || tpl.youGotThis || tpl.homeStretch || tpl.partyInvite || tpl.gl || tpl.inviteReveal || tpl.noReveal || tpl.fullPhoto;
-    if (!zooms || !(data.photos || []).length) return;
+    const embeddedCount = tpl.customBg ? Math.max(0, (data.photos || []).length - 1) : (data.photos || []).length;
+    if (!zooms || !embeddedCount) return;
     hintArmed = true;
     let showT = 0, hideT = 0;
     const hide = () => {
@@ -285,6 +286,11 @@
     const rmPhoto = document.getElementById('remix-photo');
     const rmPhotoText = document.getElementById('remix-photo-text');
     const rmThumbs = document.getElementById('remix-thumbs');
+    const rmBgField = document.getElementById('remix-custom-bg-field');
+    const rmBgPhoto = document.getElementById('remix-bg-photo');
+    const rmBgThumb = document.getElementById('remix-bg-thumb');
+    const rmBgText = document.getElementById('remix-bg-text');
+    const rmExtraLabel = document.getElementById('remix-extra-label');
     const rmSend = document.getElementById('remix-send');
     const rmErr = document.getElementById('remix-err');
     const rmWa = document.getElementById('remix-wa');
@@ -298,13 +304,62 @@
       });
     });
 
-    const MAX_PHOTOS = 3;
     const tplBtns = Array.from(remixBox.querySelectorAll('.remix-tpl-btn'));
     const activeBtn = tplBtns.find((b) => b.getAttribute('aria-pressed') === 'true') || tplBtns[0];
     let selectedTpl = activeBtn ? activeBtn.dataset.tpl : '';
     let lastDefaultMsg = (activeBtn && activeBtn.dataset.msg) || (remixBox.dataset.defaultMsg || '');
+    let bgPhoto = null; // { file, url } used when selectedTpl === 'custom-photo'
     let selectedPhotos = []; // [{ file, url }]
     let lastUrl = '';
+
+    const isCustomBg = () => selectedTpl === 'custom-photo';
+    const maxExtra = () => (isCustomBg() ? 2 : 3);
+
+    const renderBgThumb = () => {
+      if (!rmBgThumb || !rmBgText) return;
+      rmBgThumb.textContent = '';
+      if (!bgPhoto) {
+        rmBgThumb.hidden = true;
+        rmBgText.textContent = 'Choose background picture';
+        return;
+      }
+      rmBgThumb.hidden = false;
+      const wrap = document.createElement('div');
+      wrap.className = 'remix-thumb remix-thumb-bg';
+      const img = document.createElement('img');
+      img.src = bgPhoto.url;
+      img.alt = 'Background picture';
+      const badge = document.createElement('span');
+      badge.className = 'remix-thumb-badge';
+      badge.textContent = 'BG';
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'remix-thumb-rm';
+      rm.setAttribute('aria-label', 'Remove background picture');
+      rm.textContent = '✕';
+      rm.addEventListener('click', () => {
+        try { URL.revokeObjectURL(bgPhoto.url); } catch (e) {}
+        bgPhoto = null;
+        renderBgThumb();
+      });
+      wrap.append(img, badge, rm);
+      rmBgThumb.append(wrap);
+      rmBgText.textContent = 'Change background picture';
+    };
+
+    const syncPhotoMode = () => {
+      const custom = isCustomBg();
+      if (rmBgField) rmBgField.hidden = !custom;
+      if (rmExtraLabel) rmExtraLabel.hidden = !custom;
+      if (custom && selectedPhotos.length > 2) {
+        while (selectedPhotos.length > 2) {
+          const drop = selectedPhotos.pop();
+          try { URL.revokeObjectURL(drop.url); } catch (e) {}
+        }
+      }
+      renderBgThumb();
+      renderThumbs();
+    };
 
     tplBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -317,21 +372,29 @@
         }
         selectedTpl = nextTpl;
         lastDefaultMsg = nextDefault;
+        syncPhotoMode();
       });
     });
 
     const clearPhotos = () => {
+      if (bgPhoto) { try { URL.revokeObjectURL(bgPhoto.url); } catch (e) {} bgPhoto = null; }
+      if (rmBgPhoto) rmBgPhoto.value = '';
       selectedPhotos.forEach((p) => { try { URL.revokeObjectURL(p.url); } catch (e) {} });
       selectedPhotos = [];
       rmPhoto.value = '';
+      renderBgThumb();
       renderThumbs();
     };
 
     const renderThumbs = () => {
-      rmThumbs.innerHTML = '';
+      const cap = maxExtra();
+      const extraLabel = isCustomBg() ? 'Polaroid' : 'picture';
+      rmThumbs.textContent = '';
       if (!selectedPhotos.length) {
         rmThumbs.hidden = true;
-        rmPhotoText.textContent = 'Add up to 3 pictures (optional)';
+        rmPhotoText.textContent = isCustomBg()
+          ? 'Add up to 2 Polaroid pictures (optional)'
+          : 'Add up to 3 pictures (optional)';
         return;
       }
       rmThumbs.hidden = false;
@@ -340,11 +403,11 @@
         wrap.className = 'remix-thumb';
         const img = document.createElement('img');
         img.src = item.url;
-        img.alt = 'Selected picture ' + (idx + 1);
+        img.alt = 'Selected ' + extraLabel + ' ' + (idx + 1);
         const rm = document.createElement('button');
         rm.type = 'button';
         rm.className = 'remix-thumb-rm';
-        rm.setAttribute('aria-label', 'Remove picture ' + (idx + 1));
+        rm.setAttribute('aria-label', 'Remove ' + extraLabel + ' ' + (idx + 1));
         rm.textContent = '✕';
         rm.addEventListener('click', () => {
           try { URL.revokeObjectURL(item.url); } catch (e) {}
@@ -354,11 +417,24 @@
         wrap.append(img, rm);
         rmThumbs.append(wrap);
       });
-      const left = MAX_PHOTOS - selectedPhotos.length;
+      const left = cap - selectedPhotos.length;
       rmPhotoText.textContent = left > 0
-        ? ('Add another picture (' + selectedPhotos.length + '/' + MAX_PHOTOS + ')')
-        : (MAX_PHOTOS + '/' + MAX_PHOTOS + ' pictures added');
+        ? ('Add another ' + extraLabel + ' (' + selectedPhotos.length + '/' + cap + ')')
+        : (cap + '/' + cap + ' ' + extraLabel + 's added');
     };
+
+    if (rmBgPhoto) {
+      rmBgPhoto.addEventListener('change', () => {
+        const f = rmBgPhoto.files && rmBgPhoto.files[0];
+        if (!f) return;
+        if (bgPhoto) { try { URL.revokeObjectURL(bgPhoto.url); } catch (e) {} }
+        bgPhoto = { file: f, url: URL.createObjectURL(f) };
+        rmBgPhoto.value = '';
+        renderBgThumb();
+      });
+    }
+
+    syncPhotoMode();
 
     const setRemixOpen = (open) => {
       remixBox.hidden = !open;
@@ -376,9 +452,10 @@
     if (rmClose) rmClose.addEventListener('click', () => setRemixOpen(false));
 
     rmPhoto.addEventListener('change', () => {
+      const cap = maxExtra();
       const files = Array.from(rmPhoto.files || []);
       for (const f of files) {
-        if (selectedPhotos.length >= MAX_PHOTOS) break;
+        if (selectedPhotos.length >= cap) break;
         selectedPhotos.push({ file: f, url: URL.createObjectURL(f) });
       }
       rmPhoto.value = '';
@@ -391,12 +468,17 @@
       rmErr.textContent = '';
       if (!fromVal) { rmErr.textContent = "Add your name so they know who it's from."; rmFrom.focus(); return; }
       if (!msgVal) { rmErr.textContent = 'Write a short message first.'; rmMsg.focus(); return; }
+      if (isCustomBg() && !bgPhoto) {
+        rmErr.textContent = 'Pick a background picture for your card first.';
+        return;
+      }
       const fd = new FormData();
       if (selectedTpl) fd.append('template', selectedTpl);
       fd.append('to', rmTo.value.trim());
       fd.append('from', fromVal);
       if (rmSignoff) fd.append('signoff', rmSignoff.value.trim());
       fd.append('message', msgVal);
+      if (isCustomBg() && bgPhoto) fd.append('photo', bgPhoto.file);
       selectedPhotos.forEach((p) => fd.append('photo', p.file));
 
       const origLabel = rmSend.textContent;

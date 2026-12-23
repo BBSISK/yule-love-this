@@ -77,7 +77,14 @@
           <label for="remix-msg">Your message</label>
           <textarea id="remix-msg" rows="3" maxlength="{{ max_message_chars }}">{{ remix_default_msg }}</textarea>
         </div>
+        <div class="field" id="remix-custom-bg-field" hidden>
+          <span class="remix-picker-label">Background picture <span class="muted">(fills the card)</span></span>
+          <div class="remix-thumbs" id="remix-bg-thumb" hidden></div>
+          <label class="remix-photo-label" for="remix-bg-photo">🖼️ <span id="remix-bg-text">Choose background picture</span></label>
+          <input type="file" id="remix-bg-photo" accept="image/*" hidden>
+        </div>
         <div class="field">
+          <span class="remix-picker-label" id="remix-extra-label" hidden>Extra pictures <span class="muted">(up to 2 Polaroids at the bottom, optional)</span></span>
           <div class="remix-thumbs" id="remix-thumbs" hidden></div>
           <label class="remix-photo-label" for="remix-photo">📷 <span id="remix-photo-text">Add up to 3 pictures (optional)</span></label>
           <input type="file" id="remix-photo" accept="image/*" multiple hidden>
