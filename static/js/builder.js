@@ -5,11 +5,12 @@
   const $ = (s) => document.querySelector(s);
   const ids = data.order;
 
+  const defaultTpl = ids.includes('nye-champagne') ? 'nye-champagne' : ids[0];
   const state = {
-    template: ids[0],
-    headline: data.templates[ids[0]].headline,
-    to: '', from: data.defaultFrom || '', signoff: 'With love from',
-    message: data.templates[ids[0]].message,
+    template: defaultTpl,
+    headline: data.templates[defaultTpl].headline,
+    to: '', from: data.defaultFrom || '', signoff: 'Cheers from',
+    message: data.templates[defaultTpl].message,
     eventDate: '', eventTime: '', eventLocation: '',
     gameFirstMove: null, gameNote: '', gameQuickStart: false,
     emoji: [], photos: [], // photos: { tmp: blobURL, id: serverId|null, busy: bool }
@@ -209,7 +210,13 @@
 
   const catPills = $('#cat-pills');
   const categories = data.categories || [{ id: 'all', label: 'All' }];
-  let activeCat = 'all';
+  let activeCat = categories.some((c) => c.id === 'new-year') ? 'new-year' : 'all';
+  if (activeCat !== 'all') {
+    ids.forEach((id) => {
+      tileMap.get(id).label.hidden = catOf(id) !== activeCat;
+    });
+    if (tileMap.has(defaultTpl)) tileMap.get(defaultTpl).input.checked = true;
+  }
   if (catPills) {
     categories.forEach((c) => {
       const btn = el('button', 'cat-pill', c.label);
