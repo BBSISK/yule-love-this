@@ -585,6 +585,11 @@
   const wallOurPupsXmas = () => `<img src="/static/img/our-pups-xmas-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 66%;display:block">`;
   const wallCustomPhoto = () => `<img src="/static/img/og-custom-photo.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
   const wallNyeChampagne = () => `<img src="/static/img/nye-champagne-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
+  const wallNyeSurvival = () => `<img src="/static/img/nye-survival-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
+  const wallNyeDog = () => `<img src="/static/img/nye-dog-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 60%;display:block">`;
+  const wallNyeFortune = () => `<img src="/static/img/nye-fortune-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
+  const wallNyeCountdown = () => `<img src="/static/img/nye-countdown-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
+  const wallNyeBedBy10 = () => `<img src="/static/img/nye-bed-by-10-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
   const wallCraic = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="crbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07262b"/><stop offset="1" stop-color="#0e4a52"/></linearGradient></defs>
     <rect width="920" height="560" fill="url(#crbg)"/>
@@ -901,6 +906,36 @@
       name: 'Shake & Pop', emoji: '🍾', inviteReveal: 'champagneShake', noSnow: true, fullPhoto: true,
       wall: wallNyeChampagne,
       palette: { ink: '#fdf6ea', panel: 'rgba(16,12,24,.82)', accent: '#ffd86b', floorA: '#1b1428', floorB: '#0a0812', wrap: '#2d2240', ribbon: '#ffd86b', page: '#0d0a16', glow: 'rgba(255,216,107,.50)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'nye-survival': {
+      name: '2026 Survival Certificate', emoji: '🪩', inviteReveal: 'stampReveal', noSnow: true, fullPhoto: true,
+      wall: wallNyeSurvival,
+      palette: { ink: '#fdf6ea', panel: 'rgba(14,16,32,.82)', accent: '#ffd86b', floorA: '#161b36', floorB: '#090b18', wrap: '#242b52', ribbon: '#ffd86b', page: '#0b0e1e', glow: 'rgba(255,216,107,.48)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'nye-dog': {
+      name: 'New Year, Same Dog', emoji: '🐾', inviteReveal: 'confettiDog', noSnow: true, fullPhoto: true,
+      wall: wallNyeDog,
+      palette: { ink: '#fdf6ea', panel: 'rgba(20,16,24,.82)', accent: '#ffd86b', floorA: '#1e1926', floorB: '#0d0a12', wrap: '#33293f', ribbon: '#ffd86b', page: '#120e17', glow: 'rgba(255,216,107,.48)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'nye-fortune': {
+      name: '2027 Fortune Ball', emoji: '🔮', inviteReveal: 'fortuneMist', noSnow: true, fullPhoto: true,
+      wall: wallNyeFortune,
+      palette: { ink: '#fdf6ea', panel: 'rgba(18,12,34,.82)', accent: '#ffd86b', floorA: '#1d1338', floorB: '#0a0717', wrap: '#312059', ribbon: '#ffd86b', page: '#0e0a1d', glow: 'rgba(255,216,107,.50)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'nye-countdown': {
+      name: 'Midnight Countdown', emoji: '⏳', inviteReveal: 'midnightTick', noSnow: true, fullPhoto: true,
+      wall: wallNyeCountdown,
+      palette: { ink: '#fdf6ea', panel: 'rgba(12,15,28,.82)', accent: '#ffd86b', floorA: '#131930', floorB: '#070a15', wrap: '#1f284a', ribbon: '#ffd86b', page: '#0a0d1a', glow: 'rgba(255,216,107,.52)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'nye-bed-by-10': {
+      name: 'In Bed by 10pm', emoji: '🛋️', inviteReveal: 'discoLamp', noSnow: true, fullPhoto: true,
+      wall: wallNyeBedBy10,
+      palette: { ink: '#fdf6ea', panel: 'rgba(22,16,20,.82)', accent: '#ffd86b', floorA: '#241a20', floorB: '#0e0a0d', wrap: '#3b2b34', ribbon: '#ffd86b', page: '#140f12', glow: 'rgba(255,216,107,.44)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'game-tictactoe': {

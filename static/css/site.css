@@ -325,6 +325,13 @@ input[type=time], select {
   transition: width .2s ease-out;
 }
 .ir-fizz-hint { margin: 0; font-size: .82rem; color: rgba(255,255,255,.82); }
+.ir-stamp-badge {
+  margin-top: .35rem; padding: .42rem .95rem; border-radius: 10px;
+  border: 3px solid #ffd86b; color: #ffd86b; font-weight: 900;
+  font-size: 1.05rem; letter-spacing: .08em; transform: rotate(-10deg);
+  background: rgba(16, 12, 28, .85); box-shadow: 0 6px 20px rgba(0,0,0,.5);
+}
+.ir-cd-num { font-size: 1.75rem !important; font-weight: 900; letter-spacing: .05em; color: #ffe9a8 !important; }
 .spawn-form-view { display: flex; flex-direction: column; gap: .6rem; }
 .spawn-form-view[hidden] { display: none; }
 .spawn-games { display: flex; flex-wrap: wrap; gap: .4rem; }

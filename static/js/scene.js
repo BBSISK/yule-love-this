@@ -18,7 +18,10 @@
   /* ---------- a little music-box tune, made in the browser (no audio files, nothing downloaded) ----------
    * "Jingle Bells" (James Lord Pierpont, 1857) for Christmas cards and "Auld Lang Syne" (traditional) for New Year's cards.
    * Both are in the public domain. Notes are scheduled on the Web Audio clock inside the tap gesture phones require. */
-  const NYE_TPLS = new Set(['nye-champagne', 'new-year', 'sky-lantern', 'turn-the-page']);
+  const NYE_TPLS = new Set([
+    'nye-champagne', 'nye-survival', 'nye-dog', 'nye-fortune', 'nye-countdown', 'nye-bed-by-10',
+    'new-year', 'sky-lantern', 'turn-the-page',
+  ]);
   const XMAS_TPLS = new Set([
     'candle', 'cracker', 'frost', 'snow-globe', 'sparkler', 'cabin-3d',
     'snowy-village', 'christmas-tree', 'fireside', 'northern-lights',

@@ -155,11 +155,154 @@
       festiveGlint: '/static/img/reindeer-dog-xmas-bg.jpg',
       pawsReveal: '/static/img/our-pups-xmas-bg.jpg',
       champagneShake: '/static/img/nye-champagne-bg.jpg',
+      stampReveal: '/static/img/nye-survival-bg.jpg',
+      confettiDog: '/static/img/nye-dog-bg.jpg',
+      fortuneMist: '/static/img/nye-fortune-bg.jpg',
+      midnightTick: '/static/img/nye-countdown-bg.jpg',
+      discoLamp: '/static/img/nye-bed-by-10-bg.jpg',
     };
     if (bgMap[kind]) {
       overlay.style.backgroundImage = 'linear-gradient(rgba(10,10,18,.42), rgba(10,10,18,.52)), url("' + bgMap[kind] + '")';
       overlay.style.backgroundSize = 'cover';
       overlay.style.backgroundPosition = 'center';
+    } else if (kind === 'champagneShake') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '🍾');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Shake or tap to pop the champagne');
+      const cap = el('p', 'ir-prompt', 'Shake your phone to pop the cork!');
+      const meter = el('div', 'ir-fizz-meter');
+      meter.setAttribute('role', 'progressbar');
+      meter.setAttribute('aria-valuemin', '0');
+      meter.setAttribute('aria-valuemax', '100');
+      meter.setAttribute('aria-valuenow', '0');
+      const fill = el('div', 'ir-fizz-fill');
+      meter.append(fill);
+      const hint = el('p', 'ir-fizz-hint', 'Or tap the bottle 3 times ✨');
+      const subBtn = el('button', 'btn ir-cta', 'Shake & Pop 🥂');
+      subBtn.type = 'button';
+
+      let fizz = 0;
+      let lastShake = 0;
+      let motionAttached = false;
+      let motionRequested = false;
+
+      const onMotion = (ev) => {
+        if (opened || disposed) return;
+        const a = ev.accelerationIncludingGravity || ev.acceleration;
+        if (!a) return;
+        const mag = Math.sqrt((a.x || 0) * (a.x || 0) + (a.y || 0) * (a.y || 0) + (a.z || 0) * (a.z || 0));
+        const now = Date.now();
+        // Gravity is ~9.8; strong shake pushes magnitude past ~17
+        if (mag > 17 && now - lastShake > 240) {
+          lastShake = now;
+          addFizz(28);
+        }
+      };
+
+      const detachMotion = () => {
+        if (motionAttached) {
+          window.removeEventListener('devicemotion', onMotion);
+          motionAttached = false;
+        }
+      };
+
+      const attachMotion = () => {
+        if (motionAttached || !('DeviceMotionEvent' in window)) return;
+        window.addEventListener('devicemotion', onMotion);
+        motionAttached = true;
+      };
+
+      const popCork = () => {
+        if (opened || disposed) return;
+        detachMotion();
+        fill.style.width = '100%';
+        meter.setAttribute('aria-valuenow', '100');
+        cap.textContent = 'POP! Cheers to 2027! 🥂';
+        hint.textContent = '';
+        if (!reduce) {
+          const flash = el('div', 'ir-flash');
+          flash.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle at 50% 60%, rgba(255,248,210,.95), rgba(255,216,107,.5) 45%, transparent 76%);pointer-events:none;z-index:8;';
+          overlay.append(flash);
+          try {
+            flash.animate([{ opacity: 0 }, { opacity: 1, offset: 0.16 }, { opacity: 0 }], { duration: 720, easing: 'ease-out' });
+          } catch (e) {}
+          try {
+            overlay.animate([
+              { transform: 'translate3d(0,0,0)' },
+              { transform: 'translate3d(0,-10px,0)' },
+              { transform: 'translate3d(0,4px,0)' },
+              { transform: 'translate3d(0,0,0)' }
+            ], { duration: 360, easing: 'ease-out' });
+          } catch (e) {}
+          SFX.pop();
+          setTimeout(() => SFX.pop(), 130);
+          SFX.chime([523.25, 659.25, 783.99, 1046.5, 1318.5]);
+          burst(overlay, ['#ffd86b', '#fff5cc', '#ffffff', '#f5b841'], 120, 0.48);
+          setTimeout(() => burst(overlay, ['#ffd86b', '#ffffff', '#ffcf70'], 70, 0.34), 200);
+        }
+        finish(860);
+      };
+
+      const addFizz = (amt) => {
+        if (opened || disposed) return;
+        fizz = Math.min(100, fizz + amt);
+        fill.style.width = fizz + '%';
+        meter.setAttribute('aria-valuenow', String(Math.round(fizz)));
+        if (navigator.vibrate) { try { navigator.vibrate(22); } catch (e) {} }
+        if (!reduce) {
+          try {
+            btnIcon.animate([
+              { transform: 'rotate(0deg) scale(1)' },
+              { transform: 'rotate(-16deg) scale(1.12)' },
+              { transform: 'rotate(16deg) scale(1.15)' },
+              { transform: 'rotate(-8deg) scale(1.08)' },
+              { transform: 'rotate(0deg) scale(1)' }
+            ], { duration: 300, easing: 'ease-out' });
+          } catch (e) {}
+          burst(overlay, ['#fff5cc', '#ffd86b', '#ffffff'], 16, 0.16);
+          SFX.chime([440 + fizz * 4]);
+        }
+        if (fizz >= 100) {
+          popCork();
+        } else if (fizz >= 65) {
+          cap.textContent = 'Almost popping… keep going!';
+          subBtn.textContent = 'POP IT! 🍾';
+        } else {
+          cap.textContent = 'Ooh, getting fizzy! Keep shaking!';
+          subBtn.textContent = 'Shake again 🍾';
+        }
+      };
+
+      const onUserTap = () => {
+        if (opened || disposed) return;
+        if (!motionRequested && typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          motionRequested = true;
+          DeviceMotionEvent.requestPermission()
+            .then((res) => { if (res === 'granted') attachMotion(); })
+            .catch(() => {});
+        } else {
+          attachMotion();
+        }
+        addFizz(34);
+      };
+
+      // Non-iOS browsers allow listening straight away without a prompt
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
+        attachMotion();
+      }
+
+      btnIcon.addEventListener('click', onUserTap);
+      subBtn.addEventListener('click', onUserTap);
+      // Clean up motion listener when card finishes or gets disposed
+      const origOnDone = onDone;
+      onDone = function () {
+        detachMotion();
+        if (origOnDone) origOnDone();
+      };
+      center.append(btnIcon, cap, meter, hint, subBtn);
+      overlay.append(dim, center);
     } else if (kind === 'photoGlint') {
       overlay.style.backgroundImage = 'radial-gradient(circle at 50% 35%, rgba(92,58,148,.55), rgba(18,12,34,.96) 72%)';
     }
@@ -469,6 +612,300 @@
       subBtn.addEventListener('click', onUserTap);
       // Clean up motion listener on pop/finish (popCork calls detachMotion too)
       center.append(btnIcon, cap, meter, hint, subBtn);
+      overlay.append(dim, center);
+    } else if (kind === 'champagneShake') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '🍾');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Shake or tap to pop the champagne');
+      const cap = el('p', 'ir-prompt', 'Shake your phone to pop the cork!');
+      const meter = el('div', 'ir-fizz-meter');
+      meter.setAttribute('role', 'progressbar');
+      meter.setAttribute('aria-valuemin', '0');
+      meter.setAttribute('aria-valuemax', '100');
+      meter.setAttribute('aria-valuenow', '0');
+      const fill = el('div', 'ir-fizz-fill');
+      meter.append(fill);
+      const hint = el('p', 'ir-fizz-hint', 'Or tap the bottle 3 times ✨');
+      const subBtn = el('button', 'btn ir-cta', 'Shake & Pop 🥂');
+      subBtn.type = 'button';
+
+      let fizz = 0;
+      let lastShake = 0;
+      let motionAttached = false;
+      let motionRequested = false;
+
+      const onMotion = (ev) => {
+        if (opened || disposed) return;
+        const a = ev.accelerationIncludingGravity || ev.acceleration;
+        if (!a) return;
+        const mag = Math.sqrt((a.x || 0) * (a.x || 0) + (a.y || 0) * (a.y || 0) + (a.z || 0) * (a.z || 0));
+        const now = Date.now();
+        // Gravity is ~9.8; strong shake pushes magnitude past ~17
+        if (mag > 17 && now - lastShake > 240) {
+          lastShake = now;
+          addFizz(28);
+        }
+      };
+
+      const detachMotion = () => {
+        if (motionAttached) {
+          window.removeEventListener('devicemotion', onMotion);
+          motionAttached = false;
+        }
+      };
+
+      const attachMotion = () => {
+        if (motionAttached || !('DeviceMotionEvent' in window)) return;
+        window.addEventListener('devicemotion', onMotion);
+        motionAttached = true;
+      };
+
+      const popCork = () => {
+        if (opened || disposed) return;
+        detachMotion();
+        fill.style.width = '100%';
+        meter.setAttribute('aria-valuenow', '100');
+        cap.textContent = 'POP! Cheers to 2027! 🥂';
+        hint.textContent = '';
+        if (!reduce) {
+          const flash = el('div', 'ir-flash');
+          flash.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle at 50% 60%, rgba(255,248,210,.95), rgba(255,216,107,.5) 45%, transparent 76%);pointer-events:none;z-index:8;';
+          overlay.append(flash);
+          try {
+            flash.animate([{ opacity: 0 }, { opacity: 1, offset: 0.16 }, { opacity: 0 }], { duration: 720, easing: 'ease-out' });
+          } catch (e) {}
+          try {
+            overlay.animate([
+              { transform: 'translate3d(0,0,0)' },
+              { transform: 'translate3d(0,-10px,0)' },
+              { transform: 'translate3d(0,4px,0)' },
+              { transform: 'translate3d(0,0,0)' }
+            ], { duration: 360, easing: 'ease-out' });
+          } catch (e) {}
+          SFX.pop();
+          setTimeout(() => SFX.pop(), 130);
+          SFX.chime([523.25, 659.25, 783.99, 1046.5, 1318.5]);
+          burst(overlay, ['#ffd86b', '#fff5cc', '#ffffff', '#f5b841'], 120, 0.48);
+          setTimeout(() => burst(overlay, ['#ffd86b', '#ffffff', '#ffcf70'], 70, 0.34), 200);
+        }
+        finish(860);
+      };
+
+      const addFizz = (amt) => {
+        if (opened || disposed) return;
+        fizz = Math.min(100, fizz + amt);
+        fill.style.width = fizz + '%';
+        meter.setAttribute('aria-valuenow', String(Math.round(fizz)));
+        if (navigator.vibrate) { try { navigator.vibrate(22); } catch (e) {} }
+        if (!reduce) {
+          try {
+            btnIcon.animate([
+              { transform: 'rotate(0deg) scale(1)' },
+              { transform: 'rotate(-16deg) scale(1.12)' },
+              { transform: 'rotate(16deg) scale(1.15)' },
+              { transform: 'rotate(-8deg) scale(1.08)' },
+              { transform: 'rotate(0deg) scale(1)' }
+            ], { duration: 300, easing: 'ease-out' });
+          } catch (e) {}
+          burst(overlay, ['#fff5cc', '#ffd86b', '#ffffff'], 16, 0.16);
+          SFX.chime([440 + fizz * 4]);
+        }
+        if (fizz >= 100) {
+          popCork();
+        } else if (fizz >= 65) {
+          cap.textContent = 'Almost popping… keep going!';
+          subBtn.textContent = 'POP IT! 🍾';
+        } else {
+          cap.textContent = 'Ooh, getting fizzy! Keep shaking!';
+          subBtn.textContent = 'Shake again 🍾';
+        }
+      };
+
+      const onUserTap = () => {
+        if (opened || disposed) return;
+        if (!motionRequested && typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          motionRequested = true;
+          DeviceMotionEvent.requestPermission()
+            .then((res) => { if (res === 'granted') attachMotion(); })
+            .catch(() => {});
+        } else {
+          attachMotion();
+        }
+        addFizz(34);
+      };
+
+      // Non-iOS browsers allow listening straight away without a prompt
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
+        attachMotion();
+      }
+
+      btnIcon.addEventListener('click', onUserTap);
+      subBtn.addEventListener('click', onUserTap);
+      // Clean up motion listener when card finishes or gets disposed
+      const origOnDone = onDone;
+      onDone = function () {
+        detachMotion();
+        if (origOnDone) origOnDone();
+      };
+      center.append(btnIcon, cap, meter, hint, subBtn);
+      overlay.append(dim, center);
+    } else if (kind === 'stampReveal') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '🪩');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Stamp your 2026 Survival Certificate');
+      const cap = el('p', 'ir-prompt', 'Official 2026 Survival Certificate');
+      const subBtn = el('button', 'btn ir-cta', 'Stamp: APPROVED ✓');
+      subBtn.type = 'button';
+      const go = () => {
+        if (opened || disposed) return;
+        const stamp = el('div', 'ir-stamp-badge', 'SURVIVED 2026 ✓');
+        center.append(stamp);
+        if (!reduce) {
+          try {
+            stamp.animate([
+              { transform: 'scale(2.4) rotate(-18deg)', opacity: 0 },
+              { transform: 'scale(0.95) rotate(-10deg)', opacity: 1, offset: 0.55 },
+              { transform: 'scale(1) rotate(-10deg)', opacity: 1 }
+            ], { duration: 420, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
+          } catch (e) {}
+          SFX.pop();
+          SFX.chime([523.25, 659.25, 783.99, 1046.5]);
+          burst(overlay, ['#ffd86b', '#fff5cc', '#ffffff', '#c0c8ff'], 110, 0.44);
+        }
+        finish(980);
+      };
+      btnIcon.addEventListener('click', go);
+      subBtn.addEventListener('click', go);
+      center.append(btnIcon, cap, subBtn);
+      overlay.append(dim, center);
+    } else if (kind === 'confettiDog') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '🐾');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Toss confetti for 2027');
+      const cap = el('p', 'ir-prompt', 'Zero resolutions. Maximum snacks.');
+      const subBtn = el('button', 'btn ir-cta', 'Toss the confetti 🎉');
+      subBtn.type = 'button';
+      const go = () => {
+        if (opened || disposed) return;
+        if (!reduce) {
+          SFX.pop();
+          SFX.chime([440, 554.37, 659.25, 880]);
+          burst(overlay, ['#ffd86b', '#ffffff', '#ff9ad5', '#7dffc3'], 100, 0.46);
+        }
+        finish(760);
+      };
+      btnIcon.addEventListener('click', go);
+      subBtn.addEventListener('click', go);
+      center.append(btnIcon, cap, subBtn);
+      overlay.append(dim, center);
+    } else if (kind === 'fortuneMist') {
+      const FORTUNES = [
+        'More holidays, fewer Zoom calls ✈️',
+        'Good craic & great weather ahead ☀️',
+        'Surprise good news before spring ✨',
+        'Extra tea, zero drama in 2027 ☕',
+        'Big laughs with your favourite people 🥂',
+        'A brilliant new adventure awaits 🌟',
+      ];
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '🔮');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Reveal your 2027 fortune');
+      const cap = el('p', 'ir-prompt', 'Your 2027 fortune awaits…');
+      const subBtn = el('button', 'btn ir-cta', 'Clear the mist ✨');
+      subBtn.type = 'button';
+      const go = () => {
+        if (opened || disposed) return;
+        const pick = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+        cap.textContent = '✨ ' + pick;
+        subBtn.hidden = true;
+        if (!reduce) {
+          const flash = el('div', 'ir-flash');
+          flash.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle, rgba(255,236,170,.72), transparent 68%);pointer-events:none;z-index:8;';
+          overlay.append(flash);
+          try { flash.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' }); } catch (e) {}
+          SFX.chime([392, 493.88, 587.33, 783.99, 987.77]);
+          burst(overlay, ['#ffd86b', '#fff5cc', '#c9a0ff'], 64, 0.32);
+        }
+        finish(1650);
+      };
+      btnIcon.addEventListener('click', go);
+      subBtn.addEventListener('click', go);
+      center.append(btnIcon, cap, subBtn);
+      overlay.append(dim, center);
+    } else if (kind === 'midnightTick') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '⏳');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Start the midnight countdown');
+      const cap = el('p', 'ir-prompt ir-cd-num', '23:59:57');
+      const subBtn = el('button', 'btn ir-cta', 'Start countdown 🎆');
+      subBtn.type = 'button';
+      let counting = false;
+      const go = () => {
+        if (opened || disposed || counting) return;
+        counting = true;
+        subBtn.disabled = true;
+        const steps = ['3', '2', '1', 'HAPPY 2027! 🎆'];
+        let i = 0;
+        const tick = () => {
+          if (disposed || opened) return;
+          cap.textContent = steps[i];
+          if (!reduce) {
+            try {
+              cap.animate([{ transform: 'scale(1.5)', opacity: 0.6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 360, easing: 'ease-out' });
+            } catch (e) {}
+          }
+          if (i < 3) {
+            if (!reduce) SFX.chime([523.25 + i * 80]);
+            i++;
+            setTimeout(tick, 680);
+          } else {
+            if (!reduce) {
+              SFX.pop();
+              setTimeout(() => SFX.pop(), 160);
+              SFX.chime([523.25, 659.25, 783.99, 1046.5]);
+              burst(overlay, ['#ffd86b', '#ff6b9d', '#7dffc3', '#ffffff'], 130, 0.5);
+              setTimeout(() => burst(overlay, ['#ffd86b', '#ffffff', '#7cc0ff'], 80, 0.36), 220);
+            }
+            finish(950);
+          }
+        };
+        tick();
+      };
+      btnIcon.addEventListener('click', go);
+      subBtn.addEventListener('click', go);
+      center.append(btnIcon, cap, subBtn);
+      overlay.append(dim, center);
+    } else if (kind === 'discoLamp') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '🛋️');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Wake me at midnight');
+      const cap = el('p', 'ir-prompt', 'Definitely staying up till midnight… probably.');
+      const subBtn = el('button', 'btn ir-cta', 'Wake me at midnight 🪩');
+      subBtn.type = 'button';
+      const go = () => {
+        if (opened || disposed) return;
+        cap.textContent = 'Happy 2027 from the couch! ☕✨';
+        if (!reduce) {
+          SFX.chime([392, 523.25, 659.25, 783.99]);
+          burst(overlay, ['#ffd86b', '#fff5cc', '#c0c8ff', '#ffcf99'], 85, 0.38);
+        }
+        finish(900);
+      };
+      btnIcon.addEventListener('click', go);
+      subBtn.addEventListener('click', go);
+      center.append(btnIcon, cap, subBtn);
       overlay.append(dim, center);
     } else if (kind === 'photoGlint') {
       const dim = el('div', 'ir-hearth-dim');
