@@ -1126,6 +1126,7 @@
         btn.append(img);
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
+          try { window.scrollTo(0, window.scrollY); } catch (err) {}
           const ov = el('div', 'letter-overlay ylt-wp-zoom');
           ov.setAttribute('role', 'dialog');
           ov.setAttribute('aria-modal', 'true');
