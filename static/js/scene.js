@@ -20,7 +20,7 @@
    * Both are in the public domain. Notes are scheduled on the Web Audio clock inside the tap gesture phones require. */
   const NYE_TPLS = new Set([
     'nye-champagne', 'nye-survival', 'nye-dog', 'nye-fortune', 'nye-countdown', 'nye-bed-by-10',
-    'new-year', 'sky-lantern', 'turn-the-page',
+    'nye-scratch', 'nye-times', 'new-year', 'sky-lantern', 'turn-the-page',
   ]);
   const XMAS_TPLS = new Set([
     'candle', 'cracker', 'frost', 'snow-globe', 'sparkler', 'cabin-3d',
@@ -855,7 +855,7 @@
       stage.classList.toggle('ylt-ir', !!irKind && !opts.preview);
       stage.classList.toggle('ylt-is-game', isGame);
       stage.classList.toggle('ylt-full-photo', !!tpl().fullPhoto);
-      stage.classList.toggle('ylt-is-cert', !!tpl().certCard);
+      stage.classList.toggle('ylt-is-cert', !!tpl().certCard || !!tpl().scratchCard || !!tpl().timesCard);
       if (isGame) { stopSnow(); floaters.textContent = ''; }
       else if (tpl().noSnow) { stopSnow(); canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); }
       stage.style.touchAction = isGL ? 'pan-y' : '';
@@ -982,7 +982,70 @@
 
     function paintWallArt() {
       const photos = cfg.photos || [];
-      if (tpl().certCard) {
+      if (tpl().scratchCard) {
+        wallArt.textContent = '';
+        const t = el('div', 'ylt-scratch');
+        const inner = el('div', 'ylt-scratch-inner');
+        const kick = el('div', 'ylt-scratch-kicker');
+        kick.textContent = '★  GOLDEN TICKET · 2027  ★';
+        const reels = el('div', 'ylt-scratch-reels');
+        ['🥂', '🥂', '🥂'].forEach((em) => {
+          const box = el('span', 'ylt-scratch-reel');
+          box.textContent = em;
+          reels.append(box);
+        });
+        const winLbl = el('div', 'ylt-scratch-win');
+        winLbl.textContent = 'THREE OF A KIND — WINNER!';
+        const hl = el('div', 'ylt-scratch-hl');
+        hl.textContent = cfg.headline || "You're a Winner!";
+        const to = el('div', 'ylt-scratch-to');
+        to.textContent = cfg.to ? 'Prize for ' + cfg.to : 'Prize for You';
+        const rule = el('div', 'ylt-scratch-rule');
+        const msg = el('p', 'ylt-scratch-msg');
+        msg.textContent = cfg.message || '';
+        const from = el('div', 'ylt-scratch-from');
+        from.textContent = cfg.from ? YLT.signOff(cfg.signoff, cfg.from) : 'Good for 2027';
+        const foot = el('div', 'ylt-scratch-serial');
+        foot.textContent = 'TICKET NO. 2027-' + String(Math.abs((cfg.to || cfg.from || 'GOLD').split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 11)) % 9000 + 1000) + '  ·  NON-EXPIRING CRAIC';
+        inner.append(kick, reels, winLbl, hl, to, rule, msg, from, foot);
+        t.append(inner);
+        wallArt.append(t);
+      } else if (tpl().timesCard) {
+        wallArt.textContent = '';
+        const p = el('div', 'ylt-times');
+        const mast = el('div', 'ylt-times-mast');
+        mast.textContent = 'THE 2027 TIMES';
+        const datebar = el('div', 'ylt-times-datebar');
+        datebar.textContent = 'SPECIAL EDITION  ·  1 JANUARY 2027  ·  PRICELESS';
+        const hl = el('div', 'ylt-times-hl');
+        hl.textContent = cfg.to
+          ? ('BREAKING: ' + cfg.to.toUpperCase() + ' SURVIVES 2026!')
+          : (cfg.headline || 'BREAKING: MADE IT TO 2027!');
+        const deck = el('div', 'ylt-times-deck');
+        deck.textContent = 'Friends confirm: “Still somehow standing — celebrations underway.”';
+        const photoBox = el('div', 'ylt-times-photo');
+        if (photos.length > 0) {
+          const im = new Image();
+          im.src = photos[0];
+          im.alt = 'Front page photo';
+          im.decoding = 'async';
+          photoBox.append(im);
+        } else {
+          const art = el('div', 'ylt-times-no-photo');
+          art.textContent = '🥂  🎆  2027';
+          photoBox.append(art);
+        }
+        const cap = el('div', 'ylt-times-cap');
+        cap.textContent = photos.length > 0
+          ? 'EXCLUSIVE PHOTO · Captured moments before midnight.'
+          : 'ARCHIVE SNAP · Official Midnight Desk.';
+        const body = el('p', 'ylt-times-body');
+        body.textContent = cfg.message || '';
+        const byline = el('div', 'ylt-times-byline');
+        byline.textContent = cfg.from ? ('Reported by ' + YLT.signOff(cfg.signoff, cfg.from)) : 'Special Correspondent';
+        p.append(mast, datebar, hl, deck, photoBox, cap, body, byline);
+        wallArt.append(p);
+      } else if (tpl().certCard) {
         wallArt.textContent = '';
         const cert = el('div', 'ylt-cert');
         const inner = el('div', 'ylt-cert-inner');
@@ -1043,7 +1106,7 @@
 
     function renderWallPolaroids() {
       const all = cfg.photos || [];
-      const photos = tpl().customBg ? all.slice(1, 3) : all.slice(0, 3);
+      const photos = (tpl().customBg || tpl().timesCard) ? all.slice(1, 3) : all.slice(0, 3);
       if (!photos.length) return;
       const strip = el('div', 'ylt-wall-photos');
       strip.setAttribute('data-count', String(photos.length));

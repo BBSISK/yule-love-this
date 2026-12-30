@@ -590,6 +590,8 @@
   const wallNyeFortune = () => `<img src="/static/img/nye-fortune-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
   const wallNyeCountdown = () => `<img src="/static/img/nye-countdown-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
   const wallNyeBedBy10 = () => `<img src="/static/img/nye-bed-by-10-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
+  const wallNyeScratch = () => `<img src="/static/img/og-nye-scratch.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
+  const wallNyeTimes = () => `<img src="/static/img/og-nye-times.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
   const wallCraic = () => `<svg viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="crbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07262b"/><stop offset="1" stop-color="#0e4a52"/></linearGradient></defs>
     <rect width="920" height="560" fill="url(#crbg)"/>
@@ -936,6 +938,18 @@
       name: 'In Bed by 10pm', emoji: '🛋️', inviteReveal: 'discoLamp', noSnow: true, fullPhoto: true,
       wall: wallNyeBedBy10,
       palette: { ink: '#fdf6ea', panel: 'rgba(22,16,20,.82)', accent: '#ffd86b', floorA: '#241a20', floorB: '#0e0a0d', wrap: '#3b2b34', ribbon: '#ffd86b', page: '#140f12', glow: 'rgba(255,216,107,.44)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'nye-scratch': {
+      name: 'Gold Scratchcard', emoji: '🪙', inviteReveal: 'goldScratch', noSnow: true, fullPhoto: true, scratchCard: true,
+      wall: wallNyeScratch,
+      palette: { ink: '#fff4cf', panel: 'rgba(12,32,26,.88)', accent: '#ffd86b', floorA: '#0d2b22', floorB: '#061510', wrap: '#164538', ribbon: '#ffd86b', page: '#091f19', glow: 'rgba(255,216,107,.55)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'nye-times': {
+      name: 'The 2027 Times', emoji: '📰', inviteReveal: 'pressSpin', noSnow: true, fullPhoto: true, timesCard: true,
+      wall: wallNyeTimes,
+      palette: { ink: '#1a1816', panel: 'rgba(244,238,225,.96)', accent: '#8c1d28', floorA: '#e8dfc9', floorB: '#c9bfa6', wrap: '#2c2620', ribbon: '#ffd86b', page: '#f4eee1', glow: 'rgba(140,29,40,.22)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'game-tictactoe': {

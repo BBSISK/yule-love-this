@@ -394,6 +394,94 @@
   font-size: 1.95cqw; font-weight: 900; letter-spacing: .09em;
 }
 .ylt-cert-seal-yr { font-size: 3.7cqw; font-weight: 900; line-height: 1.05; }
+
+/* ---- NYE Gold Scratchcard (revealed winner ticket + foil canvas) ---- */
+.ylt-scratch {
+  position: absolute; inset: 0; padding: 3.6cqw; box-sizing: border-box;
+  background: radial-gradient(circle at 50% 25%, #195343 0%, #0b261f 68%, #061410 100%);
+  display: flex; color: #fff4cf;
+}
+.ylt-scratch-inner {
+  flex: 1; border: .85cqw double #ffd86b; border-radius: 2.2cqw;
+  padding: 5cqw 4.5cqw; display: flex; flex-direction: column; align-items: center;
+  justify-content: space-between; text-align: center; box-sizing: border-box;
+  background: rgba(6, 20, 16, .35);
+}
+.ylt-scratch-kicker { font-size: 2.4cqw; font-weight: 800; letter-spacing: .22em; color: #ffd86b; }
+.ylt-scratch-reels { display: flex; gap: 2.6cqw; margin: 2cqw 0 1cqw; }
+.ylt-scratch-reel {
+  width: 17cqw; height: 17cqw; border-radius: 2.2cqw; font-size: 8.5cqw;
+  background: linear-gradient(145deg, #fff3c4, #e5b84b);
+  box-shadow: 0 1cqw 2.4cqw rgba(0,0,0,.45), inset 0 .4cqw .8cqw rgba(255,255,255,.7);
+  display: grid; place-items: center;
+}
+.ylt-scratch-win { font-size: 2.4cqw; font-weight: 900; letter-spacing: .16em; color: #7dffc3; }
+.ylt-scratch-hl { font-family: Georgia, serif; font-size: 6.4cqw; font-weight: 900; color: #ffe9a8; line-height: 1.08; }
+.ylt-scratch-to { font-size: 3cqw; font-weight: 700; color: #fff; opacity: .92; }
+.ylt-scratch-rule { width: 42%; height: .35cqw; background: linear-gradient(90deg, transparent, #ffd86b, transparent); }
+.ylt-scratch-msg { margin: 0; font-size: 3.3cqw; line-height: 1.38; max-width: 92%; color: #fffdf4; }
+.ylt-scratch-from { font-style: italic; font-weight: 700; font-size: 3.1cqw; color: #ffd86b; }
+.ylt-scratch-serial { font-size: 1.9cqw; letter-spacing: .14em; color: rgba(255,233,168,.68); font-weight: 700; }
+
+.ir-scratch-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; z-index: 4; }
+.ir-scratch-bar {
+  position: absolute; left: 0; right: 0; bottom: 14px; z-index: 6;
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  padding: 0 12px; pointer-events: none;
+}
+.ir-scratch-txt {
+  background: rgba(12, 18, 16, .82); color: #ffe9a8; font-size: .82rem; font-weight: 700;
+  padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,216,107,.5);
+}
+.ir-scratch-btn { pointer-events: auto; padding: .42rem .9rem !important; font-size: .82rem !important; }
+
+/* ---- The 2027 Times (broadsheet front page) ---- */
+.ylt-times {
+  position: absolute; inset: 0; padding: 3.4cqw 4.2cqw; box-sizing: border-box;
+  background: radial-gradient(circle at 50% 20%, #faf5e8 0%, #efe6d1 70%, #e0d3b6 100%);
+  color: #191614; display: flex; flex-direction: column; align-items: center;
+  justify-content: space-between; text-align: center; font-family: Georgia, "Times New Roman", serif;
+}
+.ylt-times-mast {
+  width: 100%; font-size: 6.4cqw; font-weight: 900; letter-spacing: .06em;
+  border-bottom: .7cqw double #191614; padding-bottom: .9cqw; line-height: 1;
+}
+.ylt-times-datebar {
+  width: 100%; font-family: system-ui, -apple-system, sans-serif;
+  font-size: 1.9cqw; font-weight: 800; letter-spacing: .16em; color: #52473c;
+  border-bottom: .28cqw solid #191614; padding: .7cqw 0;
+}
+.ylt-times-hl {
+  font-size: 5.5cqw; font-weight: 900; line-height: 1.06; color: #8c1d28;
+  margin-top: 1.2cqw; max-width: 100%; overflow-wrap: anywhere;
+}
+.ylt-times-deck { font-style: italic; font-size: 2.5cqw; color: #3a3129; margin: .6cqw 0 1.2cqw; }
+.ylt-times-photo {
+  width: 100%; height: 34cqw; border: .35cqw solid #191614; overflow: hidden;
+  background: #231e19; display: grid; place-items: center;
+}
+.ylt-times-photo img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.06) sepia(.18); display: block; }
+.ylt-times-no-photo { font-size: 6.2cqw; color: #f4eee1; letter-spacing: .1em; }
+.ylt-times-cap {
+  width: 100%; text-align: left; font-family: system-ui, -apple-system, sans-serif;
+  font-size: 1.85cqw; font-weight: 600; color: #5a4e42; padding: .6cqw 0 .9cqw;
+  border-bottom: .22cqw solid rgba(25,22,20,.35);
+}
+.ylt-times-body {
+  margin: 1cqw 0; font-size: 2.85cqw; line-height: 1.38; color: #1f1b18;
+  text-align: left; width: 100%;
+}
+.ylt-times-byline {
+  width: 100%; text-align: right; font-family: system-ui, -apple-system, sans-serif;
+  font-size: 2.15cqw; font-weight: 800; letter-spacing: .06em; color: #3a3129;
+  border-top: .25cqw solid #191614; padding-top: .8cqw;
+}
+.ir-press-paper {
+  padding: 16px 22px; background: #f4eee1; color: #191614;
+  border: 3px double #191614; border-radius: 4px;
+  font-family: Georgia, serif; font-weight: 900; font-size: 1.15rem; letter-spacing: .08em;
+  box-shadow: 0 12px 32px rgba(0,0,0,.55); cursor: pointer;
+}
 .ylt-full-photo .ylt-note {
   left: 4cqw; right: 4cqw; top: 2.2cqw;
   padding: 2cqw 3cqw 3.5cqw; border: 0; border-radius: 0;

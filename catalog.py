@@ -162,6 +162,16 @@ TEMPLATES = {
         "headline": "Happy New Year (from the couch).",
         "message": "We're definitely staying up till midnight… probably. Here's to a cosy, brilliant 2027!",
     },
+    "nye-scratch": {
+        "name": "Gold Scratchcard",
+        "headline": "You're a Winner!",
+        "message": "Good for one pint, coffee, or dinner on me in January — plus a brilliant 2027 ahead!",
+    },
+    "nye-times": {
+        "name": "The 2027 Times",
+        "headline": "BREAKING: MADE IT TO 2027!",
+        "message": "Witnesses report high spirits, questionable dance moves, and zero regrets. Here's to a front-page year ahead!",
+    },
     "party-invite": {
         "name": "Party Invite",
         "headline": "You're Invited!",
@@ -259,7 +269,7 @@ EMOJI = [
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
-GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "nye-champagne", "nye-survival", "nye-dog", "nye-fortune", "nye-countdown", "nye-bed-by-10", "congratulations", "birthday", "anniversary", "sorry", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "christmas-drinks-invite", "cycling-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "game-map", "group-craic"}
+GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "nye-champagne", "nye-survival", "nye-dog", "nye-fortune", "nye-countdown", "nye-bed-by-10", "nye-scratch", "nye-times", "congratulations", "birthday", "anniversary", "sorry", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "christmas-drinks-invite", "cycling-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "game-map", "group-craic"}
 INVITE_DESIGNS = {"party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "christmas-drinks-invite", "cycling-invite"}
 GAME_DESIGNS = {"game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "game-map"}
 GROUP_DESIGNS = {"group-craic"}
@@ -303,6 +313,8 @@ TEMPLATE_CATEGORY = {
     "nye-fortune": "new-year",
     "nye-countdown": "new-year",
     "nye-bed-by-10": "new-year",
+    "nye-scratch": "new-year",
+    "nye-times": "new-year",
     "sky-lantern": "new-year",
     "turn-the-page": "new-year",
     "party-invite": "invitations",

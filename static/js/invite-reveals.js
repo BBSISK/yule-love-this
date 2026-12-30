@@ -885,6 +885,123 @@
       subBtn.addEventListener('click', go);
       center.append(btnIcon, cap, subBtn);
       overlay.append(dim, center);
+    } else if (kind === 'goldScratch') {
+      overlay.style.background = 'radial-gradient(circle at 50% 35%, #164538, #081813 85%)';
+      const canvas = document.createElement('canvas');
+      canvas.className = 'ir-scratch-canvas';
+      canvas.setAttribute('aria-label', 'Scratch the gold foil to reveal your card');
+      overlay.append(canvas);
+
+      const hintBar = el('div', 'ir-scratch-bar');
+      const hintTxt = el('span', 'ir-scratch-txt', '🪙 Rub the gold foil with your thumb!');
+      const revealBtn = el('button', 'btn ir-scratch-btn', 'Reveal all ✨');
+      revealBtn.type = 'button';
+      hintBar.append(hintTxt, revealBtn);
+      overlay.append(hintBar);
+
+      let scratching = false;
+      let done = false;
+      let strokeCount = 0;
+
+      function paintFoil() {
+        const w = Math.max(260, overlay.clientWidth || 360);
+        const h = Math.max(360, overlay.clientHeight || 480);
+        canvas.width = w;
+        canvas.height = h;
+        const c = canvas.getContext('2d');
+        const g = c.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, '#c89b2b');
+        g.addColorStop(0.28, '#f8e08e');
+        g.addColorStop(0.5, '#d4a635');
+        g.addColorStop(0.76, '#ffea9f');
+        g.addColorStop(1, '#a97b19');
+        c.fillStyle = g;
+        c.fillRect(0, 0, w, h);
+        // Subtle metallic sparkle speckles
+        for (let i = 0; i < 180; i++) {
+          const sx = (i * 97) % w;
+          const sy = (i * 173) % h;
+          c.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(90,62,10,0.14)';
+          c.fillRect(sx, sy, 2 + (i % 3), 2 + (i % 3));
+        }
+        // Embossed prompt right on the gold foil
+        c.save();
+        c.fillStyle = 'rgba(65, 42, 6, 0.85)';
+        c.textAlign = 'center';
+        c.font = '800 ' + Math.round(w * 0.068) + 'px system-ui, -apple-system, sans-serif';
+        c.fillText('SCRATCH TO REVEAL', w / 2, h * 0.44);
+        c.font = '900 ' + Math.round(w * 0.12) + 'px Georgia, serif';
+        c.fillText('2027', w / 2, h * 0.54);
+        c.font = '700 ' + Math.round(w * 0.042) + 'px system-ui, -apple-system, sans-serif';
+        c.fillStyle = 'rgba(65, 42, 6, 0.65)';
+        c.fillText('★  GOLDEN TICKET  ★', w / 2, h * 0.36);
+        c.restore();
+      }
+      requestAnimationFrame(paintFoil);
+
+      function revealAll() {
+        if (done || opened || disposed) return;
+        done = true;
+        if (!reduce) {
+          SFX.pop();
+          SFX.chime([523.25, 659.25, 783.99, 1046.5]);
+          burst(overlay, ['#ffd86b', '#fff5cc', '#ffffff', '#7dffc3'], 100, 0.44);
+        }
+        finish(620);
+      }
+
+      function scratchAt(ev) {
+        if (done || opened || disposed) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (ev.clientX - rect.left) * (canvas.width / rect.width);
+        const y = (ev.clientY - rect.top) * (canvas.height / rect.height);
+        const c = canvas.getContext('2d');
+        c.globalCompositeOperation = 'destination-out';
+        c.beginPath();
+        c.arc(x, y, Math.max(26, canvas.width * 0.09), 0, Math.PI * 2);
+        c.fill();
+        strokeCount++;
+        if (strokeCount % 6 === 0 && !reduce) {
+          SFX.chime([660 + (strokeCount % 4) * 55]);
+        }
+        if (strokeCount >= 18) {
+          revealAll();
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => { scratching = true; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} scratchAt(e); });
+      canvas.addEventListener('pointermove', (e) => { if (scratching) scratchAt(e); });
+      canvas.addEventListener('pointerup', () => { scratching = false; });
+      canvas.addEventListener('pointercancel', () => { scratching = false; });
+      revealBtn.addEventListener('click', revealAll);
+    } else if (kind === 'pressSpin') {
+      overlay.style.background = 'radial-gradient(circle at 50% 40%, #3a322a, #171310 85%)';
+      const center = el('div', 'ir-center');
+      const paper = el('div', 'ir-press-paper');
+      paper.textContent = 'THE 2027 TIMES';
+      const cap = el('p', 'ir-prompt', 'Hot off the press!');
+      const subBtn = el('button', 'btn ir-cta', 'Stop the presses 📰');
+      subBtn.type = 'button';
+      const go = () => {
+        if (opened || disposed) return;
+        if (!reduce) {
+          try {
+            paper.animate([
+              { transform: 'scale(0.35) rotate(-540deg)', opacity: 0.4 },
+              { transform: 'scale(1.18) rotate(8deg)', opacity: 1, offset: 0.72 },
+              { transform: 'scale(1.0) rotate(0deg)', opacity: 1 }
+            ], { duration: 760, easing: 'cubic-bezier(.2,.9,.2,1)', fill: 'forwards' });
+          } catch (e) {}
+          SFX.pop();
+          SFX.chime([392, 523.25, 659.25, 783.99]);
+          burst(overlay, ['#f4eee1', '#ffd86b', '#8c1d28'], 70, 0.36);
+        }
+        finish(880);
+      };
+      paper.addEventListener('click', go);
+      subBtn.addEventListener('click', go);
+      center.append(paper, cap, subBtn);
+      overlay.append(center);
     } else if (kind === 'discoLamp') {
       const dim = el('div', 'ir-hearth-dim');
       const center = el('div', 'ir-center');
