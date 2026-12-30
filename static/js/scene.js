@@ -16,18 +16,41 @@
 
 
   /* ---------- a little music-box tune, made in the browser (no audio files, nothing downloaded) ----------
-   * "Jingle Bells" (James Lord Pierpont, 1857) is in the public domain. The notes are scheduled on the Web Audio clock
-   * and the context is created inside the tap that opens the card, which is what phones require before they allow sound. */
+   * "Jingle Bells" (James Lord Pierpont, 1857) for Christmas cards and "Auld Lang Syne" (traditional) for New Year's cards.
+   * Both are in the public domain. Notes are scheduled on the Web Audio clock inside the tap gesture phones require. */
+  const NYE_TPLS = new Set(['nye-champagne', 'new-year', 'sky-lantern', 'turn-the-page']);
+  const XMAS_TPLS = new Set([
+    'candle', 'cracker', 'frost', 'snow-globe', 'sparkler', 'cabin-3d',
+    'snowy-village', 'christmas-tree', 'fireside', 'northern-lights',
+    'gingerbread', 'cat-tree-xmas', 'reindeer-dog-xmas', 'our-pups-xmas',
+  ]);
+  function tuneFor(tplId) {
+    if (NYE_TPLS.has(tplId)) return 'auld';
+    if (XMAS_TPLS.has(tplId)) return 'jingle';
+    return null;
+  }
+
   const music = (YLT.music = (function () {
-    const F = { C: 261.63, D: 293.66, E: 329.63, F: 349.23, G: 392.0, c: 130.81, f: 174.61, g: 196.0 };
-    const M = [ // [note, beats]
+    const F = {
+      G3: 196.0, A3: 220.0, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0,
+      C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880.0,
+      C: 261.63, D: 293.66, E: 329.63, F: 349.23, G: 392.0, c: 130.81, f: 174.61, g: 196.0,
+    };
+    const M_JINGLE = [ // [note, beats]
       ['E',1],['E',1],['E',2], ['E',1],['E',1],['E',2], ['E',1],['G',1],['C',1.5],['D',.5], ['E',4],
       ['F',1],['F',1],['F',1.5],['F',.5], ['F',1],['E',1],['E',1],['E',.5],['E',.5], ['E',1],['D',1],['D',1],['E',1], ['D',2],['G',2],
       ['E',1],['E',1],['E',2], ['E',1],['E',1],['E',2], ['E',1],['G',1],['C',1.5],['D',.5], ['E',4],
       ['F',1],['F',1],['F',1.5],['F',.5], ['F',1],['E',1],['E',1],['E',.5],['E',.5], ['G',1],['G',1],['F',1],['D',1], ['C',4],
     ];
-    const BASS = ['c','c','c','c','f','c','c','g','c','c','c','c','f','c','g','c']; // one root per bar
-    const BEAT = 0.4; // seconds
+    const BASS_JINGLE = ['c','c','c','c','f','c','c','g','c','c','c','c','f','c','g','c'];
+    const M_AULD = [ // Auld Lang Syne in C major
+      ['G4',1], ['C5',1.5],['C5',.5],['C5',1],['E5',1], ['D5',1.5],['C5',.5],['D5',1],['E5',1], ['C5',1.5],['C5',.5],['E5',1],['G5',1], ['A5',3],
+      ['A5',1], ['G5',1.5],['E5',.5],['E5',1],['C5',1], ['D5',1.5],['C5',.5],['D5',1],['E5',1], ['C5',1.5],['A4',.5],['A4',1],['G4',1], ['C5',3],
+      ['A5',1], ['G5',1.5],['E5',.5],['E5',1],['C5',1], ['D5',1.5],['C5',.5],['D5',1],['A5',1], ['G5',1.5],['E5',.5],['E5',1],['G5',1], ['A5',3],
+      ['A5',1], ['G5',1.5],['E5',.5],['E5',1],['C5',1], ['D5',1.5],['C5',.5],['D5',1],['E5',1], ['C5',1.5],['A4',.5],['A4',1],['G4',1], ['C5',4],
+    ];
+    const BASS_AULD = ['C','C','G','C','F','C','G','F','C','F','C','G','C','F','C','G','C'];
+    const BEAT = 0.42; // seconds
     let ctx = null, master = null, muted = false, playing = false, endTimer = 0;
     try { muted = localStorage.getItem('ylt-muted') === '1'; } catch (e) { /* storage can be blocked: fine */ }
 
@@ -55,22 +78,30 @@
         o.start(t); o.stop(t + Math.max(0.55, dur * 1.9) + 0.05);
       });
     }
-    function play(delay) {
+    function play(delay, tune) {
+      if (tune === null) return;
+      const isAuld = tune === 'auld';
+      const M = isAuld ? M_AULD : M_JINGLE;
+      const BASS = isAuld ? BASS_AULD : BASS_JINGLE;
+      const beat = isAuld ? 0.48 : 0.4;
       if (muted || !unlock()) return;
       stop();
       playing = true;
       master = ctx.createGain();
-      master.gain.value = 0.2;
+      master.gain.value = isAuld ? 0.18 : 0.2;
       const comp = ctx.createDynamicsCompressor();
       master.connect(comp); comp.connect(ctx.destination);
       let t = ctx.currentTime + (delay || 0), beats = 0;
       M.forEach(([n, b]) => {
-        bell(F[n], t, b * BEAT, 0.9, master);
-        if (Math.abs(beats % 4) < 0.001 || Math.abs(beats % 4 - 2) < 0.001) bell(F[BASS[Math.floor(beats / 4)] || 'c'] , t, 1.6 * BEAT, 0.5, master);
-        t += b * BEAT; beats += b;
+        bell(F[n], t, b * beat, 0.9, master);
+        if (Math.abs(beats % 4) < 0.001 || Math.abs(beats % 4 - 2) < 0.001) {
+          const bk = BASS[Math.floor(beats / 4)] || (isAuld ? 'C' : 'c');
+          bell(F[bk] * (isAuld ? 0.5 : 1), t, 1.6 * beat, 0.48, master);
+        }
+        t += b * beat; beats += b;
       });
       clearTimeout(endTimer);
-      endTimer = setTimeout(() => { playing = false; }, ((delay || 0) + beats * BEAT + 2) * 1000);
+      endTimer = setTimeout(() => { playing = false; }, ((delay || 0) + beats * beat + 2) * 1000);
     }
     function stop() {
       clearTimeout(endTimer); playing = false;
@@ -189,7 +220,10 @@
       e.stopPropagation();
       music.setMuted(!music.isMuted());
       paintSound();
-      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().newYear && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().skyLantern && !tpl().turnThePage && !tpl().snowGlobe && !tpl().partyInvite) music.play(0.1);
+      if (!music.isMuted() && state === 'open' && !tpl().cracker && !tpl().frost && !tpl().candle && !tpl().sparkler && !tpl().youGotThis && !tpl().homeStretch && !tpl().thankYou && !tpl().congratulations && !tpl().birthday && !tpl().goodLuck && !tpl().snowGlobe && !tpl().partyInvite) {
+        const tn = tuneFor(cfg.template);
+        if (tn) music.play(0.1, tn);
+      }
     });
     const crackerHost = el('div', 'ylt-cracker-host');
     stage.append(persp, crackerHost, fx);
@@ -731,6 +765,8 @@
           onOpen: () => {
             state = 'open';
             stage.classList.add('is-lifting', 'is-open', 'is-settled', 'is-ir-done');
+            const tn = tuneFor(cfg.template);
+            if (!opts.preview && tn === 'auld') { music.unlock(); music.play(0.3, tn); }
             if (opts.onOpen) opts.onOpen();
           },
         });
@@ -1142,7 +1178,10 @@
       }
       if (state !== 'closed') return;
       state = 'opening';
-      if (!opts.preview) { music.unlock(); music.play(1.2); }
+      if (!opts.preview) {
+        const tn = tuneFor(cfg.template);
+        if (tn) { music.unlock(); music.play(1.2, tn); }
+      }
       if (reduceMotion()) {
         stage.classList.add('is-lifting', 'is-open', 'is-settled');
         settleOpen(true); glStart(true);
