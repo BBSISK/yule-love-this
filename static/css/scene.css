@@ -520,6 +520,17 @@
 .is-preview .ylt-wall-photos {
   opacity: 1; transform: translateY(0);
 }
+.ylt-below-photos {
+  position: relative; left: auto; right: auto; bottom: auto; z-index: 4;
+  opacity: 1; transform: none; pointer-events: auto;
+  max-width: 640px; margin: 14px auto 4px; padding: 0 12px; gap: 12px;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.ylt-below-photos .ylt-wall-pol {
+  width: 96px; max-width: 28vw; padding: 5px 5px 14px; border-radius: 6px;
+}
+.ylt-below-photos[data-count="1"] .ylt-wall-pol { width: 120px; }
+.ylt-below-photos[data-count="2"] .ylt-wall-pol { width: 108px; }
 .ylt-wall-pol {
   pointer-events: auto; cursor: zoom-in;
   background: #fff; padding: 1cqw 1cqw 2.4cqw; border: 0; border-radius: .7cqw;

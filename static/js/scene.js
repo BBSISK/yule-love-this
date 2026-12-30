@@ -818,6 +818,8 @@
       disposeInviteReveal();
       const oldWP = wall.querySelector('.ylt-wall-photos');
       if (oldWP) oldWP.remove();
+      const oldHP = host.querySelector('.ylt-below-photos');
+      if (oldHP) oldHP.remove();
       const isGL = !!tpl().gl;
       const isCracker = !!tpl().cracker;
       const isFrost = !!tpl().frost;
@@ -1147,7 +1149,13 @@
         });
         strip.append(btn);
       });
-      wall.append(strip);
+      if (tpl().certCard || tpl().scratchCard || tpl().timesCard) {
+        strip.classList.add('ylt-below-photos');
+        // Keep in sync with card open state so photos appear neatly below once revealed
+        host.append(strip);
+      } else {
+        wall.append(strip);
+      }
     }
 
     function buildFloaters() {
