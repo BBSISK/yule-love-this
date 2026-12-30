@@ -855,8 +855,9 @@
       stage.classList.toggle('ylt-ir', !!irKind && !opts.preview);
       stage.classList.toggle('ylt-is-game', isGame);
       stage.classList.toggle('ylt-full-photo', !!tpl().fullPhoto);
+      stage.classList.toggle('ylt-is-cert', !!tpl().certCard);
       if (isGame) { stopSnow(); floaters.textContent = ''; }
-      else if (tpl().noSnow) { stopSnow(); }
+      else if (tpl().noSnow) { stopSnow(); canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); }
       stage.style.touchAction = isGL ? 'pan-y' : '';
       if (isCracker) {
         patchText();
@@ -981,7 +982,53 @@
 
     function paintWallArt() {
       const photos = cfg.photos || [];
-      if (tpl().customBg && photos.length > 0) {
+      if (tpl().certCard) {
+        wallArt.textContent = '';
+        const cert = el('div', 'ylt-cert');
+        const inner = el('div', 'ylt-cert-inner');
+        const kicker = el('div', 'ylt-cert-kicker');
+        kicker.textContent = '★  OFFICIAL CERTIFICATE  ★';
+        const title = el('div', 'ylt-cert-title');
+        title.textContent = cfg.headline || 'SURVIVED 2026';
+        const sub = el('div', 'ylt-cert-sub');
+        sub.textContent = 'This proudly certifies that';
+        const who = el('div', 'ylt-cert-name');
+        who.textContent = cfg.to ? cfg.to : 'This Absolute Legend';
+        const rule = el('div', 'ylt-cert-rule');
+        const msg = el('p', 'ylt-cert-msg');
+        msg.textContent = cfg.message || '';
+        const list = el('ul', 'ylt-cert-list');
+        [
+          'Survived 365 days & multiple WhatsApp group chats',
+          'Nodded politely during “quick” calls',
+          'Reached 2027 with sense of humour mostly intact',
+        ].forEach((txt) => {
+          const li = el('li', 'ylt-cert-li');
+          const chk = el('span', 'ylt-cert-chk');
+          chk.textContent = '✓';
+          const sp = el('span', '', txt);
+          sp.textContent = txt;
+          li.append(chk, sp);
+          list.append(li);
+        });
+        const foot = el('div', 'ylt-cert-foot');
+        const sig = el('div', 'ylt-cert-sig');
+        const sigLine = el('div', 'ylt-cert-sigline');
+        sigLine.textContent = cfg.from ? YLT.signOff(cfg.signoff, cfg.from) : 'Signed & Witnessed';
+        const sigLbl = el('div', 'ylt-cert-siglbl');
+        sigLbl.textContent = 'CERT #2026-' + String(Math.abs((cfg.to || cfg.from || 'NYE').split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7)) % 9000 + 1000);
+        sig.append(sigLine, sigLbl);
+        const seal = el('div', 'ylt-cert-seal');
+        const sealTop = el('span', 'ylt-cert-seal-top');
+        sealTop.textContent = 'APPROVED';
+        const sealYr = el('span', 'ylt-cert-seal-yr');
+        sealYr.textContent = '2026';
+        seal.append(sealTop, sealYr);
+        foot.append(sig, seal);
+        inner.append(kicker, title, sub, who, rule, msg, list, foot);
+        cert.append(inner);
+        wallArt.append(cert);
+      } else if (tpl().customBg && photos.length > 0) {
         wallArt.textContent = '';
         const bg = new Image();
         bg.src = photos[0];

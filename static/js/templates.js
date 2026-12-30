@@ -909,7 +909,7 @@
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'nye-survival': {
-      name: '2026 Survival Certificate', emoji: '🪩', inviteReveal: 'stampReveal', noSnow: true, fullPhoto: true,
+      name: '2026 Survival Certificate', emoji: '🪩', inviteReveal: 'stampReveal', noSnow: true, fullPhoto: true, certCard: true,
       wall: wallNyeSurvival,
       palette: { ink: '#fdf6ea', panel: 'rgba(14,16,32,.82)', accent: '#ffd86b', floorA: '#161b36', floorB: '#090b18', wrap: '#242b52', ribbon: '#ffd86b', page: '#0b0e1e', glow: 'rgba(255,216,107,.48)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },

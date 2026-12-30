@@ -315,6 +315,85 @@
 .ylt-full-photo .ylt-wall { border-radius: 2cqw; height: calc(var(--wall-h) * 1.56cqw); }
 .ylt-full-photo .ylt-wall-art img { object-position: center center !important; }
 .ylt-custom-bg { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; display: block; }
+
+/* ---- 2026 Survival Certificate (ornate cream & gold parchment layout) ---- */
+.ylt-is-cert .ylt-note { display: none !important; }
+.ylt-is-cert .ylt-snow { display: none !important; }
+.ylt-is-cert .ylt-floaters { opacity: .35; }
+.ylt-cert {
+  position: absolute; inset: 0; padding: 3.4cqw;
+  background: radial-gradient(circle at 50% 25%, #fffdf4 0%, #f5ebd1 62%, #e6d4ad 100%);
+  color: #21192e; display: flex; box-sizing: border-box;
+  font-family: Georgia, "Times New Roman", serif;
+}
+.ylt-cert-inner {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 5.5cqw 5cqw 5cqw; text-align: center; box-sizing: border-box;
+  border: .9cqw double #b88b2e; outline: .28cqw solid rgba(184, 139, 46, .45); outline-offset: -1.6cqw;
+  background: rgba(255, 253, 246, .42); position: relative;
+}
+.ylt-cert-kicker {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 2.3cqw; font-weight: 800; letter-spacing: .24em; color: #8c6213;
+}
+.ylt-cert-title {
+  font-size: 7.4cqw; font-weight: 900; line-height: 1.05; color: #191228;
+  letter-spacing: .02em; margin-top: 1cqw;
+  text-shadow: 0 .2cqw 0 rgba(255,255,255,.7);
+}
+.ylt-cert-sub {
+  font-style: italic; font-size: 2.9cqw; color: #5b4931; margin-top: 2.2cqw;
+}
+.ylt-cert-name {
+  font-size: 5.8cqw; font-weight: 800; color: #7a1d28;
+  margin-top: .8cqw; line-height: 1.1; max-width: 100%; overflow-wrap: anywhere;
+}
+.ylt-cert-rule {
+  width: 38%; height: .35cqw; margin: 2.2cqw auto 1.8cqw;
+  background: linear-gradient(90deg, transparent, #b88b2e, transparent);
+}
+.ylt-cert-msg {
+  margin: 0; font-size: 3.15cqw; line-height: 1.38; color: #2b2136;
+  max-width: 92%; font-family: system-ui, -apple-system, sans-serif;
+}
+.ylt-cert-list {
+  list-style: none; margin: 2.6cqw 0 0; padding: 2.2cqw 3cqw; width: 100%; box-sizing: border-box;
+  border-radius: 1.4cqw; background: rgba(184, 139, 46, .10); border: .25cqw dashed rgba(140, 98, 19, .38);
+  display: flex; flex-direction: column; gap: 1.3cqw; text-align: left;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.ylt-cert-li { display: flex; align-items: flex-start; gap: 1.6cqw; font-size: 2.65cqw; color: #2b2136; line-height: 1.28; }
+.ylt-cert-chk {
+  flex: 0 0 auto; width: 3.6cqw; height: 3.6cqw; border-radius: 50%;
+  background: #8c6213; color: #fff8e1; font-size: 2.3cqw; font-weight: 900;
+  display: grid; place-items: center; margin-top: .1cqw;
+}
+.ylt-cert-foot {
+  width: 100%; display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 2cqw; margin-top: 2.8cqw; padding-top: 1.6cqw;
+}
+.ylt-cert-sig { text-align: left; flex: 1; min-width: 0; }
+.ylt-cert-sigline {
+  font-style: italic; font-weight: 700; font-size: 3.1cqw; color: #191228;
+  border-bottom: .25cqw solid rgba(33, 25, 46, .45); padding-bottom: .7cqw;
+  overflow-wrap: anywhere;
+}
+.ylt-cert-siglbl {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 1.9cqw; font-weight: 700; letter-spacing: .12em; color: #7a6035; margin-top: .8cqw;
+}
+.ylt-cert-seal {
+  flex: 0 0 auto; width: 17.5cqw; height: 17.5cqw; border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #b32634, #7c1622 72%, #550d15 100%);
+  border: .65cqw double #f5d784; box-shadow: 0 .9cqw 2cqw rgba(85, 13, 21, .38);
+  color: #fff3c9; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transform: rotate(-12deg);
+}
+.ylt-cert-seal-top {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 1.95cqw; font-weight: 900; letter-spacing: .09em;
+}
+.ylt-cert-seal-yr { font-size: 3.7cqw; font-weight: 900; line-height: 1.05; }
 .ylt-full-photo .ylt-note {
   left: 4cqw; right: 4cqw; top: 2.2cqw;
   padding: 2cqw 3cqw 3.5cqw; border: 0; border-radius: 0;
