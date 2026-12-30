@@ -84,7 +84,7 @@
             allowNote.hidden = true;
           }
         }
-        ready.hidden = !clockLocked();
+        ready.hidden = !(clockLocked() && state.isMyTurn);
       }
       if (clk.running && state.status === 'active' && state.isMyTurn && myRem <= 0 && !timeoutFired && state.timeoutUrl) {
         timeoutFired = true;
