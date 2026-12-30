@@ -20,7 +20,7 @@
     }
     return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   };
-  const clockLocked = () => !!(state.clock && state.status === 'active' && state.isMyTurn && !state.clock.running);
+  const clockLocked = () => !!(state.clock && state.status === 'active' && !state.clock.running);
 
   function syncClockLoop() {
     clearInterval(clockTimer);
@@ -241,6 +241,9 @@
     if (lastBox && locked) lastBox.hidden = true;
     if (locked) {
       boardEl.textContent = '';
+      if (!state.isMyTurn && statusEl) {
+        statusEl.textContent = `🔒 Board hidden until ${state.oppName} starts their clock (prevents peeking).`;
+      }
       return;
     }
 

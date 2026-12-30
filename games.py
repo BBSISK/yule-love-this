@@ -445,7 +445,9 @@ def game_payload_for(game, role):
         base["pushEnabled"] = False
     if is_chess:
         clk_info = _sync_clock(game, commit=True)
-        clock_locked = bool(clk_info and game.status == "active" and game.turn == role and not clk_info.get("running"))
+        # Lock board for BOTH links while the active player's clock hasn't started yet
+        # so nobody can peek at the position using the opponent's previous WhatsApp link.
+        clock_locked = bool(clk_info and game.status == "active" and not clk_info.get("running"))
         if clock_locked:
             base["board"] = [""] * 64
             base["lastMove"] = None
