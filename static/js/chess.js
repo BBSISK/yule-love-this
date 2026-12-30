@@ -241,8 +241,9 @@
     if (lastBox && locked) lastBox.hidden = true;
     if (locked) {
       boardEl.textContent = '';
-      if (!state.isMyTurn && statusEl) {
-        statusEl.textContent = `🔒 Board hidden until ${state.oppName} starts their clock (prevents peeking).`;
+      const stEl = $('#chess-status');
+      if (!state.isMyTurn && stEl) {
+        stEl.textContent = `🔒 Board hidden until ${state.oppName} starts their clock (prevents peeking).`;
       }
       return;
     }
