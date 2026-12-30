@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}2027 Resolutions Tracker · Yule Love This{% endblock %}
+{% block meta %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="🎯 2027 Resolutions Tracker (No Login)">
+<meta property="og:description" content="Pick 1–5 resolutions, check in weekly in 10 seconds, and set a private Sunday alert straight on your phone.">
+<meta property="og:image" content="{{ base_url }}{{ url_for('static', filename='img/og-new-year.jpg') }}">
+{% endblock %}
+{% block content %}
+<div class="narrow res-shell">
+  <div class="res-hero">
+    <h1 class="res-title">🎯 2027 Resolutions</h1>
+    <p class="muted">No sign-in, no email, no phone number stored. Just one private link you save in WhatsApp — plus a weekly Sunday phone alert.</p>
+  </div>
+
+  <div class="panel res-create-panel" id="res-create-form">
+    <div class="field">
+      <label for="res-nickname">First name or nickname <span class="muted">(optional)</span></label>
+      <input type="text" id="res-nickname" maxlength="40" placeholder="e.g. Barry">
+    </div>
+
+    <div class="field">
+      <span class="remix-picker-label">Quick-add ideas <span class="muted">(tap to add, max 5)</span></span>
+      <div class="res-presets" id="res-presets">
+        {% for p in presets %}
+        <button type="button" class="chip res-preset-btn" data-preset="{{ p }}">+ {{ p }}</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Your resolutions <span class="muted">(1 to 5)</span></label>
+      <div id="res-inputs" class="res-inputs">
+        <div class="res-input-row">
+          <input type="text" class="res-item-input" maxlength="80" placeholder="e.g. Walk 10k steps a day">
+        </div>
+      </div>
+      <button type="button" class="btn btn-ghost res-add-btn" id="res-add-row">+ Add another goal</button>
+    </div>
+
+    <button type="button" class="btn btn-lg btn-block" id="res-create-btn">Create my 2027 Tracker →</button>
+    <p class="react-err" id="res-err" role="alert"></p>
+    <p class="small muted remix-footnote">100% private · Zero personal data stored · Delete anytime</p>
+  </div>
+
+  <div class="panel rsvp-confirm" id="res-created-done" hidden>
+    <div class="rsvp-check" aria-hidden="true">✓</div>
+    <h2 class="rsvp-confirm-title">Your 2027 Tracker is ready! 🎉</h2>
+    <p class="small muted">Two quick taps to lock it in for the year:</p>
+    <a class="btn btn-block" id="res-go-ics" href="#">1. 📅 Add weekly Sunday 7pm alert</a>
+    <a class="btn btn-wa btn-block" id="res-go-wa" href="#" target="_blank" rel="noopener">2. 💬 Save link in WhatsApp</a>
+    <a class="btn btn-ghost btn-block" id="res-go-open" href="#">Open my tracker →</a>
+    <p class="small muted remix-footnote">The calendar alert puts your private link directly on your phone every Sunday — we never store your email or number.</p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/resolutions.js') }}"></script>
+{% endblock %}

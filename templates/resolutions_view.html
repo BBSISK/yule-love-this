@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{% if tracker.nickname %}{{ tracker.nickname }}'s {% endif %}2027 Resolutions{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="🎯 {% if tracker.nickname %}{{ tracker.nickname }}'s {% endif %}2027 Resolutions">
+<meta property="og:description" content="52-week private resolution tracker.">
+<meta property="og:url" content="{{ og_url }}">
+{% endblock %}
+{% block content %}
+<div class="narrow res-shell">
+  <div class="res-hero">
+    <h1 class="res-title">🎯 {% if tracker.nickname %}{{ tracker.nickname }}'s {% endif %}2027 Resolutions</h1>
+    <div class="res-kpis" id="res-kpis"></div>
+  </div>
+
+  <div class="panel res-alert-card">
+    <div class="res-alert-row">
+      <div>
+        <strong>Weekly Sunday Alert</strong>
+        <p class="small muted" style="margin:.15rem 0 0">Adds a recurring Sunday 7pm phone notification with this link — zero email or phone number stored.</p>
+      </div>
+      <a class="btn" id="res-ics-btn" href="{{ payload.icsUrl }}">📅 Add Alert</a>
+    </div>
+  </div>
+
+  <div class="panel res-checkin-panel">
+    <div class="res-wk-head">
+      <button type="button" class="btn btn-ghost res-wk-nav" id="res-wk-prev" aria-label="Previous week">‹</button>
+      <div class="res-wk-label">
+        <strong id="res-wk-title">Week {{ payload.currentWeek }} of 52</strong>
+        <span class="small muted" id="res-wk-sub">Tap how this week went</span>
+      </div>
+      <button type="button" class="btn btn-ghost res-wk-nav" id="res-wk-next" aria-label="Next week">›</button>
+    </div>
+
+    <div id="res-items-list" class="res-items-list"></div>
+
+    <div class="field" style="margin-top:.6rem">
+      <label for="res-note">Quick note <span class="muted">(optional)</span></label>
+      <input type="text" id="res-note" maxlength="200" placeholder="e.g. 3 walks in the rain!">
+    </div>
+
+    <button type="button" class="btn btn-lg btn-block" id="res-save-btn">Save Week Check-In</button>
+    <p class="res-saved-msg small" id="res-saved-msg" role="status"></p>
+    <p class="react-err" id="res-view-err" role="alert"></p>
+  </div>
+
+  <div class="panel res-grid-panel">
+    <div class="res-grid-head">
+      <strong>Your 52-Week Grid</strong>
+      <span class="small muted">Tap any week to jump</span>
+    </div>
+    <div class="res-grid" id="res-grid"></div>
+    <div class="res-legend small muted">
+      <span><i class="res-dot is-great"></i> Nailed</span>
+      <span><i class="res-dot is-good"></i> Progress</span>
+      <span><i class="res-dot is-low"></i> Tough week</span>
+      <span><i class="res-dot is-empty"></i> Open</span>
+    </div>
+  </div>
+
+  <div class="res-bottom-actions">
+    <a class="btn btn-wa btn-block" id="res-wa-btn" href="#" target="_blank" rel="noopener">💬 Share weekly update on WhatsApp</a>
+    <div class="res-bottom-row">
+      <button type="button" class="btn btn-ghost" id="res-copy-btn">📋 Copy private link</button>
+      <a class="btn btn-ghost" href="{{ url_for('resolutions.create_page') }}">+ New tracker</a>
+      <button type="button" class="btn btn-ghost res-del-btn" id="res-delete-btn">Delete tracker</button>
+    </div>
+    <p class="small muted" style="text-align:center;margin:.2rem 0 0">Zero personal data stored · <a href="{{ url_for('pages.home') }}">Yule Love This</a></p>
+  </div>
+</div>
+<script type="application/json" id="ylt-res">{{ payload | tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/resolutions.js') }}"></script>
+{% endblock %}

@@ -354,3 +354,43 @@ class OccasionReminder(db.Model):
         import calendar
         m = calendar.month_abbr[self.occasion_month] if 1 <= self.occasion_month <= 12 else ""
         return f"{self.occasion_day} {m}"
+
+
+class ResolutionTracker(db.Model):
+    """Zero-PII solo 2027 resolution tracker accessed purely via private capability token."""
+    __tablename__ = "resolutions"
+
+    id = db.Column(db.Integer, primary_key=True)
+    token = db.Column(db.String(32), unique=True, nullable=False, index=True)
+    nickname = db.Column(db.String(40))
+    items_json = db.Column(db.Text, nullable=False, default="[]")
+    checkins_json = db.Column(db.Text, nullable=False, default="{}")
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+    updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow, nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=False, index=True)
+
+    @staticmethod
+    def new_token():
+        return secrets.token_urlsafe(16)
+
+    @property
+    def items(self):
+        try:
+            data = json.loads(self.items_json or "[]")
+            return data if isinstance(data, list) else []
+        except ValueError:
+            return []
+
+    @property
+    def checkins(self):
+        try:
+            data = json.loads(self.checkins_json or "{}")
+            return data if isinstance(data, dict) else {}
+        except ValueError:
+            return {}
+
+    def set_items(self, items):
+        self.items_json = json.dumps(items)
+
+    def set_checkins(self, checkins):
+        self.checkins_json = json.dumps(checkins)

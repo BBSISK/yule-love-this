@@ -332,6 +332,57 @@ input[type=time], select {
   background: rgba(16, 12, 28, .85); box-shadow: 0 6px 20px rgba(0,0,0,.5);
 }
 .ir-cd-num { font-size: 1.75rem !important; font-weight: 900; letter-spacing: .05em; color: #ffe9a8 !important; }
+
+/* ---- Zero-GDPR 2027 Solo Resolutions Tracker ---- */
+.res-shell { width: min(640px, 100% - 1.5rem); }
+.res-hero { text-align: center; margin: .8rem 0 1.2rem; }
+.res-title { font-size: clamp(1.7rem, 5vw, 2.25rem); margin: 0 0 .35rem; }
+.res-create-panel, .res-checkin-panel, .res-grid-panel { display: flex; flex-direction: column; gap: .8rem; margin-bottom: 1rem; }
+.res-presets { display: flex; flex-wrap: wrap; gap: .4rem; }
+.res-preset-btn { font-size: .8rem; padding: .3rem .65rem; }
+.res-inputs { display: flex; flex-direction: column; gap: .5rem; }
+.res-input-row { display: flex; gap: .4rem; align-items: center; }
+.res-input-row input { flex: 1; }
+.res-add-btn { align-self: flex-start; margin-top: .35rem; font-size: .86rem; padding: .4rem .8rem; }
+.res-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: .55rem; margin-top: .8rem; }
+.res-kpi { padding: .65rem .4rem; text-align: center; }
+.res-kpi-val { font-size: 1.45rem; font-weight: 800; color: var(--gold, #ffd36b); }
+.res-alert-card { margin-bottom: 1rem; border-color: rgba(255, 211, 107, .35); }
+.res-alert-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+.res-wk-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.res-wk-label { text-align: center; display: flex; flex-direction: column; }
+.res-wk-nav { padding: .3rem .85rem; font-size: 1.25rem; }
+.res-items-list { display: flex; flex-direction: column; gap: .65rem; }
+.res-item-card { padding: .7rem .8rem; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
+.res-item-txt { font-weight: 700; margin-bottom: .45rem; }
+.res-status-pills { display: flex; flex-wrap: wrap; gap: .4rem; }
+.res-st-btn { font-size: .82rem; padding: .32rem .68rem; }
+.res-st-btn[data-st="done"][aria-pressed="true"] { background: rgba(37,211,102,.22); border-color: #25d366; color: #9effc4; }
+.res-st-btn[data-st="part"][aria-pressed="true"] { background: rgba(255,211,107,.22); border-color: #ffd36b; color: #ffe9a8; }
+.res-st-btn[data-st="miss"][aria-pressed="true"] { background: rgba(255,99,114,.22); border-color: #ff6372; color: #ffb5bd; }
+.res-saved-msg { text-align: center; color: #7dffc3; font-weight: 700; margin: 0; min-height: 1.2em; }
+.res-grid-head { display: flex; justify-content: space-between; align-items: baseline; }
+.res-grid { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; }
+@media (max-width: 480px) { .res-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+.res-cell {
+  aspect-ratio: 1; border-radius: 6px; border: 1px solid var(--line);
+  background: rgba(255,255,255,.05); color: var(--muted); font-size: .64rem;
+  font-weight: 700; cursor: pointer; padding: 0; display: grid; place-items: center;
+}
+.res-cell.is-great { background: #1e8f55; border-color: #34d382; color: #fff; }
+.res-cell.is-good { background: #b88b2e; border-color: #ffd36b; color: #191228; }
+.res-cell.is-low { background: #8c2a36; border-color: #ff6372; color: #fff; }
+.res-cell.is-active { outline: 2px solid #ffd36b; outline-offset: 1px; color: #fff; }
+.res-cell.is-today { box-shadow: inset 0 0 0 1px rgba(255,255,255,.55); }
+.res-legend { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: center; }
+.res-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 3px; }
+.res-dot.is-great { background: #1e8f55; }
+.res-dot.is-good { background: #b88b2e; }
+.res-dot.is-low { background: #8c2a36; }
+.res-dot.is-empty { background: rgba(255,255,255,.12); border: 1px solid var(--line); }
+.res-bottom-actions { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1.5rem; }
+.res-bottom-row { display: flex; flex-wrap: wrap; gap: .45rem; justify-content: center; }
+.res-del-btn { color: #ff9aa2 !important; }
 .spawn-form-view { display: flex; flex-direction: column; gap: .6rem; }
 .spawn-form-view[hidden] { display: none; }
 .spawn-games { display: flex; flex-wrap: wrap; gap: .4rem; }
