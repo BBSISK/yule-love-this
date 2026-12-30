@@ -1137,7 +1137,12 @@
           const x = el('button', 'letter-close', '✕');
           x.type = 'button';
           x.setAttribute('aria-label', 'Close photo');
-          const close = () => { ov.remove(); document.removeEventListener('keydown', onK); btn.focus(); };
+          const close = () => {
+            ov.remove();
+            document.removeEventListener('keydown', onK);
+            try { window.scrollTo(0, window.scrollY); } catch (err) {}
+            try { btn.focus({ preventScroll: true }); } catch (err) {}
+          };
           const onK = (ev) => { if (ev.key === 'Escape') close(); };
           x.addEventListener('click', close);
           ov.addEventListener('click', (ev) => { if (ev.target === ov) close(); });
