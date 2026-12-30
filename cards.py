@@ -97,7 +97,7 @@ def create():
     return render_template(
         "builder.html",
         builder_config={
-            "order": list(catalog.TEMPLATES.keys()),
+            "order": [k for k in catalog.TEMPLATES.keys() if k not in catalog.GROUP_DESIGNS],
             "categories": catalog.CATEGORIES,
             "templateCategory": catalog.TEMPLATE_CATEGORY,
             "inviteDesigns": sorted(catalog.INVITE_DESIGNS),

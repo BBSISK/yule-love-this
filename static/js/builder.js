@@ -105,6 +105,7 @@
   };
   const DEFAULT_EMOJI_BY_CAT = {
     celebrations: ['🥂', '🎉', '✨'],
+    'new-year': ['🥂', '🎆', '✨'],
     invitations: ['🥂', '🥳', '🎉'],
     games: ['🎉', '✨', '🏆'],
     everyday: ['✨', '🌟', '☀️'],
@@ -249,6 +250,7 @@
   const HEADLINES_BY_CAT = {
     christmas: ['Merry Christmas!', 'Nollaig Shona Duit!', 'Happy Christmas!', 'Happy Holidays!', 'Ho Ho Hello!', "Season's Greetings!"],
     celebrations: ['Happy Birthday!', 'Congratulations!', 'Happy New Year!'],
+    'new-year': ['Happy New Year!', 'Cheers to 2027!', 'Hello 2027!'],
     invitations: ["You're Invited!", 'Save the Date!', 'Party Time!'],
     games: ['Game On!'],
     everyday: ['Good Luck!', 'Thank You!', "You've Got This!", 'Great Job!'],
@@ -281,6 +283,7 @@
   const SIGNOFFS_BY_CAT = {
     christmas: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Love,', 'From', 'Merry Christmas from', 'Just my name'],
     celebrations: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Cheers from', 'Love,', 'From', 'Just my name'],
+    'new-year': ['Cheers from', 'With love from', 'Best wishes from', 'Warmest wishes,', 'Sláinte,', 'From', 'Just my name'],
     invitations: ['Hosted by', 'With love from', 'Cheers from', 'See you there,', 'From', 'Just my name'],
     games: ['From', 'Just my name'],
     everyday: ['With love from', 'Best wishes from', 'Warmest wishes,', 'Love,', 'From', 'Just my name'],

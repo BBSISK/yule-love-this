@@ -242,10 +242,10 @@ RSVP_STATUSES = ("going", "maybe", "declined")
 
 CATEGORIES = [
     {"id": "all", "label": "All"},
+    {"id": "new-year", "label": "🥂 New Year"},
     {"id": "celebrations", "label": "🎉 Celebrations"},
     {"id": "invitations", "label": "💌 Invitations"},
     {"id": "games", "label": "🎮 1:1 Games"},
-    {"id": "groups", "label": "👥 Group Games"},
     {"id": "everyday", "label": "💛 Everyday & Luck"},
     {"id": "christmas", "label": "🎄 Christmas"},
 ]
@@ -271,10 +271,10 @@ TEMPLATE_CATEGORY = {
     "thank-you": "everyday",
     "good-luck": "everyday",
     "sorry": "everyday",
-    "new-year": "celebrations",
-    "nye-champagne": "celebrations",
-    "sky-lantern": "celebrations",
-    "turn-the-page": "celebrations",
+    "new-year": "new-year",
+    "nye-champagne": "new-year",
+    "sky-lantern": "new-year",
+    "turn-the-page": "new-year",
     "party-invite": "invitations",
     "kids-birthday-invite": "invitations",
     "milestone-birthday-invite": "invitations",
@@ -290,7 +290,6 @@ TEMPLATE_CATEGORY = {
     "game-hangman": "games",
     "game-dots": "games",
     "game-map": "games",
-    "group-craic": "groups",
     "congratulations": "celebrations",
     "birthday": "celebrations",
     "anniversary": "celebrations",
@@ -318,6 +317,12 @@ SUGGESTIONS = [
 
 SUGGESTIONS_BY_CAT = {
     "christmas": SUGGESTIONS,
+    "new-year": [
+        "Wishing you big laughs, good health, and a brilliant 2027 ahead. Cheers!",
+        "Here's to fresh starts, bright nights, and plenty of craic in the new year!",
+        "Thank you for being part of my year — raising a glass to everything ahead in 2027!",
+        "Pop the bubbly! Wishing you a peaceful, happy, and unforgettable New Year.",
+    ],
     "celebrations": [
         "So thrilled for you — every bit of hard work paid off in style. Raising a glass to you!",
         "Make a big wish and enjoy every single second of your special day. Here's to a brilliant year ahead!",
