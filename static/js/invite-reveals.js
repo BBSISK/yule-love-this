@@ -942,6 +942,8 @@
       function revealAll() {
         if (done || opened || disposed) return;
         done = true;
+        canvas.style.pointerEvents = 'none';
+        try { canvas.style.touchAction = 'auto'; } catch (e) {}
         if (!reduce) {
           SFX.pop();
           SFX.chime([523.25, 659.25, 783.99, 1046.5]);
