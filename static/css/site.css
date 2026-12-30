@@ -314,6 +314,17 @@ input[type=time], select {
 .map-sum-title { margin: 0 0 .2rem; font-size: 1.05rem; text-align: center; }
 .map-sum-row { display: flex; justify-content: space-between; gap: .6rem; font-size: .9rem; padding: .25rem 0; border-bottom: 1px solid rgba(255,255,255,.07); }
 .map-sum-row:last-child { border-bottom: 0; }
+.ir-fizz-meter {
+  width: min(220px, 72%); height: 10px; border-radius: 999px;
+  background: rgba(255,255,255,.18); border: 1px solid rgba(255,216,107,.5);
+  overflow: hidden; margin: .15rem auto 0;
+}
+.ir-fizz-fill {
+  width: 0%; height: 100%; border-radius: 999px;
+  background: linear-gradient(90deg, #f5b841, #fff3b0, #ffd86b);
+  transition: width .2s ease-out;
+}
+.ir-fizz-hint { margin: 0; font-size: .82rem; color: rgba(255,255,255,.82); }
 .spawn-form-view { display: flex; flex-direction: column; gap: .6rem; }
 .spawn-form-view[hidden] { display: none; }
 .spawn-games { display: flex; flex-wrap: wrap; gap: .4rem; }

@@ -584,14 +584,12 @@ def view_card(token):
     tpl = catalog.TEMPLATES.get(card.template, {})
     remix_candidates = [
         card.template,
+        "nye-champagne",
         "custom-photo",
-        "reindeer-dog-xmas",
-        "cat-tree-xmas",
-        "candle",
-        "frost",
-        "snow-globe",
-        "cracker",
-        "our-pups-xmas",
+        "sky-lantern",
+        "turn-the-page",
+        "new-year",
+        "congratulations",
     ]
     remix_choices = []
     seen_tpl = set()

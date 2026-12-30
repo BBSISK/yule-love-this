@@ -154,6 +154,7 @@
       treeShake: '/static/img/cat-tree-xmas-bg.jpg',
       festiveGlint: '/static/img/reindeer-dog-xmas-bg.jpg',
       pawsReveal: '/static/img/our-pups-xmas-bg.jpg',
+      champagneShake: '/static/img/nye-champagne-bg.jpg',
     };
     if (bgMap[kind]) {
       overlay.style.backgroundImage = 'linear-gradient(rgba(10,10,18,.42), rgba(10,10,18,.52)), url("' + bgMap[kind] + '")';
@@ -335,6 +336,139 @@
       btnIcon.addEventListener('click', go);
       subBtn.addEventListener('click', go);
       center.append(btnIcon, cap, subBtn);
+      overlay.append(dim, center);
+    } else if (kind === 'champagneShake') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '🍾');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Shake or tap to pop the champagne');
+      const cap = el('p', 'ir-prompt', 'Shake your phone to pop the cork!');
+      const meter = el('div', 'ir-fizz-meter');
+      meter.setAttribute('role', 'progressbar');
+      meter.setAttribute('aria-valuemin', '0');
+      meter.setAttribute('aria-valuemax', '100');
+      meter.setAttribute('aria-valuenow', '0');
+      const fill = el('div', 'ir-fizz-fill');
+      meter.append(fill);
+      const hint = el('p', 'ir-fizz-hint', 'Or tap the bottle 3 times ✨');
+      const subBtn = el('button', 'btn ir-cta', 'Shake & Pop 🥂');
+      subBtn.type = 'button';
+
+      let fizz = 0;
+      let lastShake = 0;
+      let motionAttached = false;
+      let motionRequested = false;
+
+      const onMotion = (ev) => {
+        if (opened || disposed) return;
+        const a = ev.accelerationIncludingGravity || ev.acceleration;
+        if (!a) return;
+        const mag = Math.sqrt((a.x || 0) * (a.x || 0) + (a.y || 0) * (a.y || 0) + (a.z || 0) * (a.z || 0));
+        const now = Date.now();
+        // Gravity is ~9.8; strong shake pushes magnitude past ~17
+        if (mag > 17 && now - lastShake > 240) {
+          lastShake = now;
+          addFizz(28);
+        }
+      };
+
+      const detachMotion = () => {
+        if (motionAttached) {
+          window.removeEventListener('devicemotion', onMotion);
+          motionAttached = false;
+        }
+      };
+
+      const attachMotion = () => {
+        if (motionAttached || !('DeviceMotionEvent' in window)) return;
+        window.addEventListener('devicemotion', onMotion);
+        motionAttached = true;
+      };
+
+      const popCork = () => {
+        if (opened || disposed) return;
+        detachMotion();
+        fill.style.width = '100%';
+        meter.setAttribute('aria-valuenow', '100');
+        cap.textContent = 'POP! Cheers to 2027! 🥂';
+        hint.textContent = '';
+        if (!reduce) {
+          const flash = el('div', 'ir-flash');
+          flash.style.cssText = 'position:absolute;inset:0;background:radial-gradient(circle at 50% 60%, rgba(255,248,210,.95), rgba(255,216,107,.5) 45%, transparent 76%);pointer-events:none;z-index:8;';
+          overlay.append(flash);
+          try {
+            flash.animate([{ opacity: 0 }, { opacity: 1, offset: 0.16 }, { opacity: 0 }], { duration: 720, easing: 'ease-out' });
+          } catch (e) {}
+          try {
+            overlay.animate([
+              { transform: 'translate3d(0,0,0)' },
+              { transform: 'translate3d(0,-10px,0)' },
+              { transform: 'translate3d(0,4px,0)' },
+              { transform: 'translate3d(0,0,0)' }
+            ], { duration: 360, easing: 'ease-out' });
+          } catch (e) {}
+          SFX.pop();
+          setTimeout(() => SFX.pop(), 130);
+          SFX.chime([523.25, 659.25, 783.99, 1046.5, 1318.5]);
+          burst(overlay, ['#ffd86b', '#fff5cc', '#ffffff', '#f5b841'], 120, 0.48);
+          setTimeout(() => burst(overlay, ['#ffd86b', '#ffffff', '#ffcf70'], 70, 0.34), 200);
+        }
+        finish(860);
+      };
+
+      const addFizz = (amt) => {
+        if (opened || disposed) return;
+        fizz = Math.min(100, fizz + amt);
+        fill.style.width = fizz + '%';
+        meter.setAttribute('aria-valuenow', String(Math.round(fizz)));
+        if (navigator.vibrate) { try { navigator.vibrate(22); } catch (e) {} }
+        if (!reduce) {
+          try {
+            btnIcon.animate([
+              { transform: 'rotate(0deg) scale(1)' },
+              { transform: 'rotate(-16deg) scale(1.12)' },
+              { transform: 'rotate(16deg) scale(1.15)' },
+              { transform: 'rotate(-8deg) scale(1.08)' },
+              { transform: 'rotate(0deg) scale(1)' }
+            ], { duration: 300, easing: 'ease-out' });
+          } catch (e) {}
+          burst(overlay, ['#fff5cc', '#ffd86b', '#ffffff'], 16, 0.16);
+          SFX.chime([440 + fizz * 4]);
+        }
+        if (fizz >= 100) {
+          popCork();
+        } else if (fizz >= 65) {
+          cap.textContent = 'Almost popping… keep going!';
+          subBtn.textContent = 'POP IT! 🍾';
+        } else {
+          cap.textContent = 'Ooh, getting fizzy! Keep shaking!';
+          subBtn.textContent = 'Shake again 🍾';
+        }
+      };
+
+      const onUserTap = () => {
+        if (opened || disposed) return;
+        if (!motionRequested && typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          motionRequested = true;
+          DeviceMotionEvent.requestPermission()
+            .then((res) => { if (res === 'granted') attachMotion(); })
+            .catch(() => {});
+        } else {
+          attachMotion();
+        }
+        addFizz(34);
+      };
+
+      // Non-iOS browsers allow listening straight away without a prompt
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission !== 'function') {
+        attachMotion();
+      }
+
+      btnIcon.addEventListener('click', onUserTap);
+      subBtn.addEventListener('click', onUserTap);
+      // Clean up motion listener on pop/finish (popCork calls detachMotion too)
+      center.append(btnIcon, cap, meter, hint, subBtn);
       overlay.append(dim, center);
     } else if (kind === 'photoGlint') {
       const dim = el('div', 'ir-hearth-dim');

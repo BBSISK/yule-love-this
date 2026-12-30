@@ -132,6 +132,11 @@ TEMPLATES = {
         "headline": "Happy New Year!",
         "message": "Tear off the old year and welcome a brand-new chapter! Here's to fresh starts, big laughs, and brilliant days ahead.",
     },
+    "nye-champagne": {
+        "name": "Shake & Pop",
+        "headline": "Happy New Year!",
+        "message": "Pop the bubbly! Here's to big laughs, bright nights, and a brilliant 2027 ahead. Cheers!",
+    },
     "party-invite": {
         "name": "Party Invite",
         "headline": "You're Invited!",
@@ -229,7 +234,7 @@ EMOJI = [
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
-GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "congratulations", "birthday", "anniversary", "sorry", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "christmas-drinks-invite", "cycling-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "game-map", "group-craic"}
+GENERAL_DESIGNS = {"you-got-this", "home-stretch", "thank-you", "new-year", "nye-champagne", "congratulations", "birthday", "anniversary", "sorry", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "christmas-drinks-invite", "cycling-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "game-map", "group-craic"}
 INVITE_DESIGNS = {"party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "christmas-drinks-invite", "cycling-invite"}
 GAME_DESIGNS = {"game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "game-map"}
 GROUP_DESIGNS = {"group-craic"}
@@ -267,6 +272,7 @@ TEMPLATE_CATEGORY = {
     "good-luck": "everyday",
     "sorry": "everyday",
     "new-year": "celebrations",
+    "nye-champagne": "celebrations",
     "sky-lantern": "celebrations",
     "turn-the-page": "celebrations",
     "party-invite": "invitations",
