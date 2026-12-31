@@ -4,15 +4,24 @@
 <meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="🎁 {{ gc.title }}">
 <meta property="og:description" content="{{ sigs|length }} people signed this keepsake card for {{ gc.to_name }}! Tap to open.">
+<meta property="og:image" content="{{ og_image }}">
 <meta property="og:url" content="{{ og_url }}">
 {% endblock %}
 {% block content %}
 <div class="narrow gc-view-shell">
   <div class="res-hero">
-    <div class="small" style="color:var(--gold);letter-spacing:.14em;font-weight:800;text-transform:uppercase">{{ gc.occasion }} Group Card</div>
+    <div class="small" style="color:var(--gold);letter-spacing:.14em;font-weight:800;text-transform:uppercase">{{ occasion_label }} Group Card</div>
     <h1 class="res-title">{{ gc.title }}</h1>
     <p class="muted">{{ sigs|length }} signature{% if sigs|length != 1 %}s{% endif %} for {{ gc.to_name }} · Organised by {{ gc.created_by }}</p>
   </div>
+
+  <div class="gc-cover-wrap">
+    <div id="gc-cover-stage" class="gc-cover-stage" aria-label="Group card cover preview"></div>
+    <div class="gc-cover-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="gc-cover-replay">↻ Replay card</button>
+    </div>
+  </div>
+  <script type="application/json" id="gc-cover-data">{{ card_config | tojson }}</script>
 
   {% if sigs %}
   <div class="gc-wall">
@@ -44,5 +53,7 @@
 </div>
 {% endblock %}
 {% block scripts %}
+<script src="{{ url_for('static', filename='js/templates.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scene.js') }}"></script>
 <script src="{{ url_for('static', filename='js/group-party.js') }}"></script>
 {% endblock %}

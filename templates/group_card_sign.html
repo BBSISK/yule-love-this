@@ -1,9 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Sign {{ gc.to_name }}'s {{ gc.occasion }} Card{% endblock %}
+{% block title %}Sign {{ gc.to_name }}'s {{ occasion_label }} Card{% endblock %}
 {% block meta %}
 <meta name="robots" content="noindex, nofollow">
-<meta property="og:title" content="✍️ Sign {{ gc.to_name }}'s {{ gc.occasion }} Card!">
+<meta property="og:title" content="✍️ Sign {{ gc.to_name }}'s {{ occasion_label }} Card!">
 <meta property="og:description" content="{{ gc.created_by }} is putting together a group card — takes 10 seconds, no login.">
+<meta property="og:image" content="{{ og_image }}">
 <meta property="og:url" content="{{ og_url }}">
 {% endblock %}
 {% block content %}

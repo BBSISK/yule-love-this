@@ -81,9 +81,35 @@
   if (gcCreateForm) {
     var btn = document.getElementById('gc-create-btn');
     var err = document.getElementById('gc-err');
+    var occSel = document.getElementById('gc-occasion');
+    var tplGrid = document.getElementById('gc-tpl-grid');
+    var tplBtns = tplGrid ? Array.prototype.slice.call(tplGrid.querySelectorAll('.gc-tpl-btn')) : [];
+    var defaults = {};
+    try { defaults = JSON.parse((tplGrid && tplGrid.getAttribute('data-defaults')) || '{}'); } catch (e) {}
+    var activeTpl = tplBtns.find(function (b) { return b.getAttribute('aria-pressed') === 'true'; }) || tplBtns[0];
+    var selectedTpl = activeTpl ? activeTpl.getAttribute('data-tpl') : 'birthday';
+    var tplManual = false;
+    function setTpl(key) {
+      selectedTpl = key;
+      tplBtns.forEach(function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-tpl') === key ? 'true' : 'false');
+      });
+    }
+    tplBtns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        tplManual = true;
+        setTpl(b.getAttribute('data-tpl'));
+      });
+    });
+    if (occSel) {
+      occSel.addEventListener('change', function () {
+        if (!tplManual && defaults[occSel.value]) setTpl(defaults[occSel.value]);
+      });
+      if (defaults[occSel.value]) setTpl(defaults[occSel.value]);
+    }
     btn.addEventListener('click', function () {
       err.textContent = '';
-      var occ = document.getElementById('gc-occasion').value;
+      var occ = occSel.value;
       var toVal = document.getElementById('gc-to').value.trim();
       var fromVal = document.getElementById('gc-from').value.trim();
       var titleVal = document.getElementById('gc-title').value.trim();
@@ -94,7 +120,7 @@
       fetch('/api/group-cards', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ occasion: occ, to: toVal, from: fromVal, title: titleVal })
+        body: JSON.stringify({ occasion: occ, template: selectedTpl, to: toVal, from: fromVal, title: titleVal })
       })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, body: b }; }); })
         .then(function (res) {
@@ -179,6 +205,20 @@
         gcSignForm.hidden = false;
       });
     }
+  }
+
+  /* ---- 2b) View Group Card cover (/s/<token>) ---- */
+  var gcStage = document.getElementById('gc-cover-stage');
+  var gcDataEl = document.getElementById('gc-cover-data');
+  if (gcStage && gcDataEl && window.YLT && typeof window.YLT.renderCard === 'function') {
+    try {
+      var gcCfg = JSON.parse(gcDataEl.textContent || '{}');
+      var gcCard = window.YLT.renderCard(gcStage, gcCfg, { preview: true });
+      var gcReplay = document.getElementById('gc-cover-replay');
+      if (gcReplay && gcCard && typeof gcCard.replay === 'function') {
+        gcReplay.addEventListener('click', function () { gcCard.replay(); });
+      }
+    } catch (e) {}
   }
 
   /* ---- 3) Party Disposable Camera (/c/<token>/camera) ---- */

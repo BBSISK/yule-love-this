@@ -19,6 +19,19 @@
         {% for occ in occasions %}<option value="{{ occ }}">{{ occ }}</option>{% endfor %}
       </select>
     </div>
+    <div class="field">
+      <span class="remix-picker-label">Cover card design</span>
+      <div class="remix-tpl-grid gc-tpl-grid" role="group" aria-label="Choose a cover card design" id="gc-tpl-grid" data-defaults='{{ occasion_defaults | tojson }}'>
+        {% for ch in cover_choices %}
+        <button type="button" class="remix-tpl-btn gc-tpl-btn" data-tpl="{{ ch.key }}" aria-pressed="{{ 'true' if ch.key == 'birthday' else 'false' }}">
+          <span class="remix-tpl-img-wrap">
+            <img src="{{ ch.thumb }}" alt="{{ ch.name }}" loading="lazy" class="remix-tpl-img">
+          </span>
+          <span class="remix-tpl-name">{{ ch.name }}</span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
     <div class="remix-row">
       <div class="field">
         <label for="gc-to">Who is it for?</label>

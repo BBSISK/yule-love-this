@@ -5,6 +5,7 @@ import secrets
 
 from flask import Blueprint, Response, abort, current_app, jsonify, render_template, request, url_for
 
+import catalog
 from cards import clean, storage
 from extensions import csrf, limiter
 from images import BadImage, process_photo
@@ -22,7 +23,60 @@ OCCASIONS = [
     "Thank You",
     "Congratulations",
 ]
+COVER_TEMPLATES = [
+    "nye-champagne",
+    "nye-countdown",
+    "nye-survival",
+    "new-year",
+    "birthday",
+    "congratulations",
+    "thank-you",
+    "good-luck",
+    "sky-lantern",
+    "anniversary",
+    "candle",
+]
+OCCASION_DEFAULT_TEMPLATE = {
+    "Birthday": "birthday",
+    "Leaving Do": "good-luck",
+    "Retirement": "good-luck",
+    "Wedding": "congratulations",
+    "New Baby": "congratulations",
+    "New Year": "nye-champagne",
+    "Thank You": "thank-you",
+    "Congratulations": "congratulations",
+}
 MAX_SIGNATURES = 50
+
+
+def _unpack_occasion(raw):
+    """Unpack 'Occasion|template_key' stored in GroupCard.occasion (zero DB migration)."""
+    text = str(raw or "")
+    if "|" in text:
+        occ, tpl = text.split("|", 1)
+    else:
+        occ, tpl = text, ""
+    occ = occ if occ in OCCASIONS else "Birthday"
+    if tpl not in COVER_TEMPLATES:
+        tpl = OCCASION_DEFAULT_TEMPLATE.get(occ, "nye-champagne")
+    return occ, tpl
+
+
+def _pack_occasion(occ, tpl):
+    if tpl not in COVER_TEMPLATES:
+        tpl = OCCASION_DEFAULT_TEMPLATE.get(occ, "nye-champagne")
+    return f"{occ}|{tpl}"
+
+
+def _cover_choices():
+    return [
+        {
+            "key": k,
+            "name": catalog.TEMPLATES[k]["name"],
+            "thumb": url_for("static", filename=f"img/og-{k}.jpg"),
+        }
+        for k in COVER_TEMPLATES
+    ]
 
 
 def _live_by_token(token):
@@ -45,7 +99,12 @@ def _live_by_sign_token(sign_token):
 
 @bp.get("/group-card")
 def create_page():
-    return render_template("group_card_create.html", occasions=OCCASIONS)
+    return render_template(
+        "group_card_create.html",
+        occasions=OCCASIONS,
+        cover_choices=_cover_choices(),
+        occasion_defaults=OCCASION_DEFAULT_TEMPLATE,
+    )
 
 
 @bp.post("/api/group-cards")
@@ -56,6 +115,9 @@ def create_group_card():
     occasion = clean(data.get("occasion"), 40) or "Birthday"
     if occasion not in OCCASIONS:
         occasion = "Birthday"
+    tpl_key = clean(data.get("template"), 40)
+    if tpl_key not in COVER_TEMPLATES:
+        tpl_key = OCCASION_DEFAULT_TEMPLATE.get(occasion, "nye-champagne")
     to_name = clean(data.get("to"), 80)
     created_by = clean(data.get("from"), 80)
     title = clean(data.get("title"), 100) or f"Happy {occasion}, {to_name}!"
@@ -67,7 +129,7 @@ def create_group_card():
     gc = GroupCard(
         token=GroupCard.new_token(),
         sign_token=GroupCard.new_token(),
-        occasion=occasion,
+        occasion=_pack_occasion(occasion, tpl_key),
         to_name=to_name,
         title=title,
         created_by=created_by,
@@ -97,9 +159,12 @@ def sign_page(sign_token):
     if not gc:
         return render_template("gone.html"), 410
     base = current_app.config["BASE_URL"]
+    occ_label, tpl_key = _unpack_occasion(gc.occasion)
     return render_template(
         "group_card_sign.html",
         gc=gc,
+        occasion_label=occ_label,
+        og_image=f"{base}/static/img/og-{tpl_key}.jpg",
         sig_count=len(gc.signatures),
         max_sigs=MAX_SIGNATURES,
         view_url=f"{base}/s/{gc.token}",
@@ -165,6 +230,7 @@ def view_group_card(token):
     if not gc:
         return render_template("gone.html"), 410
     base = current_app.config["BASE_URL"]
+    occ_label, tpl_key = _unpack_occasion(gc.occasion)
     sigs = [
         {
             "id": s.id,
@@ -174,9 +240,29 @@ def view_group_card(token):
         }
         for s in gc.signatures
     ]
+    n = len(sigs)
+    cover_msg = (
+        f"{n} {'person' if n == 1 else 'people'} signed below — scroll down to read every message!"
+        if n
+        else "Share the signing link below so everyone can add their message & photo."
+    )
+    card_config = {
+        "template": tpl_key,
+        "headline": gc.title,
+        "to": gc.to_name,
+        "from": f"everyone (via {gc.created_by})",
+        "signoff": "Signed by",
+        "message": cover_msg,
+        "emoji": [],
+        "photos": [],
+    }
     return render_template(
         "group_card_view.html",
         gc=gc,
+        occasion_label=occ_label,
+        cover_tpl=tpl_key,
+        card_config=card_config,
+        og_image=f"{base}/static/img/og-{tpl_key}.jpg",
         sigs=sigs,
         sign_url=f"{base}/s/{gc.sign_token}/sign",
         og_url=f"{base}/s/{gc.token}",
