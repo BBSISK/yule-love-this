@@ -1,5 +1,6 @@
 """Safe photo handling: decode, fix rotation, strip ALL metadata (GPS, camera, etc.), downscale, re-encode."""
 import io
+import logging
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -11,7 +12,10 @@ except ImportError:
 
 Image.MAX_IMAGE_PIXELS = 40_000_000  # decompression-bomb guard
 
-ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "GIF", "HEIF", "HEIC", "AVIF"}
+# MPO is what Pillow reports for iPhone Portrait Mode / dual-camera JPEGs.
+ALLOWED_FORMATS = {"JPEG", "MPO", "PNG", "WEBP", "GIF", "HEIF", "HEIC", "AVIF", "BMP", "TIFF"}
+
+log = logging.getLogger(__name__)
 
 
 class BadImage(Exception):
@@ -21,9 +25,15 @@ class BadImage(Exception):
 def process_photo(file_bytes, max_edge=1600, quality=82):
     try:
         img = Image.open(io.BytesIO(file_bytes))
-        if img.format not in ALLOWED_FORMATS:
-            raise BadImage("Please use a JPG, PNG or WebP photo.")
+        fmt = (img.format or "").upper()
+        if fmt not in ALLOWED_FORMATS:
+            log.warning("Rejected photo upload with format=%r size=%d", img.format, len(file_bytes))
+            raise BadImage(f"Please use a JPG, PNG or WebP photo (got {fmt or 'unknown'}).")
+        if getattr(img, "n_frames", 1) > 1:
+            img.seek(0)
         img.load()
+    except BadImage:
+        raise
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError, SyntaxError):
         raise BadImage("That file doesn't look like a photo we can read.")
 
