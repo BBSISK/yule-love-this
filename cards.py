@@ -761,6 +761,11 @@ def cron_reminders():
         res["game_nudges"] = send_due_game_nudges()
     except Exception:
         current_app.logger.exception("game nudge cron failed")
+    try:
+        from reminders import send_due_game_whatsapp_reminders
+        res["game_whatsapp"] = send_due_game_whatsapp_reminders()
+    except Exception:
+        current_app.logger.exception("game whatsapp reminder cron failed")
     return jsonify(res)
 
 

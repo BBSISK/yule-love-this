@@ -62,6 +62,7 @@ class Config:
     TWILIO_AUTH_TOKEN = os.environ.get("TWILIO_AUTH_TOKEN")
     TWILIO_WHATSAPP_FROM = os.environ.get("TWILIO_WHATSAPP_FROM")
     TWILIO_TEMPLATE_SENDER_UNLOCKED = os.environ.get("TWILIO_TEMPLATE_SENDER_UNLOCKED")  # Content SID, HX...
+    TWILIO_TEMPLATE_GAME_TURN = os.environ.get("TWILIO_TEMPLATE_GAME_TURN")  # Content SID, HX... ({{1}}=match, {{2}}=url)
     PHONE_ENCRYPTION_KEY = os.environ.get("PHONE_ENCRYPTION_KEY")  # optional; derived from SECRET_KEY if unset
     CRON_KEY = os.environ.get("CRON_KEY")
     # Comma-separated list of admin email addresses allowed to access /admin (e.g. "barry@example.com")

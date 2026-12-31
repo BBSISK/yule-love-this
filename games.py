@@ -1181,6 +1181,62 @@ def resign_game(token):
     return jsonify(game_payload_for(game, role))
 
 
+@bp.get("/g/<token>/whatsapp-reminder")
+@limiter.limit("120 per minute")
+def get_game_whatsapp_reminder(token):
+    from models import GameReminder
+    from reminders import game_whatsapp_enabled
+    game, role = _live_game_and_role(token)
+    if not game:
+        return jsonify(error="Game not found."), 404
+    enabled = game_whatsapp_enabled()
+    active = False
+    if game.status == "active":
+        rem = GameReminder.query.filter_by(game_id=game.id, role=role).first()
+        active = bool(rem)
+    return jsonify(enabled=enabled, active=active, gameActive=(game.status == "active"))
+
+
+@bp.post("/g/<token>/whatsapp-reminder")
+@csrf.exempt  # players may have no session; rate-limited below
+@limiter.limit("15 per hour; 5 per minute")
+def set_game_whatsapp_reminder(token):
+    from models import GameReminder
+    from reminders import encrypt_phone, game_whatsapp_enabled, normalise_phone
+    if not game_whatsapp_enabled():
+        return jsonify(error="Automated WhatsApp reminders are not enabled yet."), 503
+    game, role = _live_game_and_role(token)
+    if not game:
+        return jsonify(error="This game has expired or no longer exists."), 404
+    if game.status != "active":
+        return jsonify(error="This game has already finished."), 400
+    data = request.get_json(silent=True) or {}
+    e164 = normalise_phone(data.get("phone"))
+    if not e164:
+        return jsonify(error="Enter a valid mobile number (e.g. 087 123 4567 or +353…)."), 400
+    rem = GameReminder.query.filter_by(game_id=game.id, role=role).first()
+    if rem:
+        rem.phone_enc = encrypt_phone(e164)
+        rem.last_sent_at = None
+    else:
+        db.session.add(GameReminder(game_id=game.id, role=role, phone_enc=encrypt_phone(e164)))
+    db.session.commit()
+    return jsonify(ok=True, active=True)
+
+
+@bp.delete("/g/<token>/whatsapp-reminder")
+@csrf.exempt
+@limiter.limit("30 per hour; 10 per minute")
+def delete_game_whatsapp_reminder(token):
+    from models import GameReminder
+    game, role = _live_game_and_role(token)
+    if not game:
+        return jsonify(error="Game not found."), 404
+    GameReminder.query.filter_by(game_id=game.id, role=role).delete()
+    db.session.commit()
+    return jsonify(ok=True, active=False)
+
+
 @bp.get("/g/<token>/replay")
 @limiter.limit("120 per minute")
 def game_replay(token):

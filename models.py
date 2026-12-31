@@ -438,3 +438,16 @@ class PartyPhoto(db.Model):
     caption = db.Column(db.String(120))
     storage_key = db.Column(db.String(200), unique=True, nullable=False)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+
+class GameReminder(db.Model):
+    """Opt-in encrypted WhatsApp number for max-1/day turn reminders. Auto-deleted when game ends."""
+    __tablename__ = "game_reminders"
+    __table_args__ = (db.UniqueConstraint("game_id", "role", name="uq_game_reminder_game_role"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    game_id = db.Column(db.Integer, db.ForeignKey("games.id", ondelete="CASCADE"), nullable=False, index=True)
+    role = db.Column(db.String(1), nullable=False)  # "a" | "b"
+    phone_enc = db.Column(db.Text, nullable=False)
+    last_sent_at = db.Column(db.DateTime, nullable=True)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)

@@ -55,6 +55,11 @@ def whatsapp_enabled():
     return all(c.get(k) for k in ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_WHATSAPP_FROM", "TWILIO_TEMPLATE_SENDER_UNLOCKED"))
 
 
+def game_whatsapp_enabled():
+    c = current_app.config
+    return all(c.get(k) for k in ("TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_WHATSAPP_FROM", "TWILIO_TEMPLATE_GAME_TURN"))
+
+
 def send_whatsapp_template(to_e164, content_sid, variables):
     c = current_app.config
     frm = c["TWILIO_WHATSAPP_FROM"]
@@ -145,3 +150,54 @@ def send_due_reminders():
         db.session.commit()
 
     return {"sent": sent, "occasion_sent": occ_sent, "failed": failed}
+
+
+def send_due_game_whatsapp_reminders():
+    """Send at most one WhatsApp reminder per 24h per opted-in player whose turn it is.
+    Deletes phone numbers automatically once a game ends or expires."""
+    from models import Game, GameReminder
+    now = utcnow()
+    cutoff = now - timedelta(hours=24)
+    sent = failed = cleaned = 0
+
+    all_rems = GameReminder.query.all()
+    if not all_rems:
+        return {"sent": 0, "failed": 0, "cleaned": 0}
+
+    from games import _game_label, _player_url
+    enabled = game_whatsapp_enabled()
+    sid = current_app.config.get("TWILIO_TEMPLATE_GAME_TURN")
+
+    for rem in all_rems:
+        game = db.session.get(Game, rem.game_id)
+        if not game or game.status != "active" or game.expires_at <= now:
+            db.session.delete(rem)
+            cleaned += 1
+            continue
+        if not enabled:
+            continue
+        if game.turn != rem.role:
+            continue
+        # Only nudge once the turn has been waiting >= 24h and we haven't nudged in the last 24h
+        if game.updated_at and game.updated_at > cutoff:
+            continue
+        if rem.last_sent_at and rem.last_sent_at > cutoff:
+            continue
+        phone = decrypt_phone(rem.phone_enc)
+        if not phone:
+            db.session.delete(rem)
+            cleaned += 1
+            continue
+        opp = game.player_b_name if rem.role == "a" else game.player_a_name
+        tok = game.token_a if rem.role == "a" else game.token_b
+        match_label = f"{_game_label(game.game_type)} vs {opp}"
+        url = f"{_player_url(tok)}?m={game.move_count}"
+        try:
+            send_whatsapp_template(phone, sid, {"1": match_label, "2": url})
+            rem.last_sent_at = now
+            sent += 1
+        except Exception:
+            current_app.logger.exception("Game WhatsApp reminder failed for game %s role %s", game.id, rem.role)
+            failed += 1
+    db.session.commit()
+    return {"sent": sent, "failed": failed, "cleaned": cleaned}

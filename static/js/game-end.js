@@ -1028,9 +1028,89 @@
     });
   }
 
+  /* ---- Optional max-1/day automated WhatsApp turn reminder ---- */
+  function initWaReminderWidget() {
+    var m = (window.location.pathname || '').match(/^\/g\/([A-Za-z0-9_-]{16,32})/);
+    if (!m || document.getElementById('wa-rem-wrap')) return;
+    var endpoint = '/g/' + m[1] + '/whatsapp-reminder';
+    fetch(endpoint, { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (info) {
+        if (!info || !info.enabled || !info.gameActive) return;
+        var host = document.querySelector('.recipient, .game-shell, .narrow, main') || document.body;
+        var wrap = el('div', 'panel wa-rem-wrap');
+        wrap.id = 'wa-rem-wrap';
+
+        var statusTxt = el('p', 'small muted wa-rem-status');
+        var formRow = el('div', 'wa-rem-row');
+        var phoneIn = document.createElement('input');
+        phoneIn.type = 'tel';
+        phoneIn.placeholder = 'e.g. 087 123 4567';
+        phoneIn.className = 'wa-rem-input';
+        phoneIn.setAttribute('aria-label', 'Mobile number for WhatsApp turn reminder');
+        var saveBtn = el('button', 'btn btn-wa btn-sm', 'Remind me on WhatsApp');
+        saveBtn.type = 'button';
+        formRow.append(phoneIn, saveBtn);
+
+        var stopBtn = el('button', 'btn btn-ghost btn-sm', '🔕 Stop WhatsApp reminders');
+        stopBtn.type = 'button';
+        var errEl = el('p', 'react-err wa-rem-err');
+        errEl.setAttribute('role', 'alert');
+
+        function sync(active) {
+          if (active) {
+            statusTxt.textContent = '✅ Daily WhatsApp turn reminder ON (max 1/day, auto-deleted when game ends).';
+            formRow.hidden = true;
+            stopBtn.hidden = false;
+          } else {
+            statusTxt.textContent = '🔔 Forget it’s your turn? Get 1 WhatsApp nudge/day (number encrypted & deleted when the game ends).';
+            formRow.hidden = false;
+            stopBtn.hidden = true;
+          }
+        }
+        sync(!!info.active);
+
+        saveBtn.addEventListener('click', function () {
+          errEl.textContent = '';
+          var ph = phoneIn.value.trim();
+          if (!ph) { errEl.textContent = 'Enter your mobile number first.'; phoneIn.focus(); return; }
+          saveBtn.disabled = true;
+          fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone: ph })
+          })
+            .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, body: b }; }); })
+            .then(function (res) {
+              if (!res.ok) throw new Error((res.body && res.body.error) || 'Could not enable reminder.');
+              phoneIn.value = '';
+              sync(true);
+            })
+            .catch(function (e) { errEl.textContent = e.message; })
+            .finally(function () { saveBtn.disabled = false; });
+        });
+
+        stopBtn.addEventListener('click', function () {
+          errEl.textContent = '';
+          stopBtn.disabled = true;
+          fetch(endpoint, { method: 'DELETE' })
+            .then(function () { sync(false); })
+            .catch(function () { errEl.textContent = 'Could not stop reminders right now.'; })
+            .finally(function () { stopBtn.disabled = false; });
+        });
+
+        wrap.append(statusTxt, formRow, stopBtn, errEl);
+        var spawnCta = document.getElementById('spawn-cta');
+        if (spawnCta && spawnCta.parentNode) spawnCta.parentNode.insertBefore(wrap, spawnCta.nextSibling);
+        else host.appendChild(wrap);
+      })
+      .catch(function () {});
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSpawnWidget);
+    document.addEventListener('DOMContentLoaded', function () { initSpawnWidget(); initWaReminderWidget(); });
   } else {
     initSpawnWidget();
+    initWaReminderWidget();
   }
 })();
