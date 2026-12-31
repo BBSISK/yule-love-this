@@ -372,3 +372,52 @@ def apply_move(state, role, frm, to, promo=None, note=None):
     next_state["in_check"] = opp_in_check
     next_state["status"] = status
     return next_state, None
+
+
+def replay_frames(history):
+    """Reconstruct board frames [0..N] from SAN history strings.
+    Returns list of dicts: {board, from, to, label, by}."""
+    st = initial_state()
+    frames = [{"board": list(st["board"]), "from": None, "to": None, "label": "Start", "by": None}]
+    role = "a"
+    for i, raw_san in enumerate(history or []):
+        target = str(raw_san or "").rstrip("+#")
+        if not target:
+            break
+        matched = None
+        legal = _pseudo_moves(st, role)
+        ep = st.get("ep")
+        for frm, to, promo in legal:
+            nb, captured, _is_ep, is_castle = _apply_raw(st["board"], frm, to, promo, ep)
+            if in_check(nb, role):
+                continue
+            pt = st["board"][frm].lower()
+            if is_castle:
+                cand = is_castle
+            else:
+                cap_sym = "x" if captured else ""
+                if pt == "p":
+                    cand = (FILES[frm % 8] + "x" if captured else "") + sq_name(to)
+                else:
+                    cand = pt.upper() + cap_sym + sq_name(to)
+                if promo:
+                    cand += "=" + promo.upper()
+            if cand == target:
+                matched = (frm, to, promo)
+                break
+        if not matched:
+            break
+        frm, to, promo = matched
+        nxt, err = apply_move(st, role, frm, to, promo=promo)
+        if err or not nxt:
+            break
+        st = nxt
+        frames.append({
+            "board": list(st["board"]),
+            "from": frm,
+            "to": to,
+            "label": str(raw_san),
+            "by": role,
+        })
+        role = "b" if role == "a" else "a"
+    return frames

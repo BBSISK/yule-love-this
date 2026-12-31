@@ -182,6 +182,40 @@ def apply_move(state, role, frm, to, note=None):
     return next_state, opp, None
 
 
+def replay_frames(history):
+    """Reconstruct 8x8 draughts frames [0..N] from history entries."""
+    board = start_board()
+    frames = [{"board": list(board), "from": None, "to": None, "label": "Start", "by": None}]
+    for i, mv in enumerate(history or []):
+        if not isinstance(mv, dict):
+            break
+        frm = mv.get("from")
+        to = mv.get("to")
+        by = mv.get("by")
+        if not (isinstance(frm, int) and isinstance(to, int) and 0 <= frm < 64 and 0 <= to < 64):
+            break
+        piece = board[frm]
+        if not piece:
+            break
+        r0, c0 = _rc(frm)
+        r1, c1 = _rc(to)
+        board[frm] = ""
+        is_cap = abs(r1 - r0) == 2 and abs(c1 - c0) == 2
+        if is_cap:
+            board[_idx((r0 + r1) // 2, (c0 + c1) // 2)] = ""
+        crowned = False
+        if piece == "w" and r1 == 0:
+            piece = "W"
+            crowned = True
+        elif piece == "r" and r1 == 7:
+            piece = "R"
+            crowned = True
+        board[to] = piece
+        label = f"#{i + 1}" + (" (jump)" if is_cap else "") + (" 👑" if crowned else "")
+        frames.append({"board": list(board), "from": frm, "to": to, "label": label, "by": by})
+    return frames
+
+
 def quick_start_state():
     """Balanced neutral mid-opening after 2 moves per side — action right away with no free capture."""
     s = initial_state()

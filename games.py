@@ -1181,6 +1181,63 @@ def resign_game(token):
     return jsonify(game_payload_for(game, role))
 
 
+@bp.get("/g/<token>/replay")
+@limiter.limit("120 per minute")
+def game_replay(token):
+    """Return board frames [0..N] so players can scrub through every move played so far."""
+    game, role = _live_game_and_role(token)
+    if not game:
+        return jsonify(error="This game has expired or no longer exists."), 404
+    st = game.state
+    gt = game.game_type
+    if gt == "chess":
+        clk_info = _sync_clock(game, commit=False)
+        if clk_info and game.status == "active" and not clk_info.get("running"):
+            return jsonify(error="Start your clock to view the board and replay."), 403
+        frames = chess_rules.replay_frames(st.get("history") or [])
+    elif gt == "draughts":
+        frames = draughts_rules.replay_frames(st.get("history") or [])
+    elif gt == "connect4":
+        board = [""] * 42
+        frames = [{"board": list(board), "idx": None, "label": "Start", "by": None}]
+        for i, mv in enumerate(st.get("history") or []):
+            idx = mv.get("idx")
+            by = mv.get("by")
+            col = mv.get("col")
+            if isinstance(idx, int) and 0 <= idx < 42 and by in ("a", "b"):
+                board[idx] = by
+                frames.append({
+                    "board": list(board),
+                    "idx": idx,
+                    "label": f"Col {(col + 1) if isinstance(col, int) else '?'}",
+                    "by": by,
+                })
+    elif gt == "tictactoe":
+        board = [""] * 9
+        frames = [{"board": list(board), "idx": None, "label": "Start", "by": None}]
+        for i, mv in enumerate(st.get("history") or []):
+            idx = mv.get("idx")
+            by = mv.get("by")
+            if isinstance(idx, int) and 0 <= idx < 9 and by in ("a", "b"):
+                board[idx] = by
+                frames.append({
+                    "board": list(board),
+                    "idx": idx,
+                    "label": f"Sq {idx + 1}",
+                    "by": by,
+                })
+    else:
+        return jsonify(error="Replay is not available for this game yet."), 400
+
+    return jsonify(
+        gameType=gt,
+        role=role,
+        playerA=game.player_a_name,
+        playerB=game.player_b_name,
+        frames=frames,
+    )
+
+
 @bp.post("/g/<token>/rematch")
 @csrf.exempt
 @limiter.limit("20 per hour; 5 per minute")
