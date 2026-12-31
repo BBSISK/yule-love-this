@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}📸 {{ card.headline }} · Party Camera{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="📸 Party Camera: {{ card.headline }}">
+<meta property="og:description" content="Snap & share photos straight to the party album — no app or login needed.">
+<meta property="og:url" content="{{ og_url }}">
+{% endblock %}
+{% block content %}
+<div class="narrow gc-view-shell">
+  <div class="res-hero">
+    <div class="small" style="color:var(--gold);letter-spacing:.14em;font-weight:800;text-transform:uppercase">Disposable Camera</div>
+    <h1 class="res-title">📸 {{ card.headline }}</h1>
+    <p class="muted">{% if card.event_date %}{{ card.event_label() }} · {% endif %}<span id="pc-count">{{ photos|length }}</span> / {{ max_photos }} snaps captured</p>
+  </div>
+
+  <div class="panel res-create-panel" id="pc-form" data-upload-url="{{ url_for('party_camera.upload_party_photo', token=card.token) }}">
+    <div class="remix-row">
+      <div class="field">
+        <label for="pc-name">Your name <span class="muted">(optional)</span></label>
+        <input type="text" id="pc-name" maxlength="60" placeholder="e.g. Aoife">
+      </div>
+      <div class="field">
+        <label for="pc-caption">Caption <span class="muted">(optional)</span></label>
+        <input type="text" id="pc-caption" maxlength="120" placeholder="e.g. Best table in the room!">
+      </div>
+    </div>
+    <div class="remix-thumbs" id="pc-preview-wrap" hidden></div>
+    <div class="pc-btn-row">
+      <label class="btn btn-lg" for="pc-cam-input" style="cursor:pointer;flex:1;text-align:center">📸 Snap Photo</label>
+      <input type="file" id="pc-cam-input" accept="image/*" capture="environment" hidden>
+      <label class="btn btn-ghost" for="pc-lib-input" style="cursor:pointer;flex:1;text-align:center">🖼️ Library</label>
+      <input type="file" id="pc-lib-input" accept="image/*" hidden>
+    </div>
+    <button type="button" class="btn btn-lg btn-block" id="pc-upload-btn" hidden>Upload to Party Album →</button>
+    <p class="react-err" id="pc-err" role="alert"></p>
+    <p class="small muted remix-footnote">Private album · auto-deletes with the invitation · no app needed</p>
+  </div>
+
+  <div class="pc-wall" id="pc-wall">
+    {% for p in photos %}
+    <figure class="pc-pol">
+      <button type="button" class="gc-note-photo-btn" data-zoom="{{ p.url }}" aria-label="View party photo">
+        <img src="{{ p.url }}" alt="{{ p.caption or 'Party photo' }}" loading="lazy">
+      </button>
+      {% if p.caption or p.guestName %}
+      <figcaption class="pc-cap">
+        {% if p.caption %}<span>{{ p.caption }}</span>{% endif %}
+        {% if p.guestName %}<span class="muted"> — {{ p.guestName }}</span>{% endif %}
+      </figcaption>
+      {% endif %}
+    </figure>
+    {% endfor %}
+  </div>
+
+  <div class="res-bottom-actions" style="margin-top:1.2rem">
+    <a class="btn btn-wa btn-block" href="https://wa.me/?text={{ ('Snap photos into the shared party camera for ' ~ card.headline ~ ':\n' ~ cam_url) | urlencode }}" target="_blank" rel="noopener">💬 Share Camera Link on WhatsApp</a>
+    <a class="btn btn-ghost" href="{{ url_for('cards.view_card', token=card.token) }}">← Back to Invitation</a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/group-party.js') }}"></script>
+{% endblock %}

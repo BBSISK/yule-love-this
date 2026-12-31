@@ -37,13 +37,15 @@ def create_app(overrides=None):
     def load_user(user_id):
         return db.session.get(User, int(user_id))
 
-    import auth, cards, games, groups, pages, push, resolutions
+    import auth, cards, games, group_cards, groups, pages, party_camera, push, resolutions
     auth.init_oauth(app)
     app.register_blueprint(auth.bp)
     app.register_blueprint(cards.bp)
     app.register_blueprint(games.bp)
     app.register_blueprint(groups.bp)
+    app.register_blueprint(group_cards.bp)
     app.register_blueprint(pages.bp)
+    app.register_blueprint(party_camera.bp)
     app.register_blueprint(push.bp)
     app.register_blueprint(resolutions.bp)
 

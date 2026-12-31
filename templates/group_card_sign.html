@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Sign {{ gc.to_name }}'s {{ gc.occasion }} Card{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="✍️ Sign {{ gc.to_name }}'s {{ gc.occasion }} Card!">
+<meta property="og:description" content="{{ gc.created_by }} is putting together a group card — takes 10 seconds, no login.">
+<meta property="og:url" content="{{ og_url }}">
+{% endblock %}
+{% block content %}
+<div class="narrow res-shell">
+  <div class="res-hero">
+    <h1 class="res-title">✍️ Sign {{ gc.to_name }}'s Card</h1>
+    <p class="muted">{{ gc.title }} · Organised by {{ gc.created_by }}</p>
+    <p class="small"><span class="badge ok" id="gc-sig-badge">{{ sig_count }} signed so far</span></p>
+  </div>
+
+  <div class="panel res-create-panel" id="gc-sign-form" data-sign-url="{{ url_for('group_cards.submit_signature', sign_token=gc.sign_token) }}">
+    <div class="field">
+      <label for="gc-signer-name">Your name</label>
+      <input type="text" id="gc-signer-name" maxlength="80" placeholder="e.g. Ciara & Tom" autocomplete="name">
+    </div>
+    <div class="field">
+      <label for="gc-signer-msg">Your message for {{ gc.to_name }}</label>
+      <textarea id="gc-signer-msg" rows="3" maxlength="320" placeholder="Write a warm, funny, or memorable note…"></textarea>
+    </div>
+    <div class="field">
+      <div class="remix-thumbs" id="gc-sig-thumb" hidden></div>
+      <label class="remix-photo-label" for="gc-sig-photo">📷 <span id="gc-sig-photo-text">Add a photo or selfie (optional)</span></label>
+      <input type="file" id="gc-sig-photo" accept="image/*" hidden>
+    </div>
+    <button type="button" class="btn btn-lg btn-block" id="gc-sign-btn">Add my signature ✍️</button>
+    <p class="react-err" id="gc-sign-err" role="alert"></p>
+  </div>
+
+  <div class="panel rsvp-confirm" id="gc-sign-done" hidden>
+    <div class="rsvp-check" aria-hidden="true">✓</div>
+    <h2 class="rsvp-confirm-title">You're signed in! 🎉</h2>
+    <p class="small muted">Your message has been added to {{ gc.to_name }}'s keepsake card.</p>
+    <a class="btn btn-block" href="{{ view_url }}">👀 View the Group Card</a>
+    <button type="button" class="btn btn-ghost" id="gc-sign-another">Add another signature</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/group-party.js') }}"></script>
+{% endblock %}

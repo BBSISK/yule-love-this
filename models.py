@@ -394,3 +394,47 @@ class ResolutionTracker(db.Model):
 
     def set_checkins(self, checkins):
         self.checkins_json = json.dumps(checkins)
+
+
+class GroupCard(db.Model):
+    """Many-to-one group-signed keepsake card (birthdays, leaving dos, weddings, etc.)."""
+    __tablename__ = "group_cards"
+
+    id = db.Column(db.Integer, primary_key=True)
+    token = db.Column(db.String(32), unique=True, nullable=False, index=True)       # recipient reveal link (/s/<token>)
+    sign_token = db.Column(db.String(32), unique=True, nullable=False, index=True)  # group signing link (/s/<sign_token>/sign)
+    occasion = db.Column(db.String(40), nullable=False, default="Birthday")
+    to_name = db.Column(db.String(80), nullable=False)
+    title = db.Column(db.String(100), nullable=False)
+    created_by = db.Column(db.String(80), nullable=False)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=False, index=True)
+    signatures = db.relationship("GroupSignature", backref="group_card", cascade="all, delete-orphan",
+                                 order_by="GroupSignature.created_at", lazy="select")
+
+    @staticmethod
+    def new_token():
+        return secrets.token_urlsafe(16)
+
+
+class GroupSignature(db.Model):
+    __tablename__ = "group_signatures"
+
+    id = db.Column(db.Integer, primary_key=True)
+    group_card_id = db.Column(db.Integer, db.ForeignKey("group_cards.id"), nullable=False, index=True)
+    signer_name = db.Column(db.String(80), nullable=False)
+    message = db.Column(db.Text, nullable=False)
+    photo_key = db.Column(db.String(200), unique=True)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+
+class PartyPhoto(db.Model):
+    """Guest-uploaded Polaroid snaps for Party Invitation disposable cameras."""
+    __tablename__ = "party_photos"
+
+    id = db.Column(db.Integer, primary_key=True)
+    card_id = db.Column(db.Integer, db.ForeignKey("cards.id", ondelete="CASCADE"), nullable=False, index=True)
+    guest_name = db.Column(db.String(60))
+    caption = db.Column(db.String(120))
+    storage_key = db.Column(db.String(200), unique=True, nullable=False)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)

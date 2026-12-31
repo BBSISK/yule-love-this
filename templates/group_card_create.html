@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Create a Group-Signed Card · Yule Love This{% endblock %}
+{% block meta %}
+<meta property="og:title" content="✍️ Create a Group-Signed Card">
+<meta property="og:description" content="One link for the WhatsApp group — everyone signs, the recipient gets one gorgeous keepsake card.">
+<meta property="og:image" content="{{ base_url }}{{ url_for('static', filename='img/og-party-invite.jpg') }}">
+{% endblock %}
+{% block content %}
+<div class="narrow res-shell">
+  <div class="res-hero">
+    <h1 class="res-title">✍️ Group-Signed Card</h1>
+    <p class="muted">Create one card for a birthday, leaving do, wedding or new baby — drop the signing link in your WhatsApp group and everyone adds their message &amp; optional photo.</p>
+  </div>
+
+  <div class="panel res-create-panel" id="gc-create-form">
+    <div class="field">
+      <label for="gc-occasion">Occasion</label>
+      <select id="gc-occasion">
+        {% for occ in occasions %}<option value="{{ occ }}">{{ occ }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="remix-row">
+      <div class="field">
+        <label for="gc-to">Who is it for?</label>
+        <input type="text" id="gc-to" maxlength="80" placeholder="e.g. Sarah">
+      </div>
+      <div class="field">
+        <label for="gc-from">Your name</label>
+        <input type="text" id="gc-from" maxlength="80" placeholder="e.g. Barry">
+      </div>
+    </div>
+    <div class="field">
+      <label for="gc-title">Card title <span class="muted">(optional)</span></label>
+      <input type="text" id="gc-title" maxlength="100" placeholder="e.g. Happy Birthday, Sarah!">
+    </div>
+    <button type="button" class="btn btn-lg btn-block" id="gc-create-btn">Create Group Card →</button>
+    <p class="react-err" id="gc-err" role="alert"></p>
+    <p class="small muted remix-footnote">Free · No login needed for you or signers · Keepsake stays live for 60 days</p>
+  </div>
+
+  <div class="panel rsvp-confirm" id="gc-created-done" hidden>
+    <div class="rsvp-check" aria-hidden="true">✓</div>
+    <h2 class="rsvp-confirm-title">Group Card Created! 🎉</h2>
+    <p class="small muted"><strong>Step 1:</strong> Share the signing link in your WhatsApp group so everyone can sign it.</p>
+    <a class="btn btn-wa btn-block" id="gc-wa-sign" href="#" target="_blank" rel="noopener">💬 Send Signing Link to Group</a>
+    <a class="btn btn-ghost btn-block" id="gc-sign-open" href="#">✍️ Add my own signature first</a>
+    <hr style="width:100%;border:0;border-top:1px solid var(--line);margin:.5rem 0">
+    <p class="small muted"><strong>Step 2:</strong> When everyone has signed, send this link to the recipient:</p>
+    <a class="btn btn-block" id="gc-wa-view" href="#" target="_blank" rel="noopener">🎁 Send Finished Card Link</a>
+    <a class="btn btn-ghost btn-block" id="gc-view-open" href="#">👀 Preview Keepsake Card</a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/group-party.js') }}"></script>
+{% endblock %}

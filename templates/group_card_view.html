@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ gc.title }} · Group Card{% endblock %}
+{% block meta %}
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="🎁 {{ gc.title }}">
+<meta property="og:description" content="{{ sigs|length }} people signed this keepsake card for {{ gc.to_name }}! Tap to open.">
+<meta property="og:url" content="{{ og_url }}">
+{% endblock %}
+{% block content %}
+<div class="narrow gc-view-shell">
+  <div class="res-hero">
+    <div class="small" style="color:var(--gold);letter-spacing:.14em;font-weight:800;text-transform:uppercase">{{ gc.occasion }} Group Card</div>
+    <h1 class="res-title">{{ gc.title }}</h1>
+    <p class="muted">{{ sigs|length }} signature{% if sigs|length != 1 %}s{% endif %} for {{ gc.to_name }} · Organised by {{ gc.created_by }}</p>
+  </div>
+
+  {% if sigs %}
+  <div class="gc-wall">
+    {% for s in sigs %}
+    <article class="panel gc-note">
+      {% if s.photoUrl %}
+      <button type="button" class="gc-note-photo-btn" data-zoom="{{ s.photoUrl }}" aria-label="View photo from {{ s.name }}">
+        <img src="{{ s.photoUrl }}" alt="Photo from {{ s.name }}" loading="lazy">
+      </button>
+      {% endif %}
+      <p class="gc-note-msg">{{ s.message }}</p>
+      <div class="gc-note-from">— {{ s.name }}</div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="panel" style="text-align:center;padding:1.5rem">
+    <p class="muted">No signatures yet — share the signing link below with your WhatsApp group!</p>
+  </div>
+  {% endif %}
+
+  <div class="res-bottom-actions" style="margin-top:1.4rem">
+    <a class="btn btn-wa btn-block" href="https://wa.me/?text={{ ('Add your signature to ' ~ gc.to_name ~ '\'s group card: ' ~ sign_url) | urlencode }}" target="_blank" rel="noopener">💬 Invite more people to sign</a>
+    <div class="res-bottom-row">
+      <a class="btn btn-ghost" href="{{ url_for('group_cards.create_page') }}">✍️ Start your own group card</a>
+      <a class="btn btn-ghost" href="{{ url_for('pages.home') }}">Yule Love This</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/group-party.js') }}"></script>
+{% endblock %}
