@@ -716,11 +716,12 @@ def spawn_game(token):
         move_count = 0
         turn = "a"
 
-    guest = _get_guest_user()
+    owner = current_user if current_user.is_authenticated else _get_guest_user()
+    is_signed_in = current_user.is_authenticated
     new_game = Game(
-        user_id=guest.id,
+        user_id=owner.id,
         series_id=Game.new_token(),
-        pair_key=Game.make_pair_key(guest.id, player_b),
+        pair_key=Game.make_pair_key(owner.id, player_b),
         game_type=game_type,
         token_a=Game.new_token(),
         token_b=Game.new_token(),
@@ -730,7 +731,7 @@ def spawn_game(token):
         move_count=move_count,
         status="active",
         notify_turn=False,
-        expires_at=utcnow() + timedelta(days=14),
+        expires_at=Game.default_expiry() if is_signed_in else (utcnow() + timedelta(days=14)),
     )
     new_game.set_state(state)
     db.session.add(new_game)
