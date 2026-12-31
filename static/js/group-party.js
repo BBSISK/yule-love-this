@@ -37,6 +37,45 @@
     if (btn) openLightbox(btn.getAttribute('data-zoom'));
   });
 
+  var OK_PHOTO_TYPES = { 'image/jpeg': 1, 'image/png': 1, 'image/webp': 1, 'image/gif': 1 };
+  function normalisePhoto(file) {
+    return new Promise(function (resolve) {
+      if (!file) return resolve(null);
+      var t = (file.type || '').toLowerCase();
+      if (OK_PHOTO_TYPES[t]) return resolve(file);
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var maxEdge = 1600;
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          if (!w || !h) { URL.revokeObjectURL(url); return resolve(file); }
+          if (Math.max(w, h) > maxEdge) {
+            var s = maxEdge / Math.max(w, h);
+            w = Math.round(w * s);
+            h = Math.round(h * s);
+          }
+          var c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          c.toBlob(function (blob) {
+            URL.revokeObjectURL(url);
+            if (!blob) return resolve(file);
+            var name = (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg';
+            resolve(new File([blob], name, { type: 'image/jpeg' }));
+          }, 'image/jpeg', 0.88);
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          resolve(file);
+        }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+  }
+
   /* ---- 1) Create Group Card (/group-card) ---- */
   var gcCreateForm = document.getElementById('gc-create-form');
   if (gcCreateForm) {
@@ -86,18 +125,20 @@
     var sigBadge = document.getElementById('gc-sig-badge');
 
     sigPhoto.addEventListener('change', function () {
-      var f = sigPhoto.files && sigPhoto.files[0];
-      if (!f) return;
-      sigFile = f;
-      sigThumb.textContent = '';
-      var img = new Image();
-      img.src = URL.createObjectURL(f);
-      img.alt = 'Selected photo';
-      var wrap = el('div', 'remix-thumb');
-      wrap.append(img);
-      sigThumb.append(wrap);
-      sigThumb.hidden = false;
-      sigPhotoTxt.textContent = 'Change photo';
+      var raw = sigPhoto.files && sigPhoto.files[0];
+      if (!raw) return;
+      normalisePhoto(raw).then(function (f) {
+        sigFile = f;
+        sigThumb.textContent = '';
+        var img = new Image();
+        img.src = URL.createObjectURL(f);
+        img.alt = 'Selected photo';
+        var wrap = el('div', 'remix-thumb');
+        wrap.append(img);
+        sigThumb.append(wrap);
+        sigThumb.hidden = false;
+        sigPhotoTxt.textContent = 'Change photo';
+      });
     });
 
     sigBtn.addEventListener('click', function () {
@@ -151,19 +192,21 @@
     var pcCount = document.getElementById('pc-count');
 
     function handlePick(input) {
-      var f = input.files && input.files[0];
-      if (!f) return;
-      pcFile = f;
-      pcWrap.textContent = '';
-      var img = new Image();
-      img.src = URL.createObjectURL(f);
-      img.alt = 'Preview snap';
-      var t = el('div', 'remix-thumb remix-thumb-bg');
-      t.append(img);
-      pcWrap.append(t);
-      pcWrap.hidden = false;
-      pcUploadBtn.hidden = false;
+      var raw = input.files && input.files[0];
+      if (!raw) return;
       input.value = '';
+      normalisePhoto(raw).then(function (f) {
+        pcFile = f;
+        pcWrap.textContent = '';
+        var img = new Image();
+        img.src = URL.createObjectURL(f);
+        img.alt = 'Preview snap';
+        var t = el('div', 'remix-thumb remix-thumb-bg');
+        t.append(img);
+        pcWrap.append(t);
+        pcWrap.hidden = false;
+        pcUploadBtn.hidden = false;
+      });
     }
     document.getElementById('pc-cam-input').addEventListener('change', function () { handlePick(this); });
     document.getElementById('pc-lib-input').addEventListener('change', function () { handlePick(this); });

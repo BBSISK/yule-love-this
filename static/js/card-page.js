@@ -423,13 +423,52 @@
         : (cap + '/' + cap + ' ' + extraLabel + 's added');
     };
 
+    const OK_PHOTO_TYPES = { 'image/jpeg': 1, 'image/png': 1, 'image/webp': 1, 'image/gif': 1 };
+    const normalisePhoto = (file) => new Promise((resolve) => {
+      if (!file) return resolve(null);
+      const t = (file.type || '').toLowerCase();
+      if (OK_PHOTO_TYPES[t]) return resolve(file);
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxEdge = 1600;
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (!w || !h) { URL.revokeObjectURL(url); return resolve(file); }
+          if (Math.max(w, h) > maxEdge) {
+            const scale = maxEdge / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          c.toBlob((blob) => {
+            URL.revokeObjectURL(url);
+            if (!blob) return resolve(file);
+            const name = (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg';
+            resolve(new File([blob], name, { type: 'image/jpeg' }));
+          }, 'image/jpeg', 0.88);
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          resolve(file);
+        }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+      img.src = url;
+    });
+
     if (rmBgPhoto) {
-      rmBgPhoto.addEventListener('change', () => {
-        const f = rmBgPhoto.files && rmBgPhoto.files[0];
-        if (!f) return;
+      rmBgPhoto.addEventListener('change', async () => {
+        const raw = rmBgPhoto.files && rmBgPhoto.files[0];
+        if (!raw) return;
+        rmBgPhoto.value = '';
+        const f = await normalisePhoto(raw);
         if (bgPhoto) { try { URL.revokeObjectURL(bgPhoto.url); } catch (e) {} }
         bgPhoto = { file: f, url: URL.createObjectURL(f) };
-        rmBgPhoto.value = '';
         renderBgThumb();
       });
     }
@@ -451,14 +490,15 @@
     remixToggle.addEventListener('click', () => setRemixOpen(remixBox.hidden));
     if (rmClose) rmClose.addEventListener('click', () => setRemixOpen(false));
 
-    rmPhoto.addEventListener('change', () => {
+    rmPhoto.addEventListener('change', async () => {
       const cap = maxExtra();
       const files = Array.from(rmPhoto.files || []);
-      for (const f of files) {
+      rmPhoto.value = '';
+      for (const raw of files) {
         if (selectedPhotos.length >= cap) break;
+        const f = await normalisePhoto(raw);
         selectedPhotos.push({ file: f, url: URL.createObjectURL(f) });
       }
-      rmPhoto.value = '';
       renderThumbs();
     });
 
