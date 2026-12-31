@@ -6,7 +6,7 @@ controlled by the unguessable card token and disappears the moment a card is del
 import os
 import re
 
-_KEY_RE = re.compile(r"^cards/[0-9a-f]{32}\.(jpg|mp4)$")
+_KEY_RE = re.compile(r"^(cards|group|party)/[0-9a-f]{32}\.(jpg|mp4)$")
 
 
 class StorageError(Exception):
