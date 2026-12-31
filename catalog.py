@@ -338,11 +338,72 @@ TEMPLATE_CATEGORY = {
 }
 
 
+_NYE_SHARE = {
+    "nye-scratch": "{f} sent you a 2027 Golden Ticket — scratch the gold foil with your thumb to see what you won!",
+    "nye-champagne": "{f} sent you a New Year's bottle — shake your phone (or tap 3 times) to pop the cork!",
+    "nye-times": "{f} put a special headline on The 2027 Times — tap to stop the presses & read it!",
+    "nye-survival": "{f} issued your Official 2026 Survival Certificate — tap to stamp and claim it!",
+    "nye-dog": "{f} sent you a New Year's message ('Zero resolutions, maximum snacks') — tap to open!",
+    "nye-fortune": "{f} sent you a 2027 Fortune Ball — clear the mist to see your forecast!",
+    "nye-countdown": "{f} sent you a Midnight Countdown for 2027 — tap to count down 3… 2… 1…!",
+    "nye-bed-by-10": "{f} sent you a New Year's card from the couch — tap to wake it up at midnight!",
+    "new-year": "{f} sent you a 2027 New Year's card with midnight fireworks — tap to open!",
+    "sky-lantern": "{f} released a glowing 2027 Sky Lantern for you — tap to open!",
+    "turn-the-page": "{f} sent you a Turn the Page card — tear off Dec 31 to reveal 2027!",
+    "custom-photo": "{f} made a personal photo card for you — tap to unwrap it!",
+}
+
+
+def og_copy(template, from_name, to_name=""):
+    """Curiosity-driven (og_title, og_description) for WhatsApp link previews."""
+    who = to_name.strip() if to_name else "you"
+    if template == "nye-scratch":
+        return (f"🪙 {from_name} sent {who} a 2027 Golden Ticket",
+                "Rub the gold foil with your thumb to reveal what you won!")
+    if template == "nye-champagne":
+        return (f"🍾 {from_name} sent {who} a New Year's bottle!",
+                "Shake your phone (or tap 3 times) to pop the cork & reveal your card.")
+    if template == "nye-times":
+        head = f"{to_name.strip()} makes" if to_name else "Special edition:"
+        return (f"📰 BREAKING: {head} the front page!",
+                f"{from_name} sent you The 2027 Times — tap to stop the presses.")
+    if template == "nye-survival":
+        return (f"📜 Official 2026 Survival Certificate for {who}",
+                f"Issued by {from_name} — tap to stamp and claim yours!")
+    if template == "nye-dog":
+        return (f"🐾 {from_name}: New Year, same me.",
+                "Zero resolutions made. Maximum snacks planned. Tap to toss confetti!")
+    if template == "nye-fortune":
+        return (f"🔮 {from_name} sent your 2027 Fortune Ball",
+                "Clear the mist to reveal a cheeky 2027 forecast + message.")
+    if template == "nye-countdown":
+        return (f"⏳ {from_name}: 3… 2… 1… Happy 2027!",
+                "Tap to start the midnight countdown & fireworks.")
+    if template == "nye-bed-by-10":
+        return (f"🛋️ {from_name}: In Bed by 10pm",
+                "Happy New Year (from the couch) — tap to wake me at midnight!")
+    if template in ("new-year", "sky-lantern", "turn-the-page"):
+        desc = {
+            "new-year": "Tap to launch the midnight fireworks & read your card.",
+            "sky-lantern": "Tap to release your glowing sky lantern for 2027.",
+            "turn-the-page": "Tap to tear off Dec 31 and step into 2027.",
+        }[template]
+        return (f"🥂 {from_name} sent {who} a New Year's card", desc)
+    if template == "custom-photo":
+        return (f"📸 {from_name} made a photo card for {who}",
+                "Tap to unwrap your personal photo card.")
+    if template in GENERAL_DESIGNS:
+        return (f"🎁 {from_name} has a message for {who}", "Tap to open your card.")
+    return (f"🎁 {from_name} sent {who} a pop-up Christmas card", "Tap to open your card.")
+
+
 def share_line(from_name, template, when=""):
     """The opening words of the WhatsApp message. Plain text on purpose: a leading emoji showed up as a
     broken box in some WhatsApp apps."""
     if template in INVITE_DESIGNS:
         return f"{from_name} invited you to a party!{when}"
+    if template in _NYE_SHARE:
+        return _NYE_SHARE[template].format(f=from_name) + when
     if template in GENERAL_DESIGNS:
         return f"{from_name} has a message for you!{when}"
     return f"{from_name} made you a pop-up Christmas card!{when}"

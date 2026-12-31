@@ -609,6 +609,7 @@ def view_card(token):
         })
         if len(remix_choices) >= 6:
             break
+    og_title, og_desc = catalog.og_copy(card.template, card.from_name, card.to_name or "")
     return render_template("card.html", card=card, config=dict(card.public_config(), reactions=catalog.REACTIONS),
                            is_invite=card.template in catalog.INVITE_DESIGNS,
                            remix_default_msg=tpl.get("message", ""),
@@ -617,6 +618,7 @@ def view_card(token):
                            max_name_chars=current_app.config["MAX_NAME_CHARS"],
                            max_message_chars=current_app.config["MAX_MESSAGE_CHARS"],
                            owner_preview=_is_owner(card) and card.is_locked, is_owner=_is_owner(card),
+                           og_title=og_title, og_desc=og_desc,
                            og_url=f"{current_app.config['BASE_URL']}/c/{card.token}")
 
 
