@@ -3,9 +3,15 @@ import io
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+try:
+    import pillow_heif
+    pillow_heif.register_heif_opener()
+except ImportError:
+    pass
+
 Image.MAX_IMAGE_PIXELS = 40_000_000  # decompression-bomb guard
 
-ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "GIF"}
+ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "GIF", "HEIF", "HEIC", "AVIF"}
 
 
 class BadImage(Exception):
