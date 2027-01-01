@@ -530,7 +530,24 @@
         const body = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(body.error || "Sorry, couldn't create the card. Please try again.");
         lastUrl = body.url || '';
-        rmWa.href = 'https://wa.me/?text=' + encodeURIComponent(body.share_text || lastUrl);
+        const lastShare = body.share_text || lastUrl;
+        rmWa.href = 'https://wa.me/?text=' + encodeURIComponent(lastShare);
+        let rmTeaser = document.getElementById('remix-teaser-btn');
+        const tplForTeaser = selectedTpl || '';
+        if (window.YLT && YLT.teaserShare && YLT.teaserShare.hasTeaser(tplForTeaser)) {
+          if (!rmTeaser) {
+            rmTeaser = document.createElement('button');
+            rmTeaser.type = 'button';
+            rmTeaser.id = 'remix-teaser-btn';
+            rmTeaser.className = 'btn btn-block';
+            rmTeaser.textContent = '🎬 Send moving teaser + link';
+            rmWa.parentNode.insertBefore(rmTeaser, rmWa.nextSibling);
+          }
+          rmTeaser.hidden = false;
+          rmTeaser.onclick = () => YLT.teaserShare.share(tplForTeaser, lastShare, rmCopyStatus, rmTeaser);
+        } else if (rmTeaser) {
+          rmTeaser.hidden = true;
+        }
         rmPreview.href = lastUrl;
         rmCopyStatus.textContent = '';
         rmForm.hidden = true;

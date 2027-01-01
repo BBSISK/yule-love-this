@@ -769,6 +769,28 @@
     $('#wa-btn').hidden = false;
     $('#wa-btn').className = 'btn btn-wa btn-lg btn-block';
     $('#wa-btn').href = 'https://wa.me/?text=' + encodeURIComponent(c.share_text);
+    let teaserBtn = $('#teaser-share-btn');
+    let teaserStatus = $('#teaser-share-status');
+    const canTeaser = !!(window.YLT && YLT.teaserShare && YLT.teaserShare.hasTeaser(state.template));
+    if (canTeaser) {
+      if (!teaserBtn) {
+        teaserBtn = el('button', 'btn btn-block', '🎬 Send moving teaser + link');
+        teaserBtn.type = 'button';
+        teaserBtn.id = 'teaser-share-btn';
+        teaserStatus = el('p', 'small muted');
+        teaserStatus.id = 'teaser-share-status';
+        teaserStatus.setAttribute('role', 'status');
+        const waBtn = $('#wa-btn');
+        waBtn.parentNode.insertBefore(teaserBtn, waBtn.nextSibling);
+        waBtn.parentNode.insertBefore(teaserStatus, teaserBtn.nextSibling);
+      }
+      teaserBtn.hidden = false;
+      teaserStatus.textContent = '';
+      teaserBtn.onclick = () => YLT.teaserShare.share(state.template, c.share_text, teaserStatus, teaserBtn);
+    } else if (teaserBtn) {
+      teaserBtn.hidden = true;
+      if (teaserStatus) teaserStatus.textContent = '';
+    }
     const linkBox = $('#share-link').closest('.linkbox'); if (linkBox) linkBox.hidden = false;
     $('#share-link').value = c.url;
     const viewBtn = $('#view-btn');
