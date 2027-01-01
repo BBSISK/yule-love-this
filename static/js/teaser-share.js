@@ -3,7 +3,7 @@
   'use strict';
 
   var TEASERS = {
-    'sky-lantern': '/static/media/teaser-sky-lantern.mp4'
+    'sky-lantern': { url: '/static/media/teaser-sky-lantern.gif', mime: 'image/gif', ext: 'gif' }
   };
 
   function hasTeaser(tplKey) {
@@ -11,19 +11,21 @@
   }
 
   function share(tplKey, shareText, statusEl, btnEl) {
-    var url = TEASERS[tplKey];
-    if (!url) return Promise.resolve(false);
+    var item = TEASERS[tplKey];
+    if (!item) return Promise.resolve(false);
+    var url = item.url;
     var orig = btnEl ? btnEl.textContent : '';
-    if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Preparing teaser…'; }
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Preparing GIF…'; }
     if (statusEl) statusEl.textContent = '';
 
     return fetch(url)
       .then(function (r) {
-        if (!r.ok) throw new Error('Could not load teaser video.');
+        if (!r.ok) throw new Error('Could not load teaser GIF.');
         return r.blob();
       })
       .then(function (blob) {
-        var file = new File([blob], tplKey + '-teaser.mp4', { type: 'video/mp4' });
+        var fname = tplKey + '-teaser.' + item.ext;
+        var file = new File([blob], fname, { type: item.mime });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           return navigator.share({ files: [file], text: shareText || '' })
             .then(function () { return true; })
@@ -32,10 +34,10 @@
               throw err;
             });
         }
-        // Desktop / unsupported browser fallback: download clip + copy link caption
+        // Desktop / unsupported browser fallback: download GIF + copy link caption
         var a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = tplKey + '-teaser.mp4';
+        a.download = fname;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -43,7 +45,7 @@
         if (shareText && navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(shareText).catch(function () {});
         }
-        if (statusEl) statusEl.textContent = 'Teaser downloaded & message copied — attach it in WhatsApp!';
+        if (statusEl) statusEl.textContent = 'GIF downloaded & message copied — drop it in WhatsApp!';
         return true;
       })
       .catch(function (e) {
