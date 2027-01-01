@@ -3,19 +3,23 @@
   'use strict';
 
   var TEASERS = {
-    'sky-lantern': { url: '/static/media/teaser-sky-lantern.gif', mime: 'image/gif', ext: 'gif' }
+    'sky-lantern': { endpoint: '/api/teaser/sky-lantern', mime: 'image/gif', ext: 'gif' }
   };
 
   function hasTeaser(tplKey) {
     return !!TEASERS[tplKey];
   }
 
-  function share(tplKey, shareText, statusEl, btnEl) {
+  function share(tplKey, shareText, statusEl, btnEl, opts) {
     var item = TEASERS[tplKey];
     if (!item) return Promise.resolve(false);
-    var url = item.url;
+    opts = opts || {};
+    var qs = [];
+    if (opts.to) qs.push('to=' + encodeURIComponent(String(opts.to).trim()));
+    if (opts.from) qs.push('from=' + encodeURIComponent(String(opts.from).trim()));
+    var url = item.endpoint + (qs.length ? '?' + qs.join('&') : '');
     var orig = btnEl ? btnEl.textContent : '';
-    if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Preparing GIF…'; }
+    if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Creating personalised GIF…'; }
     if (statusEl) statusEl.textContent = '';
 
     return fetch(url)

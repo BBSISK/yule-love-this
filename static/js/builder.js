@@ -786,7 +786,13 @@
       }
       teaserBtn.hidden = false;
       teaserStatus.textContent = '';
-      teaserBtn.onclick = () => YLT.teaserShare.share(state.template, c.share_text, teaserStatus, teaserBtn);
+      teaserBtn.onclick = () => YLT.teaserShare.share(
+        state.template,
+        c.share_text,
+        teaserStatus,
+        teaserBtn,
+        { to: state.to, from: state.from }
+      );
     } else if (teaserBtn) {
       teaserBtn.hidden = true;
       if (teaserStatus) teaserStatus.textContent = '';
