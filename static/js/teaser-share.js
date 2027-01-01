@@ -2,9 +2,15 @@
 (function () {
   'use strict';
 
-  var TEASERS = {
-    'sky-lantern': { endpoint: '/api/teaser/sky-lantern', mime: 'image/gif', ext: 'gif' }
-  };
+  var SUPPORTED = [
+    'sky-lantern', 'nye-champagne', 'nye-countdown', 'nye-dog',
+    'nye-bed-by-10', 'nye-survival', 'nye-fortune', 'new-year',
+    'birthday', 'congratulations', 'anniversary', 'thank-you', 'candle'
+  ];
+  var TEASERS = {};
+  SUPPORTED.forEach(function (k) {
+    TEASERS[k] = { endpoint: '/api/teaser/' + k, mime: 'image/gif', ext: 'gif' };
+  });
 
   function hasTeaser(tplKey) {
     return !!TEASERS[tplKey];

@@ -20,8 +20,80 @@ TEASER_META = {
         "bg": "img/teaser-sky-lantern-bg.jpg",
         "title": "HAPPY NEW YEAR",
         "sub": "A glowing wish for 2027",
-        "cta": "Tap the link below",
-    }
+        "fx": "lantern",
+    },
+    "nye-champagne": {
+        "bg": "img/nye-champagne-bg.jpg",
+        "title": "HAPPY NEW YEAR",
+        "sub": "Shake to pop the fizz!",
+        "fx": "sparkle",
+    },
+    "nye-countdown": {
+        "bg": "img/nye-countdown-bg.jpg",
+        "title": "HAPPY NEW YEAR",
+        "sub": "3... 2... 1... Cheers to 2027!",
+        "fx": "firework",
+    },
+    "nye-dog": {
+        "bg": "img/nye-dog-bg.jpg",
+        "title": "NEW YEAR, SAME DOG",
+        "sub": "Wishing you a paw-some 2027",
+        "fx": "sparkle",
+    },
+    "nye-bed-by-10": {
+        "bg": "img/nye-bed-by-10-bg.jpg",
+        "title": "IN BED BY 10PM",
+        "sub": "Happy New Year (quietly!)",
+        "fx": "sparkle",
+    },
+    "nye-survival": {
+        "bg": "img/nye-survival-bg.jpg",
+        "title": "YOU MADE IT!",
+        "sub": "Officially survived 2026",
+        "fx": "firework",
+    },
+    "nye-fortune": {
+        "bg": "img/nye-fortune-bg.jpg",
+        "title": "2027 FORTUNE",
+        "sub": "See what the year holds",
+        "fx": "sparkle",
+    },
+    "new-year": {
+        "bg": "img/og-new-year.jpg",
+        "title": "HAPPY NEW YEAR",
+        "sub": "Cheers to a brilliant 2027",
+        "fx": "firework",
+    },
+    "birthday": {
+        "bg": "img/og-birthday.jpg",
+        "title": "HAPPY BIRTHDAY",
+        "sub": "Make a wish!",
+        "fx": "sparkle",
+    },
+    "congratulations": {
+        "bg": "img/og-congratulations.jpg",
+        "title": "CONGRATULATIONS",
+        "sub": "So well deserved!",
+        "fx": "firework",
+    },
+    "anniversary": {
+        "bg": "img/og-anniversary.jpg",
+        "title": "HAPPY ANNIVERSARY",
+        "sub": "Here's to many more",
+        "fx": "sparkle",
+    },
+    "thank-you": {
+        "bg": "img/og-thank-you.jpg",
+        "title": "THANK YOU",
+        "sub": "You're truly appreciated",
+        "fx": "sparkle",
+    },
+    "candle": {
+        "bg": "img/og-candle.jpg",
+        "title": "WARMEST WISHES",
+        "sub": "Thinking of you",
+        "fx": "lantern",
+    },
 }
 
 _FONT_BOLD_CANDIDATES = [
@@ -65,17 +137,17 @@ def _load_bg(rel_path):
     return img
 
 
-def _render_sky_lantern_gif(to_name="", from_name=""):
-    meta = TEASER_META["sky-lantern"]
+def _render_teaser_gif(tpl_key, to_name="", from_name=""):
+    meta = TEASER_META[tpl_key]
     bg = _load_bg(meta["bg"])
     SIZE = 540
     N_FRAMES = 18
     FRAME_MS = 110  # ~9 fps smooth loop (~2.0s seamless cycle)
+    fx_kind = meta.get("fx", "sparkle")
 
-    f_title = _load_font(_FONT_BOLD_CANDIDATES, 40)
-    f_sub = _load_font(_FONT_ITALIC_CANDIDATES, 24)
+    f_title = _load_font(_FONT_BOLD_CANDIDATES, 38)
+    f_sub = _load_font(_FONT_ITALIC_CANDIDATES, 23)
     f_from = _load_font(_FONT_SANS_BOLD_CANDIDATES, 19)
-    f_cta = _load_font(_FONT_SANS_BOLD_CANDIDATES, 20)
 
     # Pre-seed deterministic stars / embers / fireworks
     rng = random.Random(20270101)
@@ -108,24 +180,13 @@ def _render_sky_lantern_gif(to_name="", from_name=""):
 
     draw_centered(28, meta["title"], f_title, (255, 234, 148, 255))
     if to_name:
-        draw_centered(80, f"For {to_name}", f_sub, (255, 249, 232, 255))
+        draw_centered(78, f"For {to_name}", f_sub, (255, 249, 232, 255))
         if from_name:
-            draw_centered(114, f"From {from_name}", f_from, (255, 218, 130, 245))
+            draw_centered(112, f"From {from_name}", f_from, (255, 218, 130, 245))
     else:
-        draw_centered(80, meta["sub"], f_sub, (255, 249, 232, 255))
+        draw_centered(78, meta["sub"], f_sub, (255, 249, 232, 255))
         if from_name:
-            draw_centered(114, f"From {from_name}", f_from, (255, 218, 130, 245))
-
-    # Bottom crisp pill
-    pill_w, pill_h = 266, 42
-    px0 = (SIZE - pill_w) // 2
-    py0 = SIZE - 64
-    td.rounded_rectangle([px0, py0, px0 + pill_w, py0 + pill_h], radius=21, fill=(246, 202, 74, 250))
-    cb = td.textbbox((0, 0), meta["cta"], font=f_cta)
-    cw, ch = cb[2] - cb[0], cb[3] - cb[1]
-    cx = px0 + (pill_w - cw) / 2
-    cy = py0 + (pill_h - ch) / 2 - cb[1]
-    td.text((cx, cy), meta["cta"], font=f_cta, fill=(36, 20, 10, 255))
+            draw_centered(112, f"From {from_name}", f_from, (255, 218, 130, 245))
 
     frames_rgba = []
     for i in range(N_FRAMES):
@@ -145,11 +206,12 @@ def _render_sky_lantern_gif(to_name="", from_name=""):
         fx = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
         fd = ImageDraw.Draw(fx)
 
-        # Warm flame glow pulse over hero lantern
-        fl = 0.5 + 0.5 * math.sin(ang * 2.0)
-        r_glow = int(115 + 14 * fl)
-        gx, gy = SIZE // 2, int(SIZE * 0.68)
-        fd.ellipse([gx - r_glow, gy - r_glow, gx + r_glow, gy + r_glow], fill=(255, 195, 70, int(18 + 18 * fl)))
+        # Warm glow pulse (stronger on lantern/candle cards)
+        if fx_kind == "lantern":
+            fl = 0.5 + 0.5 * math.sin(ang * 2.0)
+            r_glow = int(115 + 14 * fl)
+            gx, gy = SIZE // 2, int(SIZE * 0.68)
+            fd.ellipse([gx - r_glow, gy - r_glow, gx + r_glow, gy + r_glow], fill=(255, 195, 70, int(18 + 18 * fl)))
 
         # Twinkling stars
         for sx, sy, sr, sp in stars:
@@ -164,24 +226,25 @@ def _render_sky_lantern_gif(to_name="", from_name=""):
             tw = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(ang * 2.0 + ep))
             fd.ellipse([x - er, y - er, x + er, y + er], fill=(255, 212, 102, int(205 * tw)))
 
-        # Delicate firework spark streaks
-        for bx, by, bphase, bn, bmax, bcol in bursts:
-            lp = (p + bphase) % 1.0
-            if lp < 0.75:
-                bp = lp / 0.75
-                ease = 1.0 - (1.0 - bp) ** 2.1
-                fade = math.sin(bp * math.pi)
-                a = int(235 * fade)
-                for k in range(bn):
-                    ka = k * (2.0 * math.pi / bn)
-                    dist = bmax * ease
-                    px = bx + math.cos(ka) * dist
-                    py = by + math.sin(ka) * dist + bp * bp * 12
-                    tdist = max(0.0, dist - 14 * (1.0 - bp * 0.4))
-                    tx = bx + math.cos(ka) * tdist
-                    ty = by + math.sin(ka) * tdist + bp * bp * 9
-                    fd.line([(tx, ty), (px, py)], fill=(bcol[0], bcol[1], bcol[2], a), width=2)
-                    fd.ellipse([px - 1.5, py - 1.5, px + 1.5, py + 1.5], fill=(255, 250, 225, a))
+        # Delicate firework spark streaks (skip on calm sparkle-only cards)
+        if fx_kind in ("lantern", "firework"):
+            for bx, by, bphase, bn, bmax, bcol in bursts:
+                lp = (p + bphase) % 1.0
+                if lp < 0.75:
+                    bp = lp / 0.75
+                    ease = 1.0 - (1.0 - bp) ** 2.1
+                    fade = math.sin(bp * math.pi)
+                    a = int(235 * fade)
+                    for k in range(bn):
+                        ka = k * (2.0 * math.pi / bn)
+                        dist = bmax * ease
+                        px = bx + math.cos(ka) * dist
+                        py = by + math.sin(ka) * dist + bp * bp * 12
+                        tdist = max(0.0, dist - 14 * (1.0 - bp * 0.4))
+                        tx = bx + math.cos(ka) * tdist
+                        ty = by + math.sin(ka) * tdist + bp * bp * 9
+                        fd.line([(tx, ty), (px, py)], fill=(bcol[0], bcol[1], bcol[2], a), width=2)
+                        fd.ellipse([px - 1.5, py - 1.5, px + 1.5, py + 1.5], fill=(255, 250, 225, a))
 
         comp = Image.alpha_composite(frame, fx)
         comp = Image.alpha_composite(comp, text_layer)
@@ -214,7 +277,7 @@ def get_teaser(tpl_key):
     if is_generic and tpl_key in _GENERIC_CACHE:
         data = _GENERIC_CACHE[tpl_key]
     else:
-        data = _render_sky_lantern_gif(to_name=to_name, from_name=from_name)
+        data = _render_teaser_gif(tpl_key, to_name=to_name, from_name=from_name)
         if is_generic:
             _GENERIC_CACHE[tpl_key] = data
 
