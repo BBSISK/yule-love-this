@@ -614,6 +614,7 @@ def view_card(token):
     og_title, og_desc = catalog.og_copy(card.template, card.from_name, card.to_name or "")
     return render_template("card.html", card=card, config=dict(card.public_config(), reactions=catalog.REACTIONS),
                            is_invite=card.template in catalog.INVITE_DESIGNS,
+                           is_new_year=catalog.TEMPLATE_CATEGORY.get(card.template) == "new-year",
                            remix_default_msg=tpl.get("message", ""),
                            remix_tpl_name=tpl.get("name", ""),
                            remix_choices=remix_choices,
