@@ -909,19 +909,19 @@
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'bday-candles': {
-      name: 'Make a Wish', emoji: '🎂', inviteReveal: 'photoGlint', noSnow: true, fullPhoto: true,
+      name: 'Make a Wish', emoji: '🎂', inviteReveal: 'bdayBlow', noSnow: true, fullPhoto: true,
       wall: wallBdayCandles,
       palette: { ink: '#fdf6ea', panel: 'rgba(18,14,22,.82)', accent: '#ffd86b', floorA: '#1d171c', floorB: '#0c090b', wrap: '#33272f', ribbon: '#ffd86b', page: '#0f0c0e', glow: 'rgba(255,216,107,.50)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'bday-space': {
-      name: 'Space Blast-Off', emoji: '🚀', inviteReveal: 'photoGlint', noSnow: true, fullPhoto: true,
+      name: 'Space Blast-Off', emoji: '🚀', inviteReveal: 'bdayRocket', noSnow: true, fullPhoto: true,
       wall: wallBdaySpace,
       palette: { ink: '#f2f9ff', panel: 'rgba(10,18,38,.82)', accent: '#75e6ff', floorA: '#102145', floorB: '#070e21', wrap: '#1b356b', ribbon: '#ffd86b', page: '#091229', glow: 'rgba(117,230,255,.48)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'bday-unicorn': {
-      name: 'Magical Sparkle', emoji: '🦄', inviteReveal: 'photoGlint', noSnow: true, fullPhoto: true,
+      name: 'Magical Sparkle', emoji: '🦄', inviteReveal: 'bdayUnicorn', noSnow: true, fullPhoto: true,
       wall: wallBdayUnicorn,
       palette: { ink: '#fff6fc', panel: 'rgba(38,28,54,.82)', accent: '#ffd4ec', floorA: '#35274a', floorB: '#1b1329', wrap: '#543e75', ribbon: '#ffe3a3', page: '#1f162e', glow: 'rgba(255,212,236,.50)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },

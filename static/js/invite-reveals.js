@@ -156,7 +156,10 @@
       pawsReveal: '/static/img/our-pups-xmas-bg.jpg',
       champagneShake: '/static/img/nye-champagne-bg.jpg',
       stampReveal: '/static/img/nye-survival-bg.jpg',
-      confettiDog: '/static/img/nye-dog-bg.jpg',
+      confettiDog: cfg && cfg.template === 'bday-dog' ? '/static/img/bday-dog-bg.jpg' : '/static/img/nye-dog-bg.jpg',
+      bdayBlow: '/static/img/bday-candles-bg.jpg',
+      bdayRocket: '/static/img/bday-space-bg.jpg',
+      bdayUnicorn: '/static/img/bday-unicorn-bg.jpg',
       fortuneMist: '/static/img/nye-fortune-bg.jpg',
       midnightTick: '/static/img/nye-countdown-bg.jpg',
       discoLamp: '/static/img/nye-bed-by-10-bg.jpg',
@@ -783,13 +786,14 @@
       center.append(btnIcon, cap, subBtn);
       overlay.append(dim, center);
     } else if (kind === 'confettiDog') {
+      const isBday = cfg && cfg.template === 'bday-dog';
       const dim = el('div', 'ir-hearth-dim');
       const center = el('div', 'ir-center');
-      const btnIcon = el('button', 'ir-flame-btn', '🐾');
+      const btnIcon = el('button', 'ir-flame-btn', isBday ? '🐶' : '🐾');
       btnIcon.type = 'button';
-      btnIcon.setAttribute('aria-label', 'Toss confetti for 2027');
-      const cap = el('p', 'ir-prompt', 'Zero resolutions. Maximum snacks.');
-      const subBtn = el('button', 'btn ir-cta', 'Toss the confetti 🎉');
+      btnIcon.setAttribute('aria-label', isBday ? 'Start the birthday party' : 'Toss confetti for 2027');
+      const cap = el('p', 'ir-prompt', isBday ? 'Zero chores. Maximum cake.' : 'Zero resolutions. Maximum snacks.');
+      const subBtn = el('button', 'btn ir-cta', isBday ? 'Start the paw-ty! 🎉' : 'Toss the confetti 🎉');
       subBtn.type = 'button';
       const go = () => {
         if (opened || disposed) return;
@@ -799,6 +803,101 @@
           burst(overlay, ['#ffd86b', '#ffffff', '#ff9ad5', '#7dffc3'], 100, 0.46);
         }
         finish(760);
+      };
+      btnIcon.addEventListener('click', go);
+      subBtn.addEventListener('click', go);
+      center.append(btnIcon, cap, subBtn);
+      overlay.append(dim, center);
+    } else if (kind === 'bdayBlow') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '🎂');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Blow out the birthday candles');
+      const cap = el('p', 'ir-prompt', 'Close your eyes & make a wish…');
+      const subBtn = el('button', 'btn ir-cta', '🌬️ Blow out candles!');
+      subBtn.type = 'button';
+      const go = () => {
+        if (opened || disposed) return;
+        subBtn.disabled = true;
+        btnIcon.textContent = '💨';
+        cap.textContent = 'Wish sent! ✨';
+        if (!reduce) {
+          SFX.pop();
+          SFX.chime([523.25, 659.25, 783.99, 1046.5]);
+          burst(overlay, ['#ffffff', '#e8eef5', '#ffd86b', '#ffb86b'], 95, 0.48);
+        }
+        finish(850);
+      };
+      btnIcon.addEventListener('click', go);
+      subBtn.addEventListener('click', go);
+      center.append(btnIcon, cap, subBtn);
+      overlay.append(dim, center);
+    } else if (kind === 'bdayRocket') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '🚀');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Launch the birthday rocket');
+      const cap = el('p', 'ir-prompt', 'Mission ready for launch!');
+      const subBtn = el('button', 'btn ir-cta', 'Launch! 3… 2… 1…');
+      subBtn.type = 'button';
+      let launching = false;
+      const go = () => {
+        if (opened || disposed || launching) return;
+        launching = true;
+        subBtn.disabled = true;
+        if (reduce) { finish(150); return; }
+        let n = 3;
+        cap.textContent = 'T-minus ' + n + '…';
+        const tick = () => {
+          if (disposed) return;
+          n -= 1;
+          if (n > 0) {
+            cap.textContent = 'T-minus ' + n + '…';
+            btnIcon.animate([
+              { transform: 'translateX(-4px)' },
+              { transform: 'translateX(4px)' },
+              { transform: 'translateX(0)' }
+            ], { duration: 240 });
+            setTimeout(tick, 380);
+          } else {
+            cap.textContent = 'BLAST OFF! 🔥';
+            subBtn.textContent = 'Lift off!';
+            btnIcon.animate([
+              { transform: 'translateY(0) scale(1)' },
+              { transform: 'translateY(-190px) scale(1.25)', opacity: 0.2 }
+            ], { duration: 680, easing: 'cubic-bezier(.3,0,.7,1)', fill: 'forwards' });
+            SFX.pop();
+            SFX.chime([392, 523.25, 659.25, 783.99, 1046.5]);
+            burst(overlay, ['#ffd86b', '#75e6ff', '#ff7b54', '#ffffff'], 110, 0.54);
+            finish(760);
+          }
+        };
+        setTimeout(tick, 380);
+      };
+      btnIcon.addEventListener('click', go);
+      subBtn.addEventListener('click', go);
+      center.append(btnIcon, cap, subBtn);
+      overlay.append(dim, center);
+    } else if (kind === 'bdayUnicorn') {
+      const dim = el('div', 'ir-hearth-dim');
+      const center = el('div', 'ir-center');
+      const btnIcon = el('button', 'ir-flame-btn', '🦄');
+      btnIcon.type = 'button';
+      btnIcon.setAttribute('aria-label', 'Wave the magic wand');
+      const cap = el('p', 'ir-prompt', 'A little birthday magic awaits…');
+      const subBtn = el('button', 'btn ir-cta', 'Wave the magic wand ✨');
+      subBtn.type = 'button';
+      const go = () => {
+        if (opened || disposed) return;
+        subBtn.disabled = true;
+        cap.textContent = 'Make it sparkle! 🌈';
+        if (!reduce) {
+          SFX.chime([587.33, 739.99, 880, 1174.66]);
+          burst(overlay, ['#ff9ad5', '#ffd86b', '#a6e3ff', '#c5a3ff', '#ffffff'], 120, 0.48);
+        }
+        finish(820);
       };
       btnIcon.addEventListener('click', go);
       subBtn.addEventListener('click', go);
