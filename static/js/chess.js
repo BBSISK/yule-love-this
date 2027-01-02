@@ -66,6 +66,52 @@
         oppBox.classList.toggle('is-running', clk.running && !state.isMyTurn && state.status === 'active');
         oppBox.classList.toggle('is-low', oppRem <= 30 && state.status === 'active');
       }
+      // Side sticky countdown panel (beside board on desktop, compact sticky strip on phone)
+      const side = $('#chess-side-clock');
+      if (side) {
+        const showSide = clk.running && state.status === 'active' && !clockLocked();
+        side.hidden = !showSide;
+        if (strip) strip.hidden = showSide;
+        if (showSide) {
+          const allowBox = $('#csc-allow-box');
+          const allowTime = $('#csc-allow-time');
+          const allowLbl = $('#csc-allow-lbl');
+          const allowBar = $('#csc-allow-bar');
+          const allowTotal = Math.max(0, clk.allowanceSecs || clockBaseAllow || 0);
+          if (allowBox) {
+            allowBox.hidden = !(state.isMyTurn && allowTotal > 0);
+            if (!allowBox.hidden) {
+              const inAllow = allowRem > 0.05;
+              allowBox.classList.toggle('is-active', inAllow);
+              allowBox.classList.toggle('is-spent', !inAllow);
+              if (allowLbl) allowLbl.textContent = inAllow ? '🎁 Spillover time' : 'Spillover used';
+              if (allowTime) allowTime.textContent = fmtClock(allowRem);
+              if (allowBar) allowBar.style.width = `${Math.max(0, Math.min(100, (allowRem / allowTotal) * 100))}%`;
+            }
+          }
+          const sMeBox = $('#csc-me-box');
+          const sMeLbl = $('#csc-me-lbl');
+          const sMeTime = $('#csc-me-time');
+          const sMeBar = $('#csc-me-bar');
+          const myTicking = state.isMyTurn && allowRem <= 0.05;
+          const myLow = myTicking && myRem <= 30;
+          if (sMeBox) {
+            sMeBox.classList.toggle('is-active', myTicking && !myLow);
+            sMeBox.classList.toggle('is-low', myLow);
+            sMeBox.classList.toggle('is-paused', state.isMyTurn && !myTicking);
+          }
+          if (sMeLbl) sMeLbl.textContent = myTicking ? `${state.myName} · Live` : (state.isMyTurn ? `${state.myName} · Held` : `${state.myName} (You)`);
+          if (sMeTime) sMeTime.textContent = fmtClock(myRem);
+          if (sMeBar) {
+            const base = Math.max(1, clockBaseMy || 1);
+            sMeBar.style.width = `${Math.max(0, Math.min(100, (myRem / base) * 100))}%`;
+          }
+          const sOppLbl = $('#csc-opp-lbl');
+          const sOppTime = $('#csc-opp-time');
+          if (sOppLbl) sOppLbl.textContent = state.oppName;
+          if (sOppTime) sOppTime.textContent = fmtClock(oppRem);
+        }
+      }
       if (ready) {
         const rTitle = $('#ready-title');
         if (rTitle) rTitle.textContent = `⏱️ ${state.myName}'s turn (${state.myMark} · Move #${state.moveCount + 1})`;

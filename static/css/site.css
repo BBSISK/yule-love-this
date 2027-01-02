@@ -433,6 +433,35 @@ input[type=time], select {
 .wa-rem-row { display: flex; gap: .45rem; flex-wrap: wrap; justify-content: center; }
 .wa-rem-input { flex: 1 1 170px; max-width: 240px; }
 .wa-rem-err { margin: 0; min-height: 0; }
+
+/* ---- Timed Chess Sticky Side Clock beside board ---- */
+.chess-play-area { display: flex; flex-direction: column-reverse; gap: .6rem; width: 100%; align-items: stretch; }
+.chess-side-clock { display: flex; flex-direction: row; gap: .45rem; position: sticky; top: 8px; z-index: 20; width: 100%; }
+.csc-card { flex: 1 1 0; background: rgba(16, 12, 34, .92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 12px; padding: .5rem .65rem; display: flex; flex-direction: column; gap: .18rem; min-width: 0; }
+.csc-lbl { font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted, #b8b3d6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.csc-time { font-variant-numeric: tabular-nums; font-size: 1.25rem; line-height: 1.1; color: #fff; }
+.csc-time-sm { font-size: 1rem; color: #cfd0e6; }
+.csc-track { height: 4px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; margin-top: .18rem; }
+.csc-bar { height: 100%; width: 100%; transition: width .2s linear; border-radius: 99px; }
+.csc-bar.is-allow { background: #5ef2b6; }
+.csc-bar.is-me { background: #f5c946; }
+.csc-allow.is-active { border-color: rgba(94, 242, 182, .7); box-shadow: 0 0 14px rgba(94, 242, 182, .18); }
+.csc-allow.is-active .csc-time { color: #7dffc3; }
+.csc-allow.is-spent { opacity: .55; }
+.csc-me.is-active { border-color: rgba(245, 201, 70, .85); box-shadow: 0 0 16px rgba(245, 201, 70, .2); }
+.csc-me.is-active .csc-time { color: #ffd966; }
+.csc-me.is-paused { border-color: rgba(125, 255, 195, .35); }
+.csc-me.is-low { border-color: #ff6b6b; box-shadow: 0 0 16px rgba(255, 107, 107, .35); animation: cscPulse 1s ease-in-out infinite; }
+.csc-me.is-low .csc-time { color: #ff8080; }
+.csc-me.is-low .csc-bar.is-me { background: #ff6b6b; }
+@keyframes cscPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+@media (min-width: 760px) {
+  .chess-play-area { flex-direction: row; align-items: flex-start; gap: 1rem; }
+  .chess-play-area .chess-board-panel { flex: 1 1 auto; min-width: 0; }
+  .chess-side-clock { flex: 0 0 185px; flex-direction: column; top: 18px; gap: .6rem; }
+  .csc-card { flex: 0 0 auto; padding: .75rem .9rem; }
+  .csc-time { font-size: 1.7rem; }
+}
 .gc-note { display: flex; flex-direction: column; gap: .55rem; padding: .95rem; }
 .gc-note-photo-btn { border: 0; padding: 0; background: none; cursor: zoom-in; width: 100%; border-radius: 10px; overflow: hidden; display: block; }
 .gc-note-photo-btn img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }

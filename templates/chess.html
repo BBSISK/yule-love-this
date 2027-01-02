@@ -73,8 +73,26 @@
     </div>
 
     <div class="chess-captured" id="chess-cap-opp" aria-label="Captured by opponent"></div>
-    <div class="panel chess-board-panel">
-      <div class="chess-board" id="chess-board" role="group" aria-label="Chess board"></div>
+    <div class="chess-play-area">
+      <div class="panel chess-board-panel">
+        <div class="chess-board" id="chess-board" role="group" aria-label="Chess board"></div>
+      </div>
+      <aside class="chess-side-clock" id="chess-side-clock" hidden aria-label="Live move clock">
+        <div class="csc-card csc-allow" id="csc-allow-box" hidden>
+          <span class="csc-lbl" id="csc-allow-lbl">🎁 Spillover time</span>
+          <b class="csc-time" id="csc-allow-time">00:00</b>
+          <div class="csc-track"><div class="csc-bar is-allow" id="csc-allow-bar"></div></div>
+        </div>
+        <div class="csc-card csc-me" id="csc-me-box">
+          <span class="csc-lbl" id="csc-me-lbl">Your clock</span>
+          <b class="csc-time" id="csc-me-time">--:--</b>
+          <div class="csc-track"><div class="csc-bar is-me" id="csc-me-bar"></div></div>
+        </div>
+        <div class="csc-card csc-opp" id="csc-opp-box">
+          <span class="csc-lbl" id="csc-opp-lbl">Opponent</span>
+          <b class="csc-time csc-time-sm" id="csc-opp-time">--:--</b>
+        </div>
+      </aside>
     </div>
     <div class="chess-captured" id="chess-cap-me" aria-label="Captured by you"></div>
 
