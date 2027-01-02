@@ -588,6 +588,10 @@
   const wallBdaySpace = () => `<img src="/static/img/bday-space-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
   const wallBdayUnicorn = () => `<img src="/static/img/bday-unicorn-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
   const wallBdayDog = () => `<img src="/static/img/bday-dog-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 60%;display:block">`;
+  const wallBdayDino = () => `<img src="/static/img/bday-dino-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 60%;display:block">`;
+  const wallBdayFootball = () => `<img src="/static/img/bday-football-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
+  const wallBdayFairy = () => `<img src="/static/img/bday-fairy-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
+  const wallBdayFizz = () => `<img src="/static/img/bday-fizz-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
   const wallNyeChampagne = () => `<img src="/static/img/nye-champagne-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
   const wallNyeSurvival = () => `<img src="/static/img/nye-survival-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center center;display:block">`;
   const wallNyeDog = () => `<img src="/static/img/nye-dog-bg.jpg" alt="" style="width:100%;height:100%;object-fit:cover;object-position:center 60%;display:block">`;
@@ -930,6 +934,30 @@
       name: 'Party Animal', emoji: '🐶', inviteReveal: 'confettiDog', noSnow: true, fullPhoto: true,
       wall: wallBdayDog,
       palette: { ink: '#fdf6ea', panel: 'rgba(18,28,34,.82)', accent: '#ffd86b', floorA: '#1a2a33', floorB: '#0d151a', wrap: '#2d4554', ribbon: '#ffd86b', page: '#10191f', glow: 'rgba(255,216,107,.48)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'bday-dino': {
+      name: 'Dino Roar', emoji: '🦕', inviteReveal: 'bdayDino', noSnow: true, fullPhoto: true,
+      wall: wallBdayDino,
+      palette: { ink: '#f2fff4', panel: 'rgba(12,30,26,.82)', accent: '#8ef08a', floorA: '#13302b', floorB: '#081715', wrap: '#1f4f46', ribbon: '#ffd86b', page: '#0b1e1b', glow: 'rgba(142,240,138,.45)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'bday-football': {
+      name: 'Match Day Legend', emoji: '⚽', inviteReveal: 'bdayGoal', noSnow: true, fullPhoto: true,
+      wall: wallBdayFootball,
+      palette: { ink: '#f5f9ff', panel: 'rgba(10,18,36,.82)', accent: '#ffd86b', floorA: '#102242', floorB: '#071021', wrap: '#1c386e', ribbon: '#ffd86b', page: '#091429', glow: 'rgba(255,216,107,.48)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'bday-fairy': {
+      name: 'Fairy Garden', emoji: '🦋', inviteReveal: 'bdayFairy', noSnow: true, fullPhoto: true,
+      wall: wallBdayFairy,
+      palette: { ink: '#fff5ff', panel: 'rgba(28,20,48,.82)', accent: '#f5c7ff', floorA: '#2b1e4a', floorB: '#140d26', wrap: '#473178', ribbon: '#ffd86b', page: '#19112e', glow: 'rgba(245,199,255,.48)' },
+      props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
+    },
+    'bday-fizz': {
+      name: 'Cheers to You', emoji: '🥂', inviteReveal: 'bdayFizz', noSnow: true, fullPhoto: true,
+      wall: wallBdayFizz,
+      palette: { ink: '#fdf6ea', panel: 'rgba(16,13,12,.82)', accent: '#ffd86b', floorA: '#1c1715', floorB: '#0c0908', wrap: '#332924', ribbon: '#ffd86b', page: '#0f0c0a', glow: 'rgba(255,216,107,.50)' },
       props: { hero: { art: () => '', w: 0, h: 0 }, left: { art: () => '', w: 0, h: 0 }, right: { art: () => '', w: 0, h: 0 }, front: [], front2: [] },
     },
     'nye-champagne': {

@@ -3,6 +3,7 @@
   'use strict';
 
   var SUPPORTED = [
+    'bday-dino', 'bday-football', 'bday-fairy', 'bday-fizz',
     'bday-candles', 'bday-space', 'bday-unicorn', 'bday-dog',
     'sky-lantern', 'nye-champagne', 'nye-countdown', 'nye-dog',
     'nye-bed-by-10', 'nye-survival', 'nye-fortune', 'new-year',

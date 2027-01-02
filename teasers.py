@@ -16,6 +16,30 @@ _BG_CACHE = {}
 _GENERIC_CACHE = {}
 
 TEASER_META = {
+    "bday-dino": {
+        "bg": "img/bday-dino-bg.jpg",
+        "title": "DINO ROAR!",
+        "sub": "A giant birthday adventure",
+        "fx": "sparkle",
+    },
+    "bday-football": {
+        "bg": "img/bday-football-bg.jpg",
+        "title": "MATCH DAY LEGEND",
+        "sub": "Championship birthday wishes!",
+        "fx": "firework",
+    },
+    "bday-fairy": {
+        "bg": "img/bday-fairy-bg.jpg",
+        "title": "HAPPY BIRTHDAY",
+        "sub": "Magical wishes from the garden",
+        "fx": "sparkle",
+    },
+    "bday-fizz": {
+        "bg": "img/bday-fizz-bg.jpg",
+        "title": "CHEERS TO YOU",
+        "sub": "Raising a glass to your day!",
+        "fx": "sparkle",
+    },
     "bday-candles": {
         "bg": "img/bday-candles-bg.jpg",
         "title": "HAPPY BIRTHDAY",

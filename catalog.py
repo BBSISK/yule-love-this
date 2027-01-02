@@ -152,6 +152,26 @@ TEMPLATES = {
         "headline": "Party Animal!",
         "message": "Zero chores. Maximum cake. Wishing you a paw-some birthday full of treats and laughs!",
     },
+    "bday-dino": {
+        "name": "Dino Roar",
+        "headline": "Happy Birthday!",
+        "message": "Have a ROAR-some birthday packed with cake, laughs, and giant adventures!",
+    },
+    "bday-football": {
+        "name": "Match Day Legend",
+        "headline": "Happy Birthday!",
+        "message": "Top scorer, absolute legend. Wishing you a championship birthday!",
+    },
+    "bday-fairy": {
+        "name": "Fairy Garden",
+        "headline": "Happy Birthday!",
+        "message": "Wishing you a magical day full of wonder, giggles, and birthday sparkles!",
+    },
+    "bday-fizz": {
+        "name": "Cheers to You",
+        "headline": "Happy Birthday!",
+        "message": "Raising a glass to you — here's to a brilliant year ahead. Cheers!",
+    },
     "nye-champagne": {
         "name": "Shake & Pop",
         "headline": "Happy New Year!",
@@ -286,11 +306,11 @@ EMOJI = [
     "☃️", "🍫", "🍬", "🍭", "🎉", "✨", "❤️", "💚", "🤍", "🐧",
     "🧝", "🛷", "🌲", "🍊", "🥧", "🐑", "☘️", "😀", "😂", "🥰",
     "☀️", "🎂", "🎈", "🍀", "🏆", "👏", "💐", "🏮", "🗓️", "🥳", "💃", "🪩",
-    "🧁", "🎊", "🚀", "🦄", "🌈", "🐶", "🐾", "👑", "🎆", "🎇", "💌",
+    "🧁", "🎊", "🚀", "🦄", "🌈", "🐶", "🐾", "👑", "🎆", "🎇", "💌", "🦕", "⚽", "🦋",
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
-GENERAL_DESIGNS = {"bday-candles", "bday-space", "bday-unicorn", "bday-dog", "you-got-this", "home-stretch", "thank-you", "new-year", "nye-champagne", "nye-survival", "nye-dog", "nye-fortune", "nye-countdown", "nye-bed-by-10", "nye-scratch", "nye-times", "congratulations", "birthday", "anniversary", "sorry", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "christmas-drinks-invite", "cycling-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "game-map", "group-craic"}
+GENERAL_DESIGNS = {"bday-dino", "bday-football", "bday-fairy", "bday-fizz", "bday-candles", "bday-space", "bday-unicorn", "bday-dog", "you-got-this", "home-stretch", "thank-you", "new-year", "nye-champagne", "nye-survival", "nye-dog", "nye-fortune", "nye-countdown", "nye-bed-by-10", "nye-scratch", "nye-times", "congratulations", "birthday", "anniversary", "sorry", "good-luck", "sky-lantern", "turn-the-page", "party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "christmas-drinks-invite", "cycling-invite", "game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "game-map", "group-craic"}
 INVITE_DESIGNS = {"party-invite", "kids-birthday-invite", "milestone-birthday-invite", "baby-shower-invite", "engagement-party-invite", "christmas-drinks-invite", "cycling-invite"}
 GAME_DESIGNS = {"game-tictactoe", "game-chess", "game-connect4", "game-draughts", "game-battleship", "game-hangman", "game-dots", "game-map"}
 GROUP_DESIGNS = {"group-craic"}
@@ -310,6 +330,10 @@ TEMPLATE_BIRTHDAY_SUBCAT = {
     "bday-space": "boys",
     "bday-unicorn": "girls",
     "bday-dog": "funny",
+    "bday-dino": "boys",
+    "bday-football": "boys",
+    "bday-fairy": "girls",
+    "bday-fizz": "general",
 }
 
 CATEGORIES = [
@@ -376,6 +400,10 @@ TEMPLATE_CATEGORY = {
     "bday-space": "birthdays",
     "bday-unicorn": "birthdays",
     "bday-dog": "birthdays",
+    "bday-dino": "birthdays",
+    "bday-football": "birthdays",
+    "bday-fairy": "birthdays",
+    "bday-fizz": "birthdays",
     "anniversary": "celebrations",
 }
 
@@ -385,6 +413,10 @@ _NYE_SHARE = {
     "bday-space": "{f} launched a space birthday card for you — tap to blast off!",
     "bday-unicorn": "{f} sent you a magical birthday surprise — tap to sparkle & open!",
     "bday-dog": "{f} sent you a Party Animal birthday card (maximum cake!) — tap to open!",
+    "bday-dino": "{f} sent you a ROAR-some dino birthday card — tap to roar!",
+    "bday-football": "{f} sent you a Match Day Legend birthday card — tap to score!",
+    "bday-fairy": "{f} sent you an enchanted Fairy Garden birthday card — tap to open!",
+    "bday-fizz": "{f} raised a glass for your birthday — tap to pop the fizz & toast!",
     "nye-scratch": "{f} sent you a 2027 Golden Ticket — scratch the gold foil with your thumb to see what you won!",
     "nye-champagne": "{f} sent you a New Year's bottle — shake your phone (or tap 3 times) to pop the cork!",
     "nye-times": "{f} put a special headline on The 2027 Times — tap to stop the presses & read it!",
@@ -418,6 +450,18 @@ def og_copy(template, from_name, to_name=""):
     if template == "bday-dog":
         return (f"🐶 Party Animal birthday card for {who}!",
                 f"From {from_name} — zero chores, maximum cake. Tap to open!")
+    if template == "bday-dino":
+        return (f"🦕 A ROAR-some birthday card for {who}!",
+                f"From {from_name} — tap to hear a giant birthday roar!")
+    if template == "bday-football":
+        return (f"⚽ Match Day Legend birthday card for {who}!",
+                f"From {from_name} — step up and tap to score!")
+    if template == "bday-fairy":
+        return (f"🦋 Fairy Garden birthday wishes for {who}!",
+                f"From {from_name} — tap to release glowing butterflies.")
+    if template == "bday-fizz":
+        return (f"🥂 Cheers to {who}'s birthday!",
+                f"From {from_name} — tap to raise a glass & celebrate.")
     if template == "nye-champagne":
         return (f"🍾 {from_name} sent {who} a New Year's bottle!",
                 "Shake your phone (or tap 3 times) to pop the cork & reveal your card.")
