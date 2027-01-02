@@ -5,7 +5,7 @@
   const $ = (s) => document.querySelector(s);
   const ids = data.order;
 
-  const defaultTpl = ids.includes('nye-champagne') ? 'nye-champagne' : ids[0];
+  const defaultTpl = ids.includes('birthday') ? 'birthday' : ids[0];
   const state = {
     template: defaultTpl,
     headline: data.templates[defaultTpl].headline,
@@ -210,7 +210,7 @@
 
   const catPills = $('#cat-pills');
   const categories = data.categories || [{ id: 'all', label: 'All' }];
-  let activeCat = categories.some((c) => c.id === 'new-year') ? 'new-year' : 'all';
+  let activeCat = categories.some((c) => c.id === 'birthdays') ? 'birthdays' : 'all';
   if (activeCat !== 'all') {
     ids.forEach((id) => {
       tileMap.get(id).label.hidden = catOf(id) !== activeCat;

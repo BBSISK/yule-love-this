@@ -12,12 +12,12 @@ from models import Card, MagicLink, Photo, Video, db, utcnow
 bp = Blueprint("pages", __name__)
 
 DEMO_CARD = {
-    "template": "cabin-3d",
-    "headline": "Merry Christmas!",
+    "template": "birthday",
+    "headline": "Happy Birthday!",
     "to": "",
-    "from": "Santa's Elves",
+    "from": "Your Crew",
     "message": "Tap the card and watch it pop. Make one for someone you love, and send it on WhatsApp in under a minute.",
-    "emoji": ["❄️", "🎄", "⭐", "🎁"],
+    "emoji": ["🎂", "🎈", "✨", "🎉"],
     "photos": [],
 }
 

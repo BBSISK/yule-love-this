@@ -277,11 +277,12 @@ RSVP_STATUSES = ("going", "maybe", "declined")
 
 CATEGORIES = [
     {"id": "all", "label": "All"},
-    {"id": "new-year", "label": "🥂 New Year"},
+    {"id": "birthdays", "label": "🎂 Birthdays"},
     {"id": "celebrations", "label": "🎉 Celebrations"},
     {"id": "invitations", "label": "💌 Invitations"},
     {"id": "games", "label": "🎮 1:1 Games"},
     {"id": "everyday", "label": "💛 Everyday & Luck"},
+    {"id": "new-year", "label": "🥂 New Year"},
     {"id": "christmas", "label": "🎄 Christmas"},
 ]
 
@@ -333,7 +334,7 @@ TEMPLATE_CATEGORY = {
     "game-dots": "games",
     "game-map": "games",
     "congratulations": "celebrations",
-    "birthday": "celebrations",
+    "birthday": "birthdays",
     "anniversary": "celebrations",
 }
 
