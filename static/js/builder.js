@@ -102,9 +102,14 @@
     'baby-shower-invite': ['🍼', '⭐', '💛'],
     'engagement-party-invite': ['💍', '🥂', '✨'],
     'christmas-drinks-invite': ['🍷', '🎄', '🕯️'],
+    'bday-candles': ['🎂', '🕯️', '✨'],
+    'bday-space': ['🚀', '⭐', '✨'],
+    'bday-unicorn': ['🦄', '🌈', '✨'],
+    'bday-dog': ['🐶', '🎂', '🎉'],
     'thank-you': ['💐', '✨', '❤️'],
   };
   const DEFAULT_EMOJI_BY_CAT = {
+    birthdays: ['🎂', '🎈', '✨'],
     celebrations: ['🥂', '🎉', '✨'],
     'new-year': ['🥂', '🎆', '✨'],
     invitations: ['🥂', '🥳', '🎉'],
@@ -112,6 +117,16 @@
     everyday: ['✨', '🌟', '☀️'],
     christmas: ['❄️', '🎄', '⭐'],
   };
+  const EMOJI_BY_CAT = {
+    birthdays: ['🎂', '🎈', '🎉', '🥳', '✨', '🌟', '🎁', '🕯️', '🎊', '🧁', '🚀', '🦄', '🌈', '🐶', '🐾', '👑', '❤️', '🥰', '😂', '👏', '🍾', '🥂', '🎶', '⭐'],
+    'new-year': ['🥂', '🍾', '🎆', '🎇', '✨', '🎉', '🥳', '🪩', '💃', '🎶', '🗓️', '🌟', '⭐', '🏆', '👏', '❤️', '🥰', '😂', '☀️', '🏮', '🎈', '🎊'],
+    celebrations: ['🥂', '🍾', '🎉', '🥳', '✨', '🌟', '⭐', '🏆', '👏', '💐', '❤️', '🥰', '😂', '🎈', '🎁', '🪩', '💃', '🎶', '☀️', '🍀'],
+    invitations: ['💌', '🎉', '🥳', '🥂', '🍾', '🎈', '🎶', '💃', '🪩', '✨', '🌟', '🗓️', '🎂', '🎁', '❤️', '😂', '☀️', '👏', '💐', '🍀'],
+    games: ['🏆', '🎉', '✨', '👏', '😂', '🔥', '⭐', '🌟'],
+    everyday: ['❤️', '🥰', '😀', '😂', '✨', '🌟', '☀️', '💐', '🍀', '☘️', '👏', '🏆', '🎉', '🐶', '🐾', '🎶', '🤍', '💚', '🎈', '🌈'],
+    christmas: ['🎄', '🎅', '🤶', '🦌', '⛄', '❄️', '⭐', '🌟', '🎁', '🔔', '🕯️', '🍪', '🥛', '🧦', '🍷', '🥂', '🍾', '🎶', '🧣', '🧤', '☃️', '🍫', '🍬', '🍭', '🌲', '🍊', '🥧', '🧝', '🛷', '❤️', '💚', '🤍', '🐧'],
+  };
+  let renderEmojiGrid = () => {};
   function defaultEmojiFor(id) {
     const pick = DEFAULT_EMOJI_BY_TPL[id] || DEFAULT_EMOJI_BY_CAT[catOf(id)] || DEFAULT_EMOJI_BY_CAT.christmas;
     return pick.filter((e) => data.emoji.includes(e));
@@ -362,6 +377,7 @@
   let showAllHeadlines = false;
   function syncChips() { chips.querySelectorAll('.chip').forEach((b) => { if (b.dataset.hl) b.setAttribute('aria-pressed', b.dataset.hl === state.headline ? 'true' : 'false'); }); }
   renderHeadlineChips = function () {
+    if (typeof renderEmojiGrid === 'function') renderEmojiGrid();
     if (typeof syncAgeVisibility === 'function') syncAgeVisibility();
     chips.textContent = '';
     const cat = catOf(state.template);
@@ -640,26 +656,33 @@
     if (v && v.id && !v.fromCardId) fetch('/api/videos/' + v.id, { method: 'DELETE', headers: { 'X-CSRFToken': YLT.csrf() }, credentials: 'same-origin' }).catch(() => {});
   });
 
-  /* ---- 4. emoji ---- */
+  /* ---- 4. emoji (context-specific per category) ---- */
   const grid = $('#emoji-grid');
   syncEmojiButtons = function () {
     grid.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', state.emoji.includes(x.textContent) ? 'true' : 'false'));
   };
-  data.emoji.forEach((e) => {
-    const b = el('button', null, e); b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Emoji ' + e);
-    b.addEventListener('click', () => {
-      const i = state.emoji.indexOf(e);
-      if (i >= 0) state.emoji.splice(i, 1);
-      else if (state.emoji.length < L.emoji) state.emoji.push(e);
-      else { status('You can pick up to ' + L.emoji + ' emoji.', true); return; }
-      touched.emoji = true;
-      status('');
-      syncEmojiButtons();
-      reopenForEdit();
-      refresh();
+  renderEmojiGrid = function () {
+    grid.textContent = '';
+    const cat = catOf(state.template);
+    const pool = (EMOJI_BY_CAT[cat] || data.emoji).filter((e) => data.emoji.includes(e));
+    const list = pool.length ? pool : data.emoji;
+    list.forEach((e) => {
+      const b = el('button', null, e); b.type = 'button'; b.setAttribute('aria-pressed', state.emoji.includes(e) ? 'true' : 'false'); b.setAttribute('aria-label', 'Emoji ' + e);
+      b.addEventListener('click', () => {
+        const i = state.emoji.indexOf(e);
+        if (i >= 0) state.emoji.splice(i, 1);
+        else if (state.emoji.length < L.emoji) state.emoji.push(e);
+        else { status('You can pick up to ' + L.emoji + ' emoji.', true); return; }
+        touched.emoji = true;
+        status('');
+        syncEmojiButtons();
+        reopenForEdit();
+        refresh();
+      });
+      grid.append(b);
     });
-    grid.append(b);
-  });
+  };
+  renderEmojiGrid();
   state.emoji = defaultEmojiFor(state.template);
   syncEmojiButtons();
   preview.update(cfg());

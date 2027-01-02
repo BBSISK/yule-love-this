@@ -286,6 +286,7 @@ EMOJI = [
     "☃️", "🍫", "🍬", "🍭", "🎉", "✨", "❤️", "💚", "🤍", "🐧",
     "🧝", "🛷", "🌲", "🍊", "🥧", "🐑", "☘️", "😀", "😂", "🥰",
     "☀️", "🎂", "🎈", "🍀", "🏆", "👏", "💐", "🏮", "🗓️", "🥳", "💃", "🪩",
+    "🧁", "🎊", "🚀", "🦄", "🌈", "🐶", "🐾", "👑", "🎆", "🎇", "💌",
 ]
 
 # Designs that aren't about Christmas, so the WhatsApp text and link preview shouldn't call them a Christmas card
