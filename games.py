@@ -1181,6 +1181,45 @@ def resign_game(token):
     return jsonify(game_payload_for(game, role))
 
 
+_PREF_COOKIE = "ylt_wa_pref"
+
+
+def _find_player_pref():
+    from models import PlayerReminderPref
+    tok = request.cookies.get(_PREF_COOKIE)
+    if tok and re.fullmatch(r"[A-Za-z0-9_-]{16,32}", tok):
+        pref = PlayerReminderPref.query.filter_by(token=tok).first()
+        if pref:
+            return pref
+    if current_user.is_authenticated:
+        return PlayerReminderPref.query.filter_by(user_id=current_user.id).first()
+    return None
+
+
+def _attach_pref_to_game(game, role, phone_enc):
+    from models import GameReminder
+    rem = GameReminder.query.filter_by(game_id=game.id, role=role).first()
+    if rem:
+        rem.phone_enc = phone_enc
+    else:
+        db.session.add(GameReminder(game_id=game.id, role=role, phone_enc=phone_enc))
+
+
+def _delete_reminders_for_phone(e164):
+    """Remove every GameReminder & PlayerReminderPref matching this decrypted phone number."""
+    from models import GameReminder, PlayerReminderPref
+    from reminders import decrypt_phone
+    removed = 0
+    for rem in GameReminder.query.all():
+        if decrypt_phone(rem.phone_enc) == e164:
+            db.session.delete(rem)
+            removed += 1
+    for pref in PlayerReminderPref.query.all():
+        if decrypt_phone(pref.phone_enc) == e164:
+            db.session.delete(pref)
+    return removed
+
+
 @bp.get("/g/<token>/whatsapp-reminder")
 @limiter.limit("120 per minute")
 def get_game_whatsapp_reminder(token):
@@ -1190,18 +1229,25 @@ def get_game_whatsapp_reminder(token):
     if not game:
         return jsonify(error="Game not found."), 404
     enabled = game_whatsapp_enabled()
+    pref = _find_player_pref()
     active = False
     if game.status == "active":
         rem = GameReminder.query.filter_by(game_id=game.id, role=role).first()
-        active = bool(rem)
-    return jsonify(enabled=enabled, active=active, gameActive=(game.status == "active"))
+        if rem:
+            active = True
+        elif pref and enabled:
+            _attach_pref_to_game(game, role, pref.phone_enc)
+            db.session.commit()
+            active = True
+    stop_url = f"{current_app.config['BASE_URL']}/reminders/stop/{pref.token}" if pref else None
+    return jsonify(enabled=enabled, active=active, gameActive=(game.status == "active"), stopUrl=stop_url)
 
 
 @bp.post("/g/<token>/whatsapp-reminder")
 @csrf.exempt  # players may have no session; rate-limited below
 @limiter.limit("15 per hour; 5 per minute")
 def set_game_whatsapp_reminder(token):
-    from models import GameReminder
+    from models import PlayerReminderPref
     from reminders import encrypt_phone, game_whatsapp_enabled, normalise_phone
     if not game_whatsapp_enabled():
         return jsonify(error="Automated WhatsApp reminders are not enabled yet."), 503
@@ -1214,14 +1260,44 @@ def set_game_whatsapp_reminder(token):
     e164 = normalise_phone(data.get("phone"))
     if not e164:
         return jsonify(error="Enter a valid mobile number (e.g. 087 123 4567 or +353…)."), 400
-    rem = GameReminder.query.filter_by(game_id=game.id, role=role).first()
-    if rem:
-        rem.phone_enc = encrypt_phone(e164)
-        rem.last_sent_at = None
+
+    phone_enc = encrypt_phone(e164)
+    pref = _find_player_pref()
+    if pref:
+        pref.phone_enc = phone_enc
+        if current_user.is_authenticated and not pref.user_id:
+            pref.user_id = current_user.id
     else:
-        db.session.add(GameReminder(game_id=game.id, role=role, phone_enc=encrypt_phone(e164)))
+        pref = PlayerReminderPref(
+            token=PlayerReminderPref.new_token(),
+            user_id=current_user.id if current_user.is_authenticated else None,
+            phone_enc=phone_enc,
+        )
+        db.session.add(pref)
+
+    # Apply to this game + all other active games owned by the signed-in player
+    _attach_pref_to_game(game, role, phone_enc)
+    if current_user.is_authenticated:
+        other_games = Game.query.filter(
+            Game.user_id == current_user.id,
+            Game.status == "active",
+            Game.expires_at > utcnow(),
+        ).all()
+        for og in other_games:
+            _attach_pref_to_game(og, "a", phone_enc)
+
     db.session.commit()
-    return jsonify(ok=True, active=True)
+    stop_url = f"{current_app.config['BASE_URL']}/reminders/stop/{pref.token}"
+    resp = jsonify(ok=True, active=True, stopUrl=stop_url)
+    resp.set_cookie(
+        _PREF_COOKIE,
+        pref.token,
+        max_age=365 * 24 * 3600,
+        httponly=True,
+        samesite="Lax",
+        secure=current_app.config.get("SESSION_COOKIE_SECURE", True),
+    )
+    return resp
 
 
 @bp.delete("/g/<token>/whatsapp-reminder")
@@ -1229,12 +1305,74 @@ def set_game_whatsapp_reminder(token):
 @limiter.limit("30 per hour; 10 per minute")
 def delete_game_whatsapp_reminder(token):
     from models import GameReminder
+    from reminders import decrypt_phone
     game, role = _live_game_and_role(token)
     if not game:
         return jsonify(error="Game not found."), 404
+    pref = _find_player_pref()
+    if pref:
+        e164 = decrypt_phone(pref.phone_enc)
+        if e164:
+            _delete_reminders_for_phone(e164)
+        else:
+            db.session.delete(pref)
     GameReminder.query.filter_by(game_id=game.id, role=role).delete()
     db.session.commit()
-    return jsonify(ok=True, active=False)
+    resp = jsonify(ok=True, active=False)
+    resp.delete_cookie(_PREF_COOKIE)
+    return resp
+
+
+@bp.route("/reminders/stop/<pref_token>", methods=["GET", "POST"])
+@csrf.exempt
+@limiter.limit("30 per minute")
+def stop_all_reminders(pref_token):
+    """One-tap unsubscribe link that deletes the player's phone number from all games."""
+    from flask import Response
+    from models import PlayerReminderPref
+    from reminders import decrypt_phone
+    if not re.fullmatch(r"[A-Za-z0-9_-]{16,32}", pref_token or ""):
+        abort(404)
+    pref = PlayerReminderPref.query.filter_by(token=pref_token).first()
+    if pref:
+        e164 = decrypt_phone(pref.phone_enc)
+        if e164:
+            _delete_reminders_for_phone(e164)
+        else:
+            db.session.delete(pref)
+        db.session.commit()
+    html = (
+        "<!doctype html><meta name='viewport' content='width=device-width,initial-scale=1'>"
+        "<title>Reminders stopped · Yule Love This</title>"
+        "<body style='background:#150f29;color:#fff;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;padding:1rem;text-align:center'>"
+        "<div style='max-width:420px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:1.8rem'>"
+        "<h1 style='margin:.2rem 0 .6rem;font-size:1.4rem'>🔕 WhatsApp reminders stopped</h1>"
+        "<p style='color:#cfcbe8;margin:0 0 1.2rem'>Your mobile number has been deleted from all active games on Yule Love This.</p>"
+        "<a href='/' style='display:inline-block;background:#f5c946;color:#1b1206;font-weight:700;padding:.65rem 1.2rem;border-radius:99px;text-decoration:none'>Back to Yule Love This</a>"
+        "</div></body>"
+    )
+    resp = Response(html, mimetype="text/html")
+    resp.delete_cookie(_PREF_COOKIE)
+    return resp
+
+
+@bp.post("/webhooks/twilio/whatsapp")
+@csrf.exempt
+@limiter.limit("60 per minute")
+def twilio_whatsapp_webhook():
+    """Handle incoming STOP / UNSUBSCRIBE replies from WhatsApp automatically."""
+    from flask import Response
+    from reminders import normalise_phone
+    body = (request.form.get("Body") or "").strip().upper()
+    frm_raw = (request.form.get("From") or "").replace("whatsapp:", "").strip()
+    if body in ("STOP", "UNSUBSCRIBE", "CANCEL", "END", "QUIT"):
+        e164 = normalise_phone(frm_raw)
+        if e164:
+            _delete_reminders_for_phone(e164)
+            db.session.commit()
+        twiml = "<?xml version='1.0' encoding='UTF-8'?><Response><Message>Done — WhatsApp game reminders are stopped and your number has been deleted.</Message></Response>"
+        return Response(twiml, mimetype="application/xml")
+    return Response("<?xml version='1.0' encoding='UTF-8'?><Response></Response>", mimetype="application/xml")
 
 
 @bp.get("/g/<token>/replay")

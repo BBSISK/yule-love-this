@@ -1041,32 +1041,38 @@
         var wrap = el('div', 'panel wa-rem-wrap');
         wrap.id = 'wa-rem-wrap';
 
-        var statusTxt = el('p', 'small muted wa-rem-status');
+        var statusTxt = el('p', 'small muted wa-rem-status', '🔔 Forget it’s your turn? Get 1 WhatsApp nudge/day across all your games (reply STOP anytime).');
         var formRow = el('div', 'wa-rem-row');
         var phoneIn = document.createElement('input');
         phoneIn.type = 'tel';
         phoneIn.placeholder = 'e.g. 087 123 4567';
         phoneIn.className = 'wa-rem-input';
-        phoneIn.setAttribute('aria-label', 'Mobile number for WhatsApp turn reminder');
+        phoneIn.setAttribute('aria-label', 'Mobile number for WhatsApp turn reminders');
         var saveBtn = el('button', 'btn btn-wa btn-sm', 'Remind me on WhatsApp');
         saveBtn.type = 'button';
         formRow.append(phoneIn, saveBtn);
 
-        var stopBtn = el('button', 'btn btn-ghost btn-sm', '🔕 Stop WhatsApp reminders');
-        stopBtn.type = 'button';
         var errEl = el('p', 'react-err wa-rem-err');
         errEl.setAttribute('role', 'alert');
 
+        // Discrete 1-line footer link shown ONLY once reminders are already ON
+        var footerNote = document.createElement('span');
+        footerNote.id = 'wa-rem-footer';
+        footerNote.className = 'wa-rem-footer';
+        footerNote.appendChild(document.createTextNode(' · Reminders on · '));
+        var stopLink = document.createElement('button');
+        stopLink.type = 'button';
+        stopLink.className = 'wa-rem-stop-link';
+        stopLink.textContent = 'Stop';
+        footerNote.appendChild(stopLink);
+
+        var tiny = document.querySelector('.tiny-brand');
+        if (tiny) tiny.appendChild(footerNote);
+        else host.appendChild(footerNote);
+
         function sync(active) {
-          if (active) {
-            statusTxt.textContent = '✅ Daily WhatsApp turn reminder ON (max 1/day, auto-deleted when game ends).';
-            formRow.hidden = true;
-            stopBtn.hidden = false;
-          } else {
-            statusTxt.textContent = '🔔 Forget it’s your turn? Get 1 WhatsApp nudge/day (number encrypted & deleted when the game ends).';
-            formRow.hidden = false;
-            stopBtn.hidden = true;
-          }
+          wrap.hidden = !!active;
+          footerNote.hidden = !active;
         }
         sync(!!info.active);
 
@@ -1090,16 +1096,15 @@
             .finally(function () { saveBtn.disabled = false; });
         });
 
-        stopBtn.addEventListener('click', function () {
-          errEl.textContent = '';
-          stopBtn.disabled = true;
+        stopLink.addEventListener('click', function () {
+          stopLink.disabled = true;
           fetch(endpoint, { method: 'DELETE' })
             .then(function () { sync(false); })
-            .catch(function () { errEl.textContent = 'Could not stop reminders right now.'; })
-            .finally(function () { stopBtn.disabled = false; });
+            .catch(function () {})
+            .finally(function () { stopLink.disabled = false; });
         });
 
-        wrap.append(statusTxt, formRow, stopBtn, errEl);
+        wrap.append(statusTxt, formRow, errEl);
         var spawnCta = document.getElementById('spawn-cta');
         if (spawnCta && spawnCta.parentNode) spawnCta.parentNode.insertBefore(wrap, spawnCta.nextSibling);
         else host.appendChild(wrap);

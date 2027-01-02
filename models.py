@@ -451,3 +451,18 @@ class GameReminder(db.Model):
     phone_enc = db.Column(db.Text, nullable=False)
     last_sent_at = db.Column(db.DateTime, nullable=True)
     created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+
+class PlayerReminderPref(db.Model):
+    """Cross-game WhatsApp reminder opt-in keyed by an unguessable cookie token (and optional user_id)."""
+    __tablename__ = "player_reminder_prefs"
+
+    id = db.Column(db.Integer, primary_key=True)
+    token = db.Column(db.String(32), unique=True, nullable=False, index=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    phone_enc = db.Column(db.Text, nullable=False)
+    created_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+
+    @staticmethod
+    def new_token():
+        return secrets.token_urlsafe(16)

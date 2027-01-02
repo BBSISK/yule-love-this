@@ -433,6 +433,7 @@ input[type=time], select {
 .wa-rem-row { display: flex; gap: .45rem; flex-wrap: wrap; justify-content: center; }
 .wa-rem-input { flex: 1 1 170px; max-width: 240px; }
 .wa-rem-err { margin: 0; min-height: 0; }
+.wa-rem-stop-link { background: none; border: 0; color: #f5c946; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
 
 /* ---- Timed Chess Sticky Side Clock beside board ---- */
 .chess-play-area { display: flex; flex-direction: column-reverse; gap: .6rem; width: 100%; align-items: stretch; }
