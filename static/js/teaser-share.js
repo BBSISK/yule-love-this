@@ -3,6 +3,7 @@
   'use strict';
 
   var SUPPORTED = [
+    'bday-candles', 'bday-space', 'bday-unicorn', 'bday-dog',
     'sky-lantern', 'nye-champagne', 'nye-countdown', 'nye-dog',
     'nye-bed-by-10', 'nye-survival', 'nye-fortune', 'new-year',
     'birthday', 'congratulations', 'anniversary', 'thank-you', 'candle'
@@ -23,6 +24,7 @@
     var qs = [];
     if (opts.to) qs.push('to=' + encodeURIComponent(String(opts.to).trim()));
     if (opts.from) qs.push('from=' + encodeURIComponent(String(opts.from).trim()));
+    if (opts.title) qs.push('title=' + encodeURIComponent(String(opts.title).trim()));
     var url = item.endpoint + (qs.length ? '?' + qs.join('&') : '');
     var orig = btnEl ? btnEl.textContent : '';
     if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Creating personalised GIF…'; }

@@ -100,6 +100,8 @@ def create():
             "order": [k for k in catalog.TEMPLATES.keys() if k not in catalog.GROUP_DESIGNS],
             "categories": catalog.CATEGORIES,
             "templateCategory": catalog.TEMPLATE_CATEGORY,
+            "birthdaySubcats": catalog.BIRTHDAY_SUBCATS,
+            "templateBdaySubcat": catalog.TEMPLATE_BIRTHDAY_SUBCAT,
             "inviteDesigns": sorted(catalog.INVITE_DESIGNS),
             "gameDesigns": sorted(catalog.GAME_DESIGNS),
             "templates": {k: {"name": v["name"], "headline": v["headline"], "message": v["message"]}

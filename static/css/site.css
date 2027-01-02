@@ -435,6 +435,15 @@ input[type=time], select {
 .wa-rem-err { margin: 0; min-height: 0; }
 .wa-rem-stop-link { background: none; border: 0; color: #f5c946; text-decoration: underline; cursor: pointer; font: inherit; padding: 0; }
 
+/* ---- Birthday Sub-Pills & Smart Age Picker ---- */
+.bday-sub-pills { margin-top: .35rem; gap: .35rem; }
+.bday-sub-pill { font-size: .82rem; padding: .34rem .72rem; opacity: .92; }
+.bday-age-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .35rem 0 .5rem; }
+.bday-age-lbl { font-size: .82rem; font-weight: 700; color: var(--gold); }
+.bday-age-input { width: 78px !important; padding: .3rem .5rem !important; font-size: .9rem !important; text-align: center; }
+.bday-age-chips { display: flex; flex-wrap: wrap; gap: .3rem; width: 100%; }
+.bday-age-chip { font-size: .78rem; padding: .24rem .55rem; }
+
 /* ---- Timed Chess Sticky Side Clock beside board ---- */
 .chess-play-area { display: flex; flex-direction: column-reverse; gap: .6rem; width: 100%; align-items: stretch; }
 .chess-side-clock { display: flex; flex-direction: row; gap: .45rem; position: sticky; top: 8px; z-index: 20; width: 100%; }

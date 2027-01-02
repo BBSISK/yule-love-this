@@ -16,6 +16,30 @@ _BG_CACHE = {}
 _GENERIC_CACHE = {}
 
 TEASER_META = {
+    "bday-candles": {
+        "bg": "img/bday-candles-bg.jpg",
+        "title": "HAPPY BIRTHDAY",
+        "sub": "Make a wish!",
+        "fx": "lantern",
+    },
+    "bday-space": {
+        "bg": "img/bday-space-bg.jpg",
+        "title": "HAPPY BIRTHDAY",
+        "sub": "Blast off into a new year!",
+        "fx": "firework",
+    },
+    "bday-unicorn": {
+        "bg": "img/bday-unicorn-bg.jpg",
+        "title": "HAPPY BIRTHDAY",
+        "sub": "Sending heaps of magic!",
+        "fx": "sparkle",
+    },
+    "bday-dog": {
+        "bg": "img/bday-dog-bg.jpg",
+        "title": "PARTY ANIMAL!",
+        "sub": "Zero chores, maximum cake",
+        "fx": "sparkle",
+    },
     "sky-lantern": {
         "bg": "img/teaser-sky-lantern-bg.jpg",
         "title": "HAPPY NEW YEAR",
@@ -137,8 +161,9 @@ def _load_bg(rel_path):
     return img
 
 
-def _render_teaser_gif(tpl_key, to_name="", from_name=""):
+def _render_teaser_gif(tpl_key, to_name="", from_name="", title_override=""):
     meta = TEASER_META[tpl_key]
+    title_txt = (title_override or meta["title"]).upper()[:32]
     bg = _load_bg(meta["bg"])
     SIZE = 540
     N_FRAMES = 18
@@ -178,7 +203,7 @@ def _render_teaser_gif(tpl_key, to_name="", from_name=""):
         a = int(135 * (1.0 - yy / 175.0) ** 1.4)
         td.line([(0, yy), (SIZE, yy)], fill=(5, 8, 22, a))
 
-    draw_centered(28, meta["title"], f_title, (255, 234, 148, 255))
+    draw_centered(28, title_txt, f_title, (255, 234, 148, 255))
     if to_name:
         draw_centered(78, f"For {to_name}", f_sub, (255, 249, 232, 255))
         if from_name:
@@ -272,12 +297,13 @@ def get_teaser(tpl_key):
         abort(404)
     to_name = clean(request.args.get("to"), 28)
     from_name = clean(request.args.get("from"), 28)
+    title_override = clean(request.args.get("title"), 32)
 
-    is_generic = not to_name and not from_name
+    is_generic = not to_name and not from_name and not title_override
     if is_generic and tpl_key in _GENERIC_CACHE:
         data = _GENERIC_CACHE[tpl_key]
     else:
-        data = _render_teaser_gif(tpl_key, to_name=to_name, from_name=from_name)
+        data = _render_teaser_gif(tpl_key, to_name=to_name, from_name=from_name, title_override=title_override)
         if is_generic:
             _GENERIC_CACHE[tpl_key] = data
 

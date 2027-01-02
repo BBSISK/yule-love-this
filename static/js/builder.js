@@ -210,11 +210,59 @@
 
   const catPills = $('#cat-pills');
   const categories = data.categories || [{ id: 'all', label: 'All' }];
+  const bdaySubcats = data.birthdaySubcats || [];
+  const bdaySubMap = data.templateBdaySubcat || {};
+  const bdaySubOf = (id) => bdaySubMap[id] || 'general';
   let activeCat = categories.some((c) => c.id === 'birthdays') ? 'birthdays' : 'all';
-  if (activeCat !== 'all') {
+  let activeBdaySub = 'all';
+
+  let bdaySubRow = null;
+  if (catPills && bdaySubcats.length) {
+    bdaySubRow = el('div', 'cat-pills bday-sub-pills');
+    bdaySubRow.id = 'bday-sub-pills';
+    bdaySubRow.setAttribute('role', 'tablist');
+    bdaySubRow.setAttribute('aria-label', 'Birthday category');
+    bdaySubRow.hidden = activeCat !== 'birthdays';
+    catPills.parentNode.insertBefore(bdaySubRow, catPills.nextSibling);
+  }
+
+  function applyCatFilter() {
+    if (bdaySubRow) bdaySubRow.hidden = activeCat !== 'birthdays';
+    let firstVisible = null;
     ids.forEach((id) => {
-      tileMap.get(id).label.hidden = catOf(id) !== activeCat;
+      let vis = activeCat === 'all' || catOf(id) === activeCat;
+      if (vis && activeCat === 'birthdays' && activeBdaySub !== 'all') {
+        vis = bdaySubOf(id) === activeBdaySub;
+      }
+      tileMap.get(id).label.hidden = !vis;
+      if (vis && !firstVisible) firstVisible = id;
     });
+    tiles.scrollLeft = 0;
+    if (firstVisible && tileMap.get(state.template) && tileMap.get(state.template).label.hidden) {
+      tileMap.get(firstVisible).input.checked = true;
+      selectTemplate(firstVisible);
+    }
+  }
+
+  if (bdaySubRow) {
+    bdaySubcats.forEach((sc) => {
+      const sb = el('button', 'cat-pill bday-sub-pill', sc.label);
+      sb.type = 'button';
+      sb.setAttribute('role', 'tab');
+      sb.setAttribute('aria-selected', sc.id === activeBdaySub ? 'true' : 'false');
+      sb.addEventListener('click', () => {
+        activeBdaySub = sc.id;
+        bdaySubRow.querySelectorAll('.bday-sub-pill').forEach((p, idx) => {
+          p.setAttribute('aria-selected', bdaySubcats[idx].id === activeBdaySub ? 'true' : 'false');
+        });
+        applyCatFilter();
+      });
+      bdaySubRow.append(sb);
+    });
+  }
+
+  if (activeCat !== 'all') {
+    applyCatFilter();
     if (tileMap.has(defaultTpl)) tileMap.get(defaultTpl).input.checked = true;
   }
   if (catPills) {
@@ -228,17 +276,7 @@
         catPills.querySelectorAll('.cat-pill').forEach((p, idx) => {
           p.setAttribute('aria-selected', categories[idx].id === activeCat ? 'true' : 'false');
         });
-        let firstVisible = null;
-        ids.forEach((id) => {
-          const vis = activeCat === 'all' || catOf(id) === activeCat;
-          tileMap.get(id).label.hidden = !vis;
-          if (vis && !firstVisible) firstVisible = id;
-        });
-        tiles.scrollLeft = 0;
-        if (firstVisible && tileMap.get(state.template).label.hidden) {
-          tileMap.get(firstVisible).input.checked = true;
-          selectTemplate(firstVisible);
-        }
+        applyCatFilter();
       });
       catPills.append(btn);
     });
@@ -255,6 +293,7 @@
   /* ---- 2. words ---- */
   const chips = $('#headline-chips');
   const HEADLINES_BY_CAT = {
+    birthdays: ['Happy Birthday!'],
     christmas: ['Merry Christmas!', 'Nollaig Shona Duit!', 'Happy Christmas!', 'Happy Holidays!', 'Ho Ho Hello!', "Season's Greetings!"],
     celebrations: ['Happy Birthday!', 'Congratulations!', 'Happy New Year!'],
     'new-year': ['Happy New Year!', 'Cheers to 2027!', 'Hello 2027!'],
@@ -262,9 +301,68 @@
     games: ['Game On!'],
     everyday: ['Good Luck!', 'Thank You!', "You've Got This!", 'Great Job!'],
   };
+
+  /* ---- Smart Birthday Age Picker (e.g. Happy 5th Birthday!) ---- */
+  function ordinal(n) {
+    const v = n % 100;
+    if (v >= 11 && v <= 13) return n + 'th';
+    const d = n % 10;
+    if (d === 1) return n + 'st';
+    if (d === 2) return n + 'nd';
+    if (d === 3) return n + 'rd';
+    return n + 'th';
+  }
+  const ageWrap = el('div', 'bday-age-wrap');
+  ageWrap.id = 'bday-age-wrap';
+  const ageLbl = el('span', 'bday-age-lbl', 'Add age (optional):');
+  const ageInput = document.createElement('input');
+  ageInput.type = 'number';
+  ageInput.min = '1';
+  ageInput.max = '120';
+  ageInput.inputMode = 'numeric';
+  ageInput.placeholder = 'e.g. 5';
+  ageInput.className = 'bday-age-input';
+  ageInput.setAttribute('aria-label', 'Birthday age');
+  const ageChipsRow = el('div', 'bday-age-chips');
+  const applyAge = (val) => {
+    const n = parseInt(val, 10);
+    if (!n || n < 1 || n > 120) return;
+    const h = `Happy ${ordinal(n)} Birthday!`;
+    state.headline = h;
+    touched.headline = true;
+    $('#headline').value = h;
+    ageInput.value = String(n);
+    ageChipsRow.querySelectorAll('.bday-age-chip').forEach((b) => {
+      b.setAttribute('aria-pressed', parseInt(b.dataset.age, 10) === n ? 'true' : 'false');
+    });
+    reopenForEdit();
+    refresh();
+  };
+  [1, 5, 10, 13, 16, 18, 21, 30, 40, 50, 60, 70, 80].forEach((n) => {
+    const cb = el('button', 'chip bday-age-chip', ordinal(n));
+    cb.type = 'button';
+    cb.dataset.age = String(n);
+    cb.setAttribute('aria-pressed', 'false');
+    cb.addEventListener('click', () => applyAge(n));
+    ageChipsRow.append(cb);
+  });
+  ageInput.addEventListener('input', () => {
+    const n = parseInt(ageInput.value, 10);
+    if (n >= 1 && n <= 120) applyAge(n);
+  });
+  ageWrap.append(ageLbl, ageInput, ageChipsRow);
+  const hlInput = $('#headline');
+  if (hlInput && hlInput.parentNode) {
+    hlInput.parentNode.insertBefore(ageWrap, hlInput);
+  }
+  function syncAgeVisibility() {
+    ageWrap.hidden = catOf(state.template) !== 'birthdays';
+  }
+  syncAgeVisibility();
   let showAllHeadlines = false;
   function syncChips() { chips.querySelectorAll('.chip').forEach((b) => { if (b.dataset.hl) b.setAttribute('aria-pressed', b.dataset.hl === state.headline ? 'true' : 'false'); }); }
   renderHeadlineChips = function () {
+    if (typeof syncAgeVisibility === 'function') syncAgeVisibility();
     chips.textContent = '';
     const cat = catOf(state.template);
     const base = showAllHeadlines ? data.headlines : (HEADLINES_BY_CAT[cat] || data.headlines).filter((h) => data.headlines.includes(h));
@@ -791,7 +889,7 @@
         c.share_text,
         teaserStatus,
         teaserBtn,
-        { to: state.to, from: state.from }
+        { to: state.to, from: state.from, title: state.headline }
       );
     } else if (teaserBtn) {
       teaserBtn.hidden = true;
