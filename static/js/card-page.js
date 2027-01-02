@@ -544,12 +544,14 @@
             rmWa.parentNode.insertBefore(rmTeaser, rmWa.nextSibling);
           }
           rmTeaser.hidden = false;
+          const rmTeaserOpts = { to: rmTo.value.trim(), from: fromVal };
+          if (YLT.teaserShare.prefetch) YLT.teaserShare.prefetch(tplForTeaser, rmTeaserOpts);
           rmTeaser.onclick = () => YLT.teaserShare.share(
             tplForTeaser,
             lastShare,
             rmCopyStatus,
             rmTeaser,
-            { to: rmTo.value.trim(), from: fromVal }
+            rmTeaserOpts
           );
         } else if (rmTeaser) {
           rmTeaser.hidden = true;

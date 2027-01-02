@@ -884,12 +884,14 @@
       }
       teaserBtn.hidden = false;
       teaserStatus.textContent = '';
+      const teaserOpts = { to: state.to, from: state.from, title: state.headline };
+      if (YLT.teaserShare.prefetch) YLT.teaserShare.prefetch(state.template, teaserOpts);
       teaserBtn.onclick = () => YLT.teaserShare.share(
         state.template,
         c.share_text,
         teaserStatus,
         teaserBtn,
-        { to: state.to, from: state.from, title: state.headline }
+        teaserOpts
       );
     } else if (teaserBtn) {
       teaserBtn.hidden = true;
