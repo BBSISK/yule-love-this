@@ -29,7 +29,8 @@ def camera_page(token):
         }
         for p in photos
     ]
-    cam_url = f"{current_app.config['BASE_URL']}/c/{card.token}/camera"
+    from brand import request_base_url
+    cam_url = f"{request_base_url()}/c/{card.token}/camera"
     return render_template(
         "party_camera.html",
         card=card,

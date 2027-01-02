@@ -164,7 +164,8 @@ def rivalry_leaderboard(user_id):
 
 
 def _player_url(token):
-    return f"{current_app.config['BASE_URL']}/g/{token}"
+    from brand import request_base_url
+    return f"{request_base_url()}/g/{token}"
 
 
 def _fmt_clock(secs):
@@ -1239,7 +1240,8 @@ def get_game_whatsapp_reminder(token):
             _attach_pref_to_game(game, role, pref.phone_enc)
             db.session.commit()
             active = True
-    stop_url = f"{current_app.config['BASE_URL']}/reminders/stop/{pref.token}" if pref else None
+    from brand import request_base_url
+    stop_url = f"{request_base_url()}/reminders/stop/{pref.token}" if pref else None
     return jsonify(enabled=enabled, active=active, gameActive=(game.status == "active"), stopUrl=stop_url)
 
 
@@ -1287,7 +1289,8 @@ def set_game_whatsapp_reminder(token):
             _attach_pref_to_game(og, "a", phone_enc)
 
     db.session.commit()
-    stop_url = f"{current_app.config['BASE_URL']}/reminders/stop/{pref.token}"
+    from brand import request_base_url
+    stop_url = f"{request_base_url()}/reminders/stop/{pref.token}"
     resp = jsonify(ok=True, active=True, stopUrl=stop_url)
     resp.set_cookie(
         _PREF_COOKIE,

@@ -77,7 +77,7 @@
     </div>
 
     <p class="tiny-brand">
-      Hosted on <a href="{{ url_for('pages.home') }}">Yule Love This</a> ·
+      Hosted on <a href="{{ url_for('pages.home') }}">{{ brand.name }}</a> ·
       <a href="{{ url_for('cards.create') }}?cat=groups">Start your own group challenge</a> ·
       deletes in {{ payload.daysLeft }} day{{ '' if payload.daysLeft == 1 else 's' }}
     </p>

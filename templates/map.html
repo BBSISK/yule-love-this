@@ -56,7 +56,7 @@
 
     <div id="map-summary" class="panel map-summary" hidden></div>
 
-    <p class="tiny-brand">Played with <a href="{{ url_for('pages.home') }}">Yule Love This</a> · Satellite imagery: Sentinel-2 cloudless (EOX)</p>
+    <p class="tiny-brand">Played with <a href="{{ url_for('pages.home') }}">{{ brand.name }}</a> · Satellite imagery: Sentinel-2 cloudless (EOX)</p>
   </div>
 </div>
 <script type="application/json" id="ylt-map">{{ payload | tojson }}</script>

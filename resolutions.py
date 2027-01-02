@@ -85,7 +85,8 @@ def _live_tracker(token):
 
 
 def _tracker_url(token):
-    return f"{current_app.config['BASE_URL']}/r/{token}"
+    from brand import request_base_url
+    return f"{request_base_url()}/r/{token}"
 
 
 def _payload(tr):

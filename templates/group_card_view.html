@@ -47,7 +47,7 @@
     <a class="btn btn-wa btn-block" href="https://wa.me/?text={{ ('Add your signature to ' ~ gc.to_name ~ '\'s group card: ' ~ sign_url) | urlencode }}" target="_blank" rel="noopener">💬 Invite more people to sign</a>
     <div class="res-bottom-row">
       <a class="btn btn-ghost" href="{{ url_for('group_cards.create_page') }}">✍️ Start your own group card</a>
-      <a class="btn btn-ghost" href="{{ url_for('pages.home') }}">Yule Love This</a>
+      <a class="btn btn-ghost" href="{{ url_for('pages.home') }}">{{ brand.name }}</a>
     </div>
   </div>
 </div>

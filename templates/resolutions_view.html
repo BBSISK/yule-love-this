@@ -66,7 +66,7 @@
       <a class="btn btn-ghost" href="{{ url_for('resolutions.create_page') }}">+ New tracker</a>
       <button type="button" class="btn btn-ghost res-del-btn" id="res-delete-btn">Delete tracker</button>
     </div>
-    <p class="small muted" style="text-align:center;margin:.2rem 0 0">Zero personal data stored · <a href="{{ url_for('pages.home') }}">Yule Love This</a></p>
+    <p class="small muted" style="text-align:center;margin:.2rem 0 0">Zero personal data stored · <a href="{{ url_for('pages.home') }}">{{ brand.name }}</a></p>
   </div>
 </div>
 <script type="application/json" id="ylt-res">{{ payload | tojson }}</script>

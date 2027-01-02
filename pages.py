@@ -24,7 +24,8 @@ DEMO_CARD = {
 
 @bp.get("/")
 def home():
-    return render_template("home.html", demo=DEMO_CARD, templates=catalog.TEMPLATES)
+    from brand import current_brand
+    return render_template("home.html", demo=current_brand()["demo"], templates=catalog.TEMPLATES)
 
 
 @bp.get("/privacy")

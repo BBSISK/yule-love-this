@@ -52,11 +52,14 @@ def create_app(overrides=None):
 
     @app.context_processor
     def inject_globals():
+        from brand import current_brand
+        b = current_brand()
         return {"retention_days": app.config["CARD_RETENTION_DAYS"],
                 "controller": {"name": app.config["CONTROLLER_NAME"],
                                "address": app.config["CONTROLLER_ADDRESS"],
                                "email": app.config["CONTROLLER_EMAIL"]},
-                "base_url": app.config["BASE_URL"],
+                "brand": b,
+                "base_url": b["base_url"],
                 "general_designs": __import__("catalog").GENERAL_DESIGNS}
 
     @app.context_processor

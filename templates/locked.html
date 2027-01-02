@@ -17,7 +17,7 @@
   <h1>{{ card.from_name }} has a card for you</h1>
   <p class="muted">It's wrapped up until <strong>{{ opens_label }}</strong>. No peeking!</p>
   <p class="countdown" id="countdown" role="timer" aria-live="off"></p>
-  <p class="tiny-brand">Sent with <a href="{{ url_for('pages.home') }}">Yule Love This</a></p>
+  <p class="tiny-brand">Sent with <a href="{{ url_for('pages.home') }}">{{ brand.name }}</a></p>
 </div>
 {% endblock %}
 {% block footer %}{% endblock %}

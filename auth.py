@@ -74,7 +74,8 @@ def _safe_next(target):
 
 
 def _redirect_uri(endpoint):
-    return current_app.config["BASE_URL"] + url_for(endpoint)
+    from brand import request_base_url
+    return request_base_url() + url_for(endpoint)
 
 
 def _remember_consent():
@@ -215,7 +216,8 @@ def magic_start():
             expires_at=utcnow() + timedelta(minutes=current_app.config["MAGIC_LINK_MINUTES"]),
         ))
         db.session.commit()
-        link = f"{current_app.config['BASE_URL']}/auth/magic/{token}"
+        from brand import request_base_url
+        link = f"{request_base_url()}/auth/magic/{token}"
         try:
             send_email(
                 email, "Your Yule Love This sign-in link",

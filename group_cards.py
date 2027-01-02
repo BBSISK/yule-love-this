@@ -138,7 +138,8 @@ def create_group_card():
     db.session.add(gc)
     db.session.commit()
 
-    base = current_app.config["BASE_URL"]
+    from brand import request_base_url
+    base = request_base_url()
     sign_url = f"{base}/s/{gc.sign_token}/sign"
     view_url = f"{base}/s/{gc.token}"
     wa_sign = f"{created_by} started a group {occasion} card for {to_name}! Tap to add your message (& optional photo) — takes 10 seconds, no login:\n{sign_url}"
@@ -158,7 +159,8 @@ def sign_page(sign_token):
     gc = _live_by_sign_token(sign_token)
     if not gc:
         return render_template("gone.html"), 410
-    base = current_app.config["BASE_URL"]
+    from brand import request_base_url
+    base = request_base_url()
     occ_label, tpl_key = _unpack_occasion(gc.occasion)
     return render_template(
         "group_card_sign.html",
@@ -229,7 +231,8 @@ def view_group_card(token):
     gc = _live_by_token(token)
     if not gc:
         return render_template("gone.html"), 410
-    base = current_app.config["BASE_URL"]
+    from brand import request_base_url
+    base = request_base_url()
     occ_label, tpl_key = _unpack_occasion(gc.occasion)
     sigs = [
         {

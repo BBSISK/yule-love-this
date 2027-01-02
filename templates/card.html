@@ -169,7 +169,7 @@
       <div class="share-chips" id="share-chips" hidden data-site-url="{{ base_url }}/">
         <a class="chip" href="{{ url_for('pages.home') }}">🎄 Make your own card</a>
         {% if is_new_year %}<a class="chip" href="{{ url_for('resolutions.create_page') }}">🎯 Track 2027 resolutions</a>{% endif %}
-        <button class="chip" type="button" id="share-site">🔗 Share Yule Love This</button>
+        <button class="chip" type="button" id="share-site">🔗 Share {{ brand.name }}</button>
         <button class="chip" type="button" id="install-app">📲 Add to Home Screen</button>
         <div class="share-more" id="share-more" hidden>
           <a class="chip" id="share-wa" target="_blank" rel="noopener">💬 WhatsApp</a>
@@ -192,7 +192,7 @@
     </div>
     {% endif %}
     {% if card.notify_open %}<p class="tiny-brand">{{ card.from_name }} asked to be told when you open this card or reply. Nothing else about you is shared.</p>{% endif %}
-    <p class="tiny-brand">Sent with <a href="{{ url_for('pages.home') }}">Yule Love This</a> · this card is deleted automatically</p>
+    <p class="tiny-brand">Sent with <a href="{{ url_for('pages.home') }}">{{ brand.name }}</a> · this card is deleted automatically</p>
   </div>
 </div>
 {% if card.letter %}<script type="application/json" id="ylt-letter">{{ {'to': card.to_name or '', 'from': card.from_name, 'signoff': card.signoff, 'text': card.letter} | tojson }}</script>{% endif %}

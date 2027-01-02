@@ -13,6 +13,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from mailer import send_email
+from brand import request_base_url
 from reminders import encrypt_phone, normalise_phone, whatsapp_enabled
 from models import Card, Game, Photo, Reaction, RSVP, User, Video, db, utcnow
 from videos import BadVideo, process_recording, process_video
@@ -58,7 +59,7 @@ def _notify_sender(card, subject, body):
     if not card.notify_open:
         return
     try:
-        send_email(card.user.email, subject, body + f"\n\nSee all your cards: {current_app.config['BASE_URL']}/my\n"
+        send_email(card.user.email, subject, body + f"\n\nSee all your cards: {request_base_url()}/my\n"
                    "You're getting this because you ticked \"Email me\" when you made the card.")
     except Exception:
         current_app.logger.exception("notify email failed for card %s", card.id)
@@ -497,7 +498,7 @@ def clone_card_media(card_id):
 
 
 def card_payload(card):
-    url = f"{current_app.config['BASE_URL']}/c/{card.token}"
+    url = f"{request_base_url()}/c/{card.token}"
     when = f" It unlocks on {_nice_date(card.opens_at)}." if card.opens_at and card.is_locked else ""
     share_text = f"{catalog.share_line(card.from_name, card.template, when)} Open it here: {url}"
     return {"id": card.id, "url": url, "share_text": share_text, "days_left": card.days_left,
@@ -582,7 +583,7 @@ def view_card(token):
     if _blocked(card):
         return render_template("locked.html", card=card, opens_iso=card.opens_at.isoformat() + "Z",
                                opens_label=_nice_date(card.opens_at),
-                               og_url=f"{current_app.config['BASE_URL']}/c/{card.token}")
+                               og_url=f"{request_base_url()}/c/{card.token}")
     tpl = catalog.TEMPLATES.get(card.template, {})
     remix_candidates = [
         card.template,
@@ -622,7 +623,7 @@ def view_card(token):
                            max_message_chars=current_app.config["MAX_MESSAGE_CHARS"],
                            owner_preview=_is_owner(card) and card.is_locked, is_owner=_is_owner(card),
                            og_title=og_title, og_desc=og_desc,
-                           og_url=f"{current_app.config['BASE_URL']}/c/{card.token}")
+                           og_url=f"{request_base_url()}/c/{card.token}")
 
 
 def _ics_escape(s):

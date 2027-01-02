@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Terms · Yule Love This{% endblock %}
+{% block title %}Terms · {{ brand.name }}{% endblock %}
 {% block content %}
 <div class="narrow legal" style="width:min(760px,100% - 2rem)">
   <div class="draft-banner"><strong>Draft for review.</strong> Have a solicitor check these terms and the privacy notice before you launch publicly.</div>
   <h1 style="font-size:2.4rem">Terms of use</h1>
-  <p class="muted small">Plain-English terms for Yule Love This.</p>
+  <p class="muted small">Plain-English terms for {{ brand.name }}.</p>
   <h2>The basics</h2>
   <ul>
     <li>You must be 16 or over to make an account. Anyone can open a card that's been sent to them.</li>

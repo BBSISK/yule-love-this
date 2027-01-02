@@ -54,7 +54,7 @@
     </div>
 
     <p class="tiny-brand">
-      Played on <a href="{{ url_for('pages.home') }}">Yule Love This</a> ·
+      Played on <a href="{{ url_for('pages.home') }}">{{ brand.name }}</a> ·
       <a href="{{ url_for('cards.create') }}">Start a new game</a> ·
       deletes in {{ payload.daysLeft }} day{{ '' if payload.daysLeft == 1 else 's' }}
     </p>
